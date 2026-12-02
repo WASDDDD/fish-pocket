@@ -61,6 +61,11 @@ struct FishPocketInvites: Equatable {
 
     /// Credits still to come to this account for the code it entered.
     var bonusWaiting: Bool { redeem == .used(bonusWaiting: true) && purchaseBonus > 0 }
+
+    /// A typed code as the service reads it: case, spaces and dashes don't matter.
+    static func normalize(_ typed: String) -> String {
+        typed.uppercased().filter { $0.isLetter || $0.isNumber }
+    }
 }
 
 /// One monthly subscription tier on sale (Go, Plus): the App Store product and the credits it
@@ -131,6 +136,12 @@ final class FishPocketAccount {
     private(set) var invitesOff = false
     /// The server credits this account's sandbox purchases.
     private(set) var sandboxPurchases = false
+    /// Whether the service takes invite codes, asked before signing in (`GET /v1/invites/status`).
+    private(set) var invitesOpen = false
+    /// A friend's code typed while signing in, entered for the account once it is in.
+    var signInInviteCode = ""
+    /// A code typed while signing in that did not go in: the invite page starts with it.
+    var inviteDraft: String?
     private(set) var packs: [FishPocketPack] = []
     private(set) var packsFailed = false
     /// Subscriptions on sale; none while the service sells none.
@@ -259,6 +270,11 @@ final class FishPocketAccount {
         user = User(reply["user"])
         signedIn = true
         await refresh()
+        // A code typed while signing in goes in now, beside the sign-in: whatever comes of it, the
+        // account stays signed in.
+        let code = FishPocketInvites.normalize(signInInviteCode)
+        signInInviteCode = ""
+        if offersInviteAtSignIn, !code.isEmpty { Task { await redeemAtSignIn(code) } }
         // Purchases made before signing in are credited now.
         for await unfinished in Transaction.unfinished { await handle(unfinished) }
     }
@@ -357,10 +373,24 @@ final class FishPocketAccount {
         return 0
     }
 
+    /// Where codes can be entered: the App Store version, and TestFlight for the accounts whose
+    /// sandbox purchases are credited. Seeing and sharing one's own code works everywhere.
+    var canEnterInviteCode: Bool { AppDistribution.channel == .appStore || sandboxPurchases }
+
+    /// The optional code while signing in. With no account yet, only the App Store version offers it.
+    var offersInviteAtSignIn: Bool { invitesOpen && AppDistribution.channel == .appStore }
+
     /// Enter a friend's code. Throws with a message to show.
     func redeemInvite(_ code: String) async throws {
+        // StoreKit's signed record of this install goes with the code: the service reads from it
+        // where the app came from.
+        guard let install = try? await AppTransaction.shared else {
+            throw FishPocketError(status: 0, code: "install_unknown", message: String(localized: "暂时无法领取，请稍后再试。"))
+        }
         do {
-            let reply = try await authorized("POST", "v1/invites/redeem", body: ["code": .string(code)])
+            let reply = try await authorized("POST", "v1/invites/redeem", body: [
+                "code": .string(code), "appTransaction": .string(install.jwsRepresentation),
+            ])
             if let granted = reply["granted"].int { toast = String(localized: "已到账 \(granted) 积分") }
             Haptics.success()
         } catch let error as FishPocketError {
@@ -372,14 +402,26 @@ final class FishPocketAccount {
         _ = await (balance, invites)
     }
 
+    /// The code typed while signing in. Whatever went wrong is said; the code waits on the invite
+    /// page for another try.
+    private func redeemAtSignIn(_ code: String) async {
+        do {
+            try await redeemInvite(code)
+        } catch {
+            toast = error.localizedDescription
+            inviteDraft = code
+        }
+    }
+
     private static func inviteMessage(_ error: FishPocketError) -> String {
         switch error.code {
+        case "app_store_only": String(localized: "请在 App Store 下载的 Fish Pocket 里填写邀请码。")
         case "invalid_code": String(localized: "邀请码不存在，请检查后再试。")
         case "own_code": String(localized: "不能填自己的邀请码。")
         case "mutual": String(localized: "对方已经填过你的邀请码，不能互相填写。")
         case "inviter_full": String(localized: "这个邀请码的邀请人数已满。")
         case "already_redeemed": String(localized: "你已经填过邀请码了。")
-        case "not_eligible": String(localized: "已经过了填写邀请码的期限。")
+        case "not_eligible": String(localized: "只有新注册的账号能在期限内填写邀请码。")
         case "daily_full": String(localized: "今天的邀请名额已经发完了，明天再来吧。")
         case "unavailable": String(localized: "邀请活动暂未开放。")
         case "network": error.message
@@ -426,6 +468,7 @@ final class FishPocketAccount {
         expiring = nil
         invites = nil
         invitesOff = false
+        inviteDraft = nil
         sandboxPurchases = false
         subscription = nil
         appAccountToken = nil
@@ -503,8 +546,10 @@ final class FishPocketAccount {
     private(set) var phoneSignIn = false
 
     func loadSignInOptions() async {
-        guard let http, let reply = try? await http.send("GET", "v1/auth/options") else { return }
-        phoneSignIn = reply["phone"].bool ?? false
+        guard let http else { return }
+        if let reply = try? await http.send("GET", "v1/auth/options") { phoneSignIn = reply["phone"].bool ?? false }
+        // Whether signing in offers an optional invite code; unknown, it doesn't.
+        invitesOpen = (try? await http.send("GET", "v1/invites/status"))?["open"].bool ?? false
     }
 
     // MARK: App options

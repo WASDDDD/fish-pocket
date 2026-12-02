@@ -13,10 +13,8 @@ struct FishPocketInvitePage: View {
 
     private var account: FishPocketAccount { app.fishPocket }
 
-    /// What was typed, as the service reads it: case, spaces and dashes don't matter.
-    private var normalized: String {
-        entry.uppercased().filter { $0.isLetter || $0.isNumber }
-    }
+    /// What was typed, as the service reads it.
+    private var normalized: String { FishPocketInvites.normalize(entry) }
 
     var body: some View {
         ScrollView {
@@ -25,7 +23,8 @@ struct FishPocketInvitePage: View {
                     hero(invites)
                     codeCard(invites)
                     switch invites.redeem {
-                    case .open(let deadline): redeemCard(invites, deadline: deadline)
+                    case .open(let deadline):
+                        if account.canEnterInviteCode { redeemCard(invites, deadline: deadline) } else { elsewhereNote }
                     case .used: usedNote(invites)
                     // The window can shut while the page is open: the card goes, so say why.
                     case .closed: if let failure { failureLine(failure) }
@@ -54,6 +53,11 @@ struct FishPocketInvitePage: View {
         .navigationBarTitleDisplayMode(.inline)
         .task { await account.loadInvites() }
         .refreshable { await account.loadInvites() }
+        // A code typed while signing in that did not go in: here to try again.
+        .onAppear {
+            if let draft = account.inviteDraft, entry.isEmpty { entry = draft }
+            account.inviteDraft = nil
+        }
     }
 
     // MARK: Parts
@@ -206,6 +210,16 @@ struct FishPocketInvitePage: View {
         }
     }
 
+    /// Codes are entered in the App Store version: here, one line in place of the field.
+    private var elsewhereNote: some View {
+        Text("这个版本不能填写邀请码，App Store 版可以。")
+            .font(.footnote)
+            .foregroundStyle(Palette.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 4)
+    }
+
     private func usedNote(_ invites: FishPocketInvites) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 12) {
@@ -248,7 +262,7 @@ struct FishPocketInvitePage: View {
                 Text("• 好友填了你的邀请码，立刻得到 \(invites.entryReward.formatted()) 积分。")
                 Text("• 好友填码之后第一次买积分（积分包或订阅都算），你得到 \(invites.inviterReward.formatted()) 积分，好友再得到 \(invites.purchaseBonus.formatted()) 积分。")
                 Text("• 每个邀请码最多邀请 \(invites.limit) 人，满了就不能再用。")
-                Text("• 每个账号只能填一次邀请码，新注册的账号要在期限内填写；不能和对方互相填写。")
+                Text("• 每个账号只能填一次邀请码，只有新注册的账号能在期限内填写；不能和对方互相填写。")
                 Text("• 奖励的积分到账后 \(invites.rewardDays) 天内有效，对话时先扣它。")
             }
             .fixedSize(horizontal: false, vertical: true)
@@ -278,6 +292,8 @@ struct FishPocketInvitePage: View {
 /// The way into 邀请好友 on the Fish Pocket account page.
 struct FishPocketInviteRow: View {
     let invites: FishPocketInvites
+    /// Codes can be entered in this version (`FishPocketAccount.canEnterInviteCode`).
+    let entersCode: Bool
 
     var body: some View {
         NavigationLink {
@@ -292,7 +308,7 @@ struct FishPocketInviteRow: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("邀请好友").font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
                     Group {
-                        if case .open = invites.redeem {
+                        if case .open = invites.redeem, entersCode {
                             Text("填写好友的邀请码立得 \(invites.entryReward.formatted()) 积分；你邀请的好友第一次买积分时，你得 \(invites.inviterReward.formatted()) 积分。")
                         } else if invites.bonusWaiting {
                             Text("第一次买积分后，你还能再得 \(invites.purchaseBonus.formatted()) 积分；邀请好友也能得积分。")
