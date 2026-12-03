@@ -5,11 +5,13 @@
 import net from 'node:net';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { parentPort } from 'node:worker_threads';
 import { installChildProcess } from './runtime/child-process.mjs';
 import { installModuleRedirects } from './runtime/module-redirects.mjs';
 import { installWorkerDefaults } from './runtime/worker-defaults.mjs';
 import { installSegmenter } from './runtime/intl-segmenter.mjs';
 import { installTextDecoder } from './runtime/text-decoder.mjs';
+import { answerStop } from './runtime/worker-stop.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -64,6 +66,10 @@ if (process.env.DSH_IOS_DEBUG === '1') {
   startDebugInbox(path.join(process.env.DSH_IOS_DATA, 'debug'));
 }
 
+// main.mjs replaces this worker to restart the engine, and first asks it to stop: the
+// SIGTERM a desktop dsh gets, which DSH answers by winding down and exiting.
+answerStop(parentPort);
+
 process.on('uncaughtException', (error) => console.error('[dsh-ios] uncaught', error));
 process.on('unhandledRejection', (error) => console.error('[dsh-ios] unhandled rejection', error));
 
@@ -109,6 +115,19 @@ try {
   if (outcome !== 'done') console.log(`[dsh-ios] market timeout: ${outcome}`);
 } catch (error) {
   console.error('[dsh-ios] market timeout not set', error);
+}
+
+// Web fetch over plain HTTP, not DS Bot's `auto`, as a default the user can change (runtime/web-fetch-default.mjs).
+try {
+  const { seedWebFetchDefault } = await import('./runtime/web-fetch-default.mjs');
+  const outcome = await seedWebFetchDefault({
+    home: process.env.DSH_HOME,
+    marker: path.join(process.env.DSH_HOME, '.ios-web-fetch-default'),
+    installAnchor: path.join(here, 'node_modules/@deepseek-ai/dsh/package.json'),
+  });
+  if (outcome !== 'done') console.log(`[dsh-ios] web fetch default: ${outcome}`);
+} catch (error) {
+  console.error('[dsh-ios] web fetch default not set', error);
 }
 
 process.argv = [

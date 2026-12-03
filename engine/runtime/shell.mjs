@@ -10,6 +10,9 @@ import { gitAvailable, gitCommand } from './git/index.mjs';
 import { nativeCommandNames, nativeShellCommands } from './native-programs.mjs';
 import { OPEN_COMMANDS, openAvailable, openShellCommands } from './open-url.mjs';
 import { endCallCommand } from './end-call.mjs';
+import { deskPetAvailable, deskPetCommand } from './desk-pet.mjs';
+import { browserAvailable, browserCommand } from './browser-cli.mjs';
+import { deviceAvailable, deviceCommand } from './device-cli.mjs';
 
 export const SHELLS = new Set(['bash', 'sh', 'dash', 'zsh']);
 export const BIN = '/bin';
@@ -111,6 +114,9 @@ const custom = [
   rgCommand(),
   trapCommand(),
   endCallCommand(defineCommand),
+  ...(deviceAvailable() ? [deviceCommand(defineCommand)] : []),
+  ...(browserAvailable() ? [browserCommand(defineCommand)] : []),
+  ...(deskPetAvailable() ? [deskPetCommand(defineCommand)] : []),
   nodeLikeCommand('node'),
   ...Object.entries(NODE_CLIS).map(([name, script]) => nodeLikeCommand(name, script)),
 ];
