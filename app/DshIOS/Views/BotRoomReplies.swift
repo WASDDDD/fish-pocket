@@ -177,6 +177,7 @@ struct RoomEventLine: View {
 struct RoomMessage: View {
     @Environment(AppModel.self) private var app
     @Environment(\.conversationActions) private var actions
+    @Environment(\.inlineSelection) private var selection
     let bot: BotInfo?
     let name: String
     let texts: [String]
@@ -190,6 +191,9 @@ struct RoomMessage: View {
     private var text: String { whole ?? texts.map(BotEarlierParts.withoutLongNote).joined(separator: "\n\n") }
 
     var body: some View {
+        // In the timeline its text can be picked from in place (`InlineSelection`).
+        let group = reactionKey.map { "room-\($0)" }
+        let picking = PickingState(selection: selection, group: group).active
         HStack(alignment: .top, spacing: 10) {
             Button {
                 guard let bot else { return }
@@ -201,11 +205,16 @@ struct RoomMessage: View {
                 .accessibilityLabel("打开\(name)的私聊")
             VStack(alignment: .leading, spacing: 6) {
                 Text(name).font(.caption.weight(.semibold)).foregroundStyle(Palette.secondary)
-                if let whole {
-                    MarkdownView(text: whole)
-                } else {
-                    ForEach(Array(texts.enumerated()), id: \.offset) { _, text in MarkdownView(text: BotEarlierParts.withoutLongNote(text)) }
+                Group {
+                    if let whole {
+                        MarkdownView(text: whole, selectable: group == nil, pickId: "whole")
+                    } else {
+                        ForEach(Array(texts.enumerated()), id: \.offset) { index, text in
+                            MarkdownView(text: BotEarlierParts.withoutLongNote(text), selectable: group == nil, pickId: "part-\(index)")
+                        }
+                    }
                 }
+                .environment(\.selectionGroup, group)
                 if let file, whole == nil {
                     Button {
                         loading = true
@@ -231,19 +240,22 @@ struct RoomMessage: View {
         }
         .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16, style: .continuous))
         .contextMenu {
-            if let reactionKey { BotReactionMenu(key: reactionKey) }
-            Button { copyToPasteboard(text) } label: { Label("复制", systemImage: "doc.on.doc") }
-            Button { actions.present(.text(text)) } label: { Label("选择文本", systemImage: "selection.pin.in.out") }
-            if let quote = actions.quote {
-                Button { quote(text) } label: { Label("引用", systemImage: "quote.opening") }
-            }
-            ShareLink(item: text) { Label("分享", systemImage: "square.and.arrow.up") }
-            ShareLink(item: MarkdownFile(name: name, text: text), preview: SharePreview(name)) { Label("存为 Markdown 文件", systemImage: "arrow.down.doc") }
-            Button { ReadAloud.shared.toggle(text, owner: bot.map { .bot($0.id) }) } label: {
-                ReadAloud.shared.speaking ? Label("停止朗读", systemImage: "speaker.slash") : Label("朗读", systemImage: "speaker.wave.2")
-            }
-            if let bot {
-                Button { app.botTeam.openRequest = BotOpenRequest(route: .bot(bot.id), push: true) } label: { Label("打开\(bot.name)的私聊", systemImage: "bubble.left") }
+            // Picking from it in place, the long press is the text's.
+            if !picking {
+                if let reactionKey { BotReactionMenu(key: reactionKey) }
+                Button { copyToPasteboard(text) } label: { Label("复制", systemImage: "doc.on.doc") }
+                Button { actions.present(.text(text, markdown: true)) } label: { Label("选择文本", systemImage: "selection.pin.in.out") }
+                if let quote = actions.quote {
+                    Button { quote(text) } label: { Label("引用", systemImage: "quote.opening") }
+                }
+                ShareLink(item: text) { Label("分享", systemImage: "square.and.arrow.up") }
+                ShareLink(item: MarkdownFile(name: name, text: text), preview: SharePreview(name)) { Label("存为 Markdown 文件", systemImage: "arrow.down.doc") }
+                Button { ReadAloud.shared.toggle(text, owner: bot.map { .bot($0.id) }) } label: {
+                    ReadAloud.shared.speaking ? Label("停止朗读", systemImage: "speaker.slash") : Label("朗读", systemImage: "speaker.wave.2")
+                }
+                if let bot {
+                    Button { app.botTeam.openRequest = BotOpenRequest(route: .bot(bot.id), push: true) } label: { Label("打开\(bot.name)的私聊", systemImage: "bubble.left") }
+                }
             }
         }
     }
