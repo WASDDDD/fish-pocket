@@ -204,7 +204,8 @@ private struct PickedOver<Content: View>: View {
 /// TextKit would set them otherwise: it fills each line in turn, where `Text` evens out a
 /// paragraph's lines (on iOS 27 it ends a Chinese line a word early rather than leave a short
 /// last line), and it makes a line with a formula's picture in it less tall than `Text` does.
-/// Before iOS 18 nothing reads them, and the text view sets its lines as it would.
+/// Before iOS 18 nothing reads them: the text view breaks its lines as it would, and makes each
+/// as high as `Text` makes it (`PickingTextView.textHeights`).
 @MainActor
 final class TextLines {
     struct Line: Equatable {
@@ -450,13 +451,51 @@ final class PickingTextView: UITextView, UIEditMenuInteractionDelegate, NSLayout
     func layoutManager(_ layoutManager: NSLayoutManager, shouldSetLineFragmentRect lineFragmentRect: UnsafeMutablePointer<CGRect>,
                        lineFragmentUsedRect: UnsafeMutablePointer<CGRect>, baselineOffset: UnsafeMutablePointer<CGFloat>,
                        in textContainer: NSTextContainer, forGlyphRange glyphRange: NSRange) -> Bool {
-        guard let placement = placed?[layoutManager.characterIndexForGlyph(at: glyphRange.location)] else { return false }
+        guard let placement = placed?[layoutManager.characterIndexForGlyph(at: glyphRange.location)] else {
+            guard #unavailable(iOS 18), textLines != nil else { return false }
+            // Nothing says where `Text` set its lines: each as high as `Text` makes it.
+            let (ascent, descent) = textHeights(layoutManager.characterRange(forGlyphRange: glyphRange, actualGlyphRange: nil))
+            let spacing = (textStorage.attribute(.paragraphStyle, at: 0, effectiveRange: nil) as? NSParagraphStyle)?.lineSpacing ?? 0
+            lineFragmentRect.pointee.size.height = ascent + descent + spacing
+            lineFragmentUsedRect.pointee.origin.y = lineFragmentRect.pointee.origin.y
+            lineFragmentUsedRect.pointee.size.height = ascent + descent
+            baselineOffset.pointee = ascent
+            return true
+        }
         lineFragmentRect.pointee.origin.y = placement.top
         lineFragmentRect.pointee.size.height = placement.height
         lineFragmentUsedRect.pointee.origin.y = placement.top
         lineFragmentUsedRect.pointee.size.height = placement.used
         baselineOffset.pointee = placement.baseline
         return true
+    }
+
+    /// How far a line of this text reaches above and below its baseline in `Text`: as far as its
+    /// fonts' lines, the Chinese in it included (TextKit would make room for the fallback font's
+    /// taller line). A formula lowered below the baseline reaches as high above it as its whole
+    /// picture, and its font's line reaches that much further down (TextKit counts the picture
+    /// from where it is drawn, and sets the line higher and less deep).
+    private func textHeights(_ range: NSRange) -> (CGFloat, CGFloat) {
+        var ascent: CGFloat = 0, descent: CGFloat = 0
+        textStorage.enumerateAttributes(in: range) { attributes, _, _ in
+            let font = attributes[.font] as? UIFont
+            let fontDescent = font.map { $0.lineHeight - $0.ascender } ?? 0
+            if let font {
+                ascent = max(ascent, font.ascender)
+                descent = max(descent, fontDescent)
+            }
+            if let attachment = attributes[.attachment] as? NSTextAttachment {
+                let bounds = attachment.bounds
+                if attributes[RenderedText.lowered] != nil {
+                    ascent = max(ascent, bounds.height)
+                    descent = max(descent, fontDescent - bounds.minY)
+                } else {
+                    ascent = max(ascent, bounds.maxY)
+                    descent = max(descent, -bounds.minY)
+                }
+            }
+        }
+        return (ascent, descent)
     }
 
     /// `Text` set its lines anew (or for the first time): set them the same.

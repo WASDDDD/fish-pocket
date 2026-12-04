@@ -11,6 +11,9 @@ enum RenderedText {
     static let source = NSAttributedString.Key("dsh.renderedSource")
     /// Drawn only, never copied: a link's site icon, the breaks between a formula's pieces.
     static let drawnOnly = NSAttributedString.Key("dsh.drawnOnly")
+    /// On a picture `Text` draws lowered by `baselineOffset` (a formula's, a site icon): its line
+    /// in `Text` still reaches its whole height above the baseline (`PickingTextView`, before iOS 18).
+    static let lowered = NSAttributedString.Key("dsh.lowered")
 
     /// One formula's source: the pieces of one formula share it, so a selection through them gives it once.
     final class Source: NSObject {
@@ -196,6 +199,7 @@ enum RenderedText {
             let picture = NSMutableAttributedString(attachment: attachment)
             picture.addAttributes(base, range: NSRange(location: 0, length: picture.length))
             picture.addAttribute(self.source, value: source, range: NSRange(location: 0, length: picture.length))
+            picture.addAttribute(lowered, value: true, range: NSRange(location: 0, length: picture.length))
             result.append(picture)
         }
         return result
@@ -204,7 +208,8 @@ enum RenderedText {
     private static func linkMark(_ url: URL, size: CGFloat, base: [NSAttributedString.Key: Any]) -> NSAttributedString? {
         guard url.scheme == "https" || url.scheme == "http" else { return nil }
         let attachment = NSTextAttachment()
-        if let tile = LinkIcons.shared.tile(for: url) {
+        let tile = LinkIcons.shared.tile(for: url)
+        if let tile {
             let side = (size * 1.05).rounded()
             attachment.image = tile
             attachment.bounds = CGRect(x: 0, y: -side * 0.18, width: side, height: side)
@@ -219,6 +224,7 @@ enum RenderedText {
         var attributes = base
         attributes[drawnOnly] = true
         mark.addAttributes(attributes, range: NSRange(location: 0, length: mark.length))
+        if tile != nil { mark.addAttribute(lowered, value: true, range: NSRange(location: 0, length: 1)) }
         return mark
     }
 }
