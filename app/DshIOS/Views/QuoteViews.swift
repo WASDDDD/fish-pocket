@@ -9,9 +9,16 @@ struct QuotePreview: View {
     @State private var fullWidth: CGFloat = 0
     @State private var shownWidth: CGFloat = 0
     @State private var showAll = false
+    @Environment(\.userBubbleTint) private var tint
 
     private var line: String { text.split(whereSeparator: \.isNewline).joined(separator: " ") }
     private var clipped: Bool { fullWidth > shownWidth + 1 || text.contains(where: \.isNewline) }
+    /// Sent in a Bot's chat, the bubble has the Bot's colour: the grays don't read on it, its
+    /// text colour dimmed does.
+    private func shade(_ plain: Color, _ opacity: Double) -> Color {
+        guard remove == nil, let tint else { return plain }
+        return tint.text.opacity(opacity)
+    }
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
@@ -24,12 +31,12 @@ struct QuotePreview: View {
                 .padding(-12)
                 .accessibilityLabel("移除引用")
             } else {
-                Image(systemName: "quote.opening").font(.caption2.weight(.semibold)).foregroundStyle(Palette.faint)
+                Image(systemName: "quote.opening").font(.caption2.weight(.semibold)).foregroundStyle(shade(Palette.faint, 0.6))
                     .accessibilityHidden(true)
             }
             Text(line)
                 .lineLimit(1)
-                .foregroundStyle(Palette.secondary)
+                .foregroundStyle(shade(Palette.secondary, 0.75))
                 .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { shownWidth = $0 }
                 .background(alignment: .leading) {
                     Text(line).lineLimit(1).fixedSize().hidden()

@@ -369,6 +369,9 @@ final class PickingTextView: UITextView, UIEditMenuInteractionDelegate, NSLayout
     /// `init(usingTextLayoutManager:)` leaves a subclass's stored properties zeroed, not at their
     /// initial values.)
     private var placed: [Int: Placement]?
+    /// Where TextKit 2 starts each line at `balancedWidth` (`balancedStarts`). (Zeroed: no width yet.)
+    private var balanced: [Int]?
+    private var balancedWidth: CGFloat = 0
     private var menu: UIEditMenuInteraction?
 
     private struct Placement {
@@ -383,8 +386,58 @@ final class PickingTextView: UITextView, UIEditMenuInteractionDelegate, NSLayout
 
     override func layoutSubviews() {
         super.layoutSubviews()
+        // Its width known, or changed: the lines start again where `Text` starts them at that width.
+        if bounds.width > 0, bounds.width != balancedWidth, textLines?.lines?.isEmpty == false, balances {
+            textLinesChanged()
+            return
+        }
         // Not before the lines are where `Text` had them: the word to select is under the finger there.
         if textLines?.ready ?? true { selection?.laidOut(self) }
+    }
+
+    /// Lines `Text.Layout` breaks other than `Text` does (`balancedStarts`).
+    private var balances: Bool {
+        guard #available(iOS 27, *) else { return false }
+        return textContainer.maximumNumberOfLines == 0 && mixesFonts
+    }
+
+    /// Text in more than one font: inline code, a bold word.
+    private var mixesFonts: Bool {
+        var first: UIFont?, mixed = false
+        textStorage.enumerateAttribute(.font, in: NSRange(location: 0, length: textStorage.length)) { value, _, stop in
+            guard let font = value as? UIFont else { return }
+            if let first, first != font { mixed = true; stop.pointee = true }
+            if first == nil { first = font }
+        }
+        return mixed
+    }
+
+    /// Where the lines start, as `Text` draws them, when `Text.Layout` says otherwise. Since iOS 27
+    /// `Text` balances its lines (a short last line takes a word or two from the line above), and so
+    /// does TextKit 2; laid out for a `TextRenderer`, `Text` balances only text in one font. Nil
+    /// where the two agree.
+    private func balancedStarts(lines: Int) -> [Int]? {
+        guard bounds.width > 0, balances else { return nil }
+        if bounds.width != balancedWidth {
+            balancedWidth = bounds.width
+            let content = NSTextContentStorage()
+            content.attributedString = NSAttributedString(attributedString: textStorage)
+            let manager = NSTextLayoutManager()
+            content.addTextLayoutManager(manager)
+            let container = NSTextContainer(size: CGSize(width: bounds.width, height: .greatestFiniteMagnitude))
+            container.lineFragmentPadding = 0
+            manager.textContainer = container
+            var starts: [Int] = []
+            manager.enumerateTextLayoutFragments(from: manager.documentRange.location, options: [.ensuresLayout]) { fragment in
+                let from = content.offset(from: content.documentRange.location, to: fragment.rangeInElement.location)
+                starts += fragment.textLineFragments.map { from + $0.characterRange.location }
+                return true
+            }
+            balanced = starts
+        }
+        // The same lines, only broken elsewhere: else `Text` laid them out some other way still.
+        guard let balanced, balanced.count == lines else { return nil }
+        return balanced
     }
 
     /// Breaks only where `Text` started a line; anywhere it may when that isn't known.
@@ -412,8 +465,11 @@ final class PickingTextView: UITextView, UIEditMenuInteractionDelegate, NSLayout
         let length = textStorage.length
         // Only lines of this very text: all of it drawn (bar a closing space or line break), or a
         // folded message's first lines.
-        if let lines = textLines?.lines, let end = textLines?.end, !lines.isEmpty, end <= length,
+        if var lines = textLines?.lines, let end = textLines?.end, !lines.isEmpty, end <= length,
            textContainer.maximumNumberOfLines > 0 || length - end <= 2 {
+            if let starts = balancedStarts(lines: lines.count) {
+                for index in lines.indices { lines[index].start = starts[index] }
+            }
             let spacing = (textStorage.attribute(.paragraphStyle, at: 0, effectiveRange: nil) as? NSParagraphStyle)?.lineSpacing ?? 0
             var placed: [Int: Placement] = [:]
             for (index, line) in lines.enumerated() {
@@ -456,6 +512,15 @@ final class PickingTextView: UITextView, UIEditMenuInteractionDelegate, NSLayout
 
     /// The word at `point` selected, with its menu, as a double tap in text does.
     func selectWord(at point: CGPoint) {
+        // On a link the first of the two taps opened it already, in a sheet over the timeline:
+        // picking under it would put the menu over the sheet.
+        if let hit = characterRange(at: point) {
+            let at = offset(from: beginningOfDocument, to: hit.start)
+            if at < textStorage.length, textStorage.attribute(.link, at: at, effectiveRange: nil) != nil {
+                selection?.clear()
+                return
+            }
+        }
         guard let position = closestPosition(to: point) else { return }
         let range = tokenizer.rangeEnclosingPosition(position, with: .word, inDirection: .storage(.forward))
             ?? tokenizer.rangeEnclosingPosition(position, with: .word, inDirection: .storage(.backward))
