@@ -155,7 +155,7 @@ extension View {
     /// a text view sets Chinese in taller lines and breaks lines around a formula differently.)
     /// `tint`: the selection's colour where the app's ink would not show (a Bot's coloured bubble).
     func pickedOver(_ text: NSAttributedString, lineLimit: Int? = nil, tint: UIColor? = nil) -> some View {
-        hidden().overlay(alignment: .topLeading) { PickableText(text: text, lineLimit: lineLimit, tint: tint) }
+        PickedOver(content: self, text: text, lineLimit: lineLimit, tint: tint)
     }
 }
 
@@ -176,12 +176,109 @@ enum PickProbe {
 }
 #endif
 
+/// The `Text` unseen and the text view over it (`pickedOver`).
+private struct PickedOver<Content: View>: View {
+    let content: Content
+    let text: NSAttributedString
+    let lineLimit: Int?
+    let tint: UIColor?
+    @State private var lines = TextLines()
+
+    var body: some View {
+        Group {
+            if #available(iOS 18, *) {
+                // Drawn by a renderer that draws nothing, only to learn where its lines are.
+                content.textRenderer(TextLineReader(lines: lines)).accessibilityHidden(true)
+            } else {
+                content.hidden()
+            }
+        }
+        .overlay(alignment: .topLeading) {
+            PickableText(text: text, lineLimit: lineLimit, tint: tint, lines: lines)
+        }
+    }
+}
+
+/// Where the `Text` under a text view set its lines: where in the text each starts, its baseline
+/// and its height. The text view sets its lines the same, and the words stay where they were.
+/// TextKit would set them otherwise: it fills each line in turn, where `Text` evens out a
+/// paragraph's lines (on iOS 27 it ends a Chinese line a word early rather than leave a short
+/// last line), and it makes a line with a formula's picture in it less tall than `Text` does.
+/// Before iOS 18 nothing reads them, and the text view sets its lines as it would.
+@MainActor
+final class TextLines {
+    struct Line: Equatable {
+        var start: Int
+        var baseline: CGFloat
+        var ascent: CGFloat
+        var descent: CGFloat
+    }
+
+    private(set) var lines: [Line]?
+    /// Just past the last character drawn.
+    private(set) var end = 0
+    private weak var view: PickingTextView?
+
+    /// The lines are where they will stay: known, or not to be known (no word to wait for).
+    var ready: Bool {
+        guard #available(iOS 18, *) else { return true }
+        return lines != nil
+    }
+
+    func update(_ new: [Line], end: Int) {
+        guard new != lines || end != self.end else { return }
+        lines = new
+        self.end = end
+        view?.textLinesChanged()
+    }
+
+    /// A text view in place: if `Text` hasn't said by then (drawn before, and not again), it sets its lines as it would.
+    func attach(_ view: PickingTextView) {
+        self.view = view
+        if lines != nil {
+            view.textLinesChanged()
+            return
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak self] in
+            guard let self, self.lines == nil else { return }
+            self.update([], end: 0)
+        }
+    }
+}
+
+@available(iOS 18, *)
+private struct TextLineReader: TextRenderer {
+    let lines: TextLines
+
+    func draw(layout: Text.Layout, in context: inout GraphicsContext) {
+        var found: [TextLines.Line] = []
+        var end = 0
+        var first: Text.Layout.CharacterIndex?
+        for line in layout {
+            let indices = line.flatMap(\.characterIndices)
+            guard let start = indices.min(), let last = indices.max() else { continue }
+            if first == nil { first = start }
+            guard let first else { continue }
+            let bounds = line.typographicBounds
+            found.append(.init(start: first.distance(to: start), baseline: bounds.origin.y, ascent: bounds.ascent, descent: bounds.descent))
+            end = max(end, first.distance(to: last) + 1)
+        }
+        let lines = self.lines, settled = found, last = end
+        if Thread.isMainThread {
+            MainActor.assumeIsolated { lines.update(settled, end: last) }
+        } else {
+            DispatchQueue.main.async { lines.update(settled, end: last) }
+        }
+    }
+}
+
 /// Text that can be picked from, in the frame of the `Text` it stands in for (`pickedOver`).
 struct PickableText: UIViewRepresentable {
     let text: NSAttributedString
     /// A folded message's lines, cut off as its `Text` was.
     var lineLimit: Int?
     var tint: UIColor?
+    var lines: TextLines?
     @Environment(\.inlineSelection) private var selection
     @Environment(\.conversationActions) private var actions
     @Environment(\.openURL) private var openURL
@@ -209,6 +306,11 @@ struct PickableText: UIViewRepresentable {
         view.textContainer.lineBreakMode = lineLimit == nil ? .byWordWrapping : .byTruncatingTail
         view.tintColor = tint
         view.selection = selection
+        if let lines {
+            view.textLines = lines
+            view.layoutManager.delegate = view
+            lines.attach(view)
+        }
         selection?.register(view)
         return view
     }
@@ -222,6 +324,7 @@ struct PickableText: UIViewRepresentable {
         if context.coordinator.shown != text.string {
             view.attributedText = text
             context.coordinator.shown = text.string
+            if view.textLines != nil { view.textLinesChanged() }
         }
         view.textContainer.maximumNumberOfLines = lineLimit ?? 0
         view.textContainer.lineBreakMode = lineLimit == nil ? .byWordWrapping : .byTruncatingTail
@@ -259,15 +362,72 @@ struct PickableText: UIViewRepresentable {
 }
 
 /// A text view whose copy and quote give the text as written (`RenderedText.written`).
-final class PickingTextView: UITextView, UIEditMenuInteractionDelegate {
+final class PickingTextView: UITextView, UIEditMenuInteractionDelegate, NSLayoutManagerDelegate {
     weak var selection: InlineSelection?
+    var textLines: TextLines?
+    /// The lines of the `Text` under it, by where they start, if they are of this text. (Optional:
+    /// `init(usingTextLayoutManager:)` leaves a subclass's stored properties zeroed, not at their
+    /// initial values.)
+    private var placed: [Int: Placement]?
     private var menu: UIEditMenuInteraction?
+
+    private struct Placement {
+        var top: CGFloat
+        /// Down to the next line: with the line spacing, as TextKit has it.
+        var height: CGFloat
+        var used: CGFloat
+        var baseline: CGFloat
+    }
 
     var writtenSelection: String { RenderedText.written(attributedText, range: selectedRange) }
 
     override func layoutSubviews() {
         super.layoutSubviews()
-        selection?.laidOut(self)
+        // Not before the lines are where `Text` had them: the word to select is under the finger there.
+        if textLines?.ready ?? true { selection?.laidOut(self) }
+    }
+
+    /// Breaks only where `Text` started a line; anywhere it may when that isn't known.
+    func layoutManager(_ layoutManager: NSLayoutManager, shouldBreakLineByWordBeforeCharacterAt charIndex: Int) -> Bool {
+        guard let placed, placed.count > 1 else { return true }
+        return placed[charIndex] != nil
+    }
+
+    /// Each line as high, and its baseline as low, as `Text` had them.
+    func layoutManager(_ layoutManager: NSLayoutManager, shouldSetLineFragmentRect lineFragmentRect: UnsafeMutablePointer<CGRect>,
+                       lineFragmentUsedRect: UnsafeMutablePointer<CGRect>, baselineOffset: UnsafeMutablePointer<CGFloat>,
+                       in textContainer: NSTextContainer, forGlyphRange glyphRange: NSRange) -> Bool {
+        guard let placement = placed?[layoutManager.characterIndexForGlyph(at: glyphRange.location)] else { return false }
+        lineFragmentRect.pointee.origin.y = placement.top
+        lineFragmentRect.pointee.size.height = placement.height
+        lineFragmentUsedRect.pointee.origin.y = placement.top
+        lineFragmentUsedRect.pointee.size.height = placement.used
+        baselineOffset.pointee = placement.baseline
+        return true
+    }
+
+    /// `Text` set its lines anew (or for the first time): set them the same.
+    func textLinesChanged() {
+        placed = nil
+        let length = textStorage.length
+        // Only lines of this very text: all of it drawn (bar a closing space or line break), or a
+        // folded message's first lines.
+        if let lines = textLines?.lines, let end = textLines?.end, !lines.isEmpty, end <= length,
+           textContainer.maximumNumberOfLines > 0 || length - end <= 2 {
+            let spacing = (textStorage.attribute(.paragraphStyle, at: 0, effectiveRange: nil) as? NSParagraphStyle)?.lineSpacing ?? 0
+            var placed: [Int: Placement] = [:]
+            for (index, line) in lines.enumerated() {
+                let top = line.baseline - line.ascent
+                let next = index + 1 < lines.count ? lines[index + 1].baseline - lines[index + 1].ascent : line.baseline + line.descent + spacing
+                placed[line.start] = Placement(top: top, height: next - top, used: line.ascent + line.descent, baseline: line.ascent)
+            }
+            self.placed = placed
+        }
+        // As an edit of the text's attributes: invalidating the layout alone leaves the glyphs where they were.
+        textStorage.beginEditing()
+        textStorage.edited(.editedAttributes, range: NSRange(location: 0, length: length), changeInLength: 0)
+        textStorage.endEditing()
+        setNeedsLayout()
     }
 
     override func copy(_ sender: Any?) {
