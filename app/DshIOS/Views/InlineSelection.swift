@@ -303,6 +303,7 @@ struct PickableText: UIViewRepresentable {
         view.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         view.attributedText = text
         context.coordinator.shown = text.string
+        context.coordinator.pictures = Self.pictures(text)
         view.textContainer.maximumNumberOfLines = lineLimit ?? 0
         view.textContainer.lineBreakMode = lineLimit == nil ? .byWordWrapping : .byTruncatingTail
         view.tintColor = tint
@@ -322,13 +323,34 @@ struct PickableText: UIViewRepresentable {
         view.selection = selection
         // Set again only when the words change: each pass makes the text anew (its pictures new
         // objects), and setting it would take away what the reader has selected.
+        let pictures = Self.pictures(text)
         if context.coordinator.shown != text.string {
             view.attributedText = text
             context.coordinator.shown = text.string
+            context.coordinator.pictures = pictures
+            if view.textLines != nil { view.textLinesChanged() }
+        } else if context.coordinator.pictures != pictures {
+            // The same words with other pictures (a site's icon arrived in place of the globe):
+            // changed where they are, and what is selected stays.
+            context.coordinator.pictures = pictures
+            view.textStorage.beginEditing()
+            text.enumerateAttributes(in: NSRange(location: 0, length: text.length)) { attributes, range, _ in
+                view.textStorage.setAttributes(attributes, range: range)
+            }
+            view.textStorage.endEditing()
             if view.textLines != nil { view.textLinesChanged() }
         }
         view.textContainer.maximumNumberOfLines = lineLimit ?? 0
         view.textContainer.lineBreakMode = lineLimit == nil ? .byWordWrapping : .byTruncatingTail
+    }
+
+    /// The size of each picture in the text: what tells one picture from the one it replaces.
+    private static func pictures(_ text: NSAttributedString) -> [CGRect] {
+        var pictures: [CGRect] = []
+        text.enumerateAttribute(.attachment, in: NSRange(location: 0, length: text.length)) { value, _, _ in
+            if let attachment = value as? NSTextAttachment { pictures.append(attachment.bounds) }
+        }
+        return pictures
     }
 
     /// The frame of the `Text` under it, and taller where its own lines need it: a text view
@@ -342,6 +364,7 @@ struct PickableText: UIViewRepresentable {
 
     final class Coordinator: NSObject, UITextViewDelegate {
         var shown = ""
+        var pictures: [CGRect] = []
         var actions = ConversationActions()
         var openURL: OpenURLAction?
 
