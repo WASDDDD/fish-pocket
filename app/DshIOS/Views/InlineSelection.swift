@@ -472,12 +472,30 @@ final class PickingTextView: UITextView, UIEditMenuInteractionDelegate, NSLayout
 
     /// How far a line of this text reaches above and below its baseline in `Text`: as far as its
     /// fonts' lines, the Chinese in it included (TextKit would make room for the fallback font's
-    /// taller line). A formula lowered below the baseline reaches as high above it as its whole
-    /// picture, and its font's line reaches that much further down (TextKit counts the picture
-    /// from where it is drawn, and sets the line higher and less deep).
+    /// taller line). A picture lowered below the baseline (a formula, a site icon) reaches as high
+    /// above it as its whole height (TextKit counts it from where it is drawn, and sets the line
+    /// higher). Below, `Text` with a link in it reaches as far down as the picture; `Text` without
+    /// one reaches that much further than its font's line, and makes no room above for the pictures
+    /// a line ends with when it ends between a formula's pieces (each picture before a zero-width
+    /// space): those reach up into the line above.
     private func textHeights(_ range: NSRange) -> (CGFloat, CGFloat) {
+        var linked = false
+        textStorage.enumerateAttribute(.link, in: NSRange(location: 0, length: textStorage.length)) { value, _, stop in
+            if value != nil { linked = true; stop.pointee = true }
+        }
+        // From here on, the pictures that end a line broken between a formula's pieces.
+        var unraised = NSMaxRange(range)
+        if !linked {
+            let string = textStorage.string as NSString
+            var index = NSMaxRange(range) - 1
+            while index > range.location, string.character(at: index) == 0x200B,
+                  textStorage.attribute(.attachment, at: index - 1, effectiveRange: nil) != nil {
+                unraised = index - 1
+                index -= 2
+            }
+        }
         var ascent: CGFloat = 0, descent: CGFloat = 0
-        textStorage.enumerateAttributes(in: range) { attributes, _, _ in
+        textStorage.enumerateAttributes(in: range) { attributes, part, _ in
             let font = attributes[.font] as? UIFont
             let fontDescent = font.map { $0.lineHeight - $0.ascender } ?? 0
             if let font {
@@ -486,11 +504,12 @@ final class PickingTextView: UITextView, UIEditMenuInteractionDelegate, NSLayout
             }
             if let attachment = attributes[.attachment] as? NSTextAttachment {
                 let bounds = attachment.bounds
+                let raised = part.location < unraised
                 if attributes[RenderedText.lowered] != nil {
-                    ascent = max(ascent, bounds.height)
-                    descent = max(descent, fontDescent - bounds.minY)
+                    if raised { ascent = max(ascent, bounds.height) }
+                    descent = max(descent, linked ? -bounds.minY : fontDescent - bounds.minY)
                 } else {
-                    ascent = max(ascent, bounds.maxY)
+                    if raised { ascent = max(ascent, bounds.maxY) }
                     descent = max(descent, -bounds.minY)
                 }
             }
