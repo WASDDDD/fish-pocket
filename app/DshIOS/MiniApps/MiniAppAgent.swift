@@ -45,6 +45,11 @@ final class MiniAppAgent {
             .sorted { $0.updatedAt > $1.updatedAt }
     }
 
+    /// A session's title as the session list would show it (the one the agent gave it).
+    func title(of summary: SessionSummary) -> String {
+        app?.title(of: summary.id) ?? summary.displayTitle
+    }
+
     private func save() {
         guard let data = try? JSONEncoder().encode(ledger) else { return }
         try? FileManager.default.createDirectory(at: Self.file.deletingLastPathComponent(), withIntermediateDirectories: true)
@@ -130,13 +135,18 @@ final class MiniAppAgent {
                 case .text(let delta):
                     guard turn.started else { return }
                     turn.text += delta
+                    turn.unsent = true
                     if let progress, ContinuousClock.now - turn.lastProgress > .milliseconds(120) {
                         turn.lastProgress = .now
+                        turn.unsent = false
                         progress(id, turn.text)
                     }
                 case .turnEnded(let failed):
                     if turn.endsToSkip > 0 { turn.endsToSkip -= 1; return }
                     guard turn.started else { return }
+                    // The last words often come within the pause between two updates: the page
+                    // still sees the whole answer before the call returns.
+                    if let progress, turn.unsent { progress(id, turn.text) }
                     turn.settle(.success(failed))
                 }
             }
@@ -168,6 +178,8 @@ final class MiniAppAgent {
         var endsToSkip: Int
         var started = false
         var text = ""
+        /// Text has come since the page was last told.
+        var unsent = false
         var lastProgress = ContinuousClock.now
         var continuation: CheckedContinuation<Bool, Error>?
         var settled: Bool { continuation == nil && done }
@@ -201,7 +213,7 @@ final class MiniAppAgent {
         return .array(sessions(of: appId).map { summary in
             [
                 "session": .string(summary.id),
-                "title": .string(self.app?.title(of: summary.id) ?? summary.displayTitle),
+                "title": .string(self.title(of: summary)),
                 "updatedAt": .number((summary.updatedAt.timeIntervalSince1970 * 1000).rounded()),
                 "running": .bool(summary.running),
             ]

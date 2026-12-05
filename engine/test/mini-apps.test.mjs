@@ -82,6 +82,21 @@ test('SDK use is checked against sdk.json and app.json', () => {
   assert.match(out, /warning: app\.json: "camera" is declared but nothing here uses it/);
 });
 
+test('SDK calls through another name still need their permission', () => {
+  const aliased = "const fp = window.fishpocket;\nconst { calendar } = fp;\nexport default function App() { fp.location.getCurrent(); calendar.getEvents({ from: 0, to: 1 }); return null; }\n";
+  const ok = check(app({
+    'app.json': withSdk({ permissions: { location: '打卡时记下位置', calendar: '显示当天的日程' } }),
+    'App.jsx': aliased,
+  }));
+  assert.equal(ok.code, 0, ok.out);
+  assert.doesNotMatch(ok.out, /declared but nothing here uses it/);
+
+  const { code, out } = check(app({ 'app.json': withSdk(), 'App.jsx': aliased }));
+  assert.equal(code, 1);
+  assert.match(out, /fishpocket\.location\.getCurrent needs "location"/);
+  assert.match(out, /fishpocket\.calendar\.getEvents needs "calendar"/);
+});
+
 test('the SDK version an app asks for is checked', () => {
   const missing = check(app({ 'app.json': manifest, 'App.jsx': "export default function App() { fishpocket.storage.keys(); return null; }\n" }));
   assert.equal(missing.code, 1);

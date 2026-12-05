@@ -7,7 +7,6 @@ struct MiniAppSessionsView: View {
     let app: MiniApp
     /// Close what this is shown in, then do `next`.
     let leave: (_ next: @escaping () -> Void) -> Void
-    @Environment(AppModel.self) private var model: AppModel?
 
     var body: some View {
         let sessions = MiniAppAgent.shared.sessions(of: app.id)
@@ -26,7 +25,7 @@ struct MiniAppSessionsView: View {
                         } label: {
                             HStack(spacing: 10) {
                                 VStack(alignment: .leading, spacing: 3) {
-                                    Text(verbatim: model?.title(of: session.id) ?? session.displayTitle)
+                                    Text(verbatim: MiniAppAgent.shared.title(of: session))
                                         .foregroundStyle(Palette.ink)
                                         .lineLimit(2)
                                     Text(session.updatedAt, format: .relative(presentation: .named))

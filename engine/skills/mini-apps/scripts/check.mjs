@@ -169,6 +169,13 @@ function checkSdk() {
       const name = `${match[1]}.${match[2]}`;
       if (!used.has(name)) used.set(name, file);
     }
+    // The same calls through another name (`const fp = window.fishpocket`, `const { calendar } =
+    // fishpocket`). Only for what needs a permission: missing it, the app fails when it runs.
+    for (const [name, method] of Object.entries(sdk.methods)) {
+      if (!method.permission) continue;
+      const [space, call] = name.split('.');
+      if (new RegExp(`\\b${space}\\s*\\.\\s*${call}\\b`).test(text)) need(method.permission, `fishpocket.${name}`, file);
+    }
     if (/\bnavigator\s*\.\s*geolocation\b/.test(text)) need(sdk.web['navigator.geolocation'].permission, 'navigator.geolocation', file);
     if (/\bgetUserMedia\b/.test(text)) need(sdk.web.getUserMedia.permission, 'getUserMedia', file);
   }
