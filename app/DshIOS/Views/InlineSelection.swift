@@ -354,7 +354,7 @@ struct PickableText: UIViewRepresentable {
     }
 
     /// The frame of the `Text` under it, and taller where its own lines need it: a text view
-    /// leaves the line spacing under its last line too, and a line that does not fit is not drawn.
+    /// leaves the line spacing under its last line too, and a line past its frame takes no touches.
     func sizeThatFits(_ proposal: ProposedViewSize, uiView view: PickingTextView, context: Context) -> CGSize? {
         let width = proposal.width.map { $0.isFinite ? $0 : CGFloat.greatestFiniteMagnitude } ?? .greatestFiniteMagnitude
         let fitted = view.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude))
@@ -410,6 +410,10 @@ final class PickingTextView: UITextView, UIEditMenuInteractionDelegate, NSLayout
 
     override func layoutSubviews() {
         super.layoutSubviews()
+        // No height to keep to: lines where `Text` had them can end a little below its frame (`Text`
+        // puts the first baseline on a whole pixel), and TextKit leaves out a line that would
+        // reach past the container, as a text view that doesn't scroll makes it as high as itself.
+        if textContainer.size.height != .greatestFiniteMagnitude { textContainer.size.height = .greatestFiniteMagnitude }
         // Its width known, or changed: the lines start again where `Text` starts them at that width.
         if bounds.width > 0, bounds.width != balancedWidth, textLines?.lines?.isEmpty == false, balances {
             textLinesChanged()
