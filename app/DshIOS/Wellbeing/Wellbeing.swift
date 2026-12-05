@@ -3,6 +3,7 @@ import Foundation
 import Observation
 import SwiftUI
 import UIKit
+import UIKit.UIGestureRecognizerSubclass
 
 /// Looking after the people who talk with Bots, in the mainland edition: the notice before the
 /// first Bot chat, a reminder to rest after two hours in the app, a word when Bot chats run long or
@@ -12,10 +13,15 @@ import UIKit
 ///
 /// Two clocks, both counted here and kept in a file of their own (writing UserDefaults redraws
 /// every view that reads it):
-/// - Continuous use: the app in front, or a voice call (in the background too). Fifteen minutes
-///   without either is a rest and starts it again; every two hours brings a reminder.
-/// - Bot time, per day: a Bot's chat or a group on screen, or a voice call. It brings the word
-///   about long days and late nights, and is what minor mode limits.
+/// - Continuous use: someone using the app in front, or on a voice call (in the background too).
+///   Fifteen minutes without either is a rest and starts it again; every two hours brings a
+///   reminder.
+/// - Bot time, per day: someone using a Bot's chat or a group on screen, or on a voice call. It
+///   brings the word about long days and late nights, and is what minor mode limits.
+///
+/// The app stays alive all day as an agent, so being alive, or even in front, is not use: the
+/// screen has to have been touched, or text typed, in the last few minutes (`idle`). A call is use
+/// throughout, as it hangs up by itself once nobody has spoken for a few minutes.
 @MainActor
 @Observable
 final class Wellbeing {
@@ -143,6 +149,8 @@ final class Wellbeing {
 
     @ObservationIgnored private var usage: Usage
     @ObservationIgnored private var appActive = false
+    /// The last touch on the screen or key typed, in any window of the app.
+    @ObservationIgnored private var lastTouch: Date?
     @ObservationIgnored private var botScreens: Set<String> = []
     @ObservationIgnored private var using = false
     @ObservationIgnored private var botSince: Date?
@@ -161,6 +169,9 @@ final class Wellbeing {
     /// A longer gap between two marks means the app was not running: not counted.
     private static let tickCap: TimeInterval = 90
     private static let rest: TimeInterval = 15 * 60
+    /// How long after the last touch the app counts as in use: reading a reply, thinking what to
+    /// write. Real seconds, not sped up by `scale`.
+    private static let idle: TimeInterval = 3 * 60
     private static let streak: TimeInterval = 2 * 60 * 60
     private static let longDay: TimeInterval = 4 * 60 * 60
     private static let halfHour: TimeInterval = 30 * 60
@@ -173,6 +184,11 @@ final class Wellbeing {
         usage = stored?.usage ?? Usage()
         writeMinorSwitch()
         refreshLimit(now: .now)
+        for name in [UITextView.textDidChangeNotification, UITextField.textDidChangeNotification] {
+            NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { _ in
+                MainActor.assumeIsolated { Wellbeing.shared.touched() }
+            }
+        }
         #if DEBUG
         demo()
         #endif
@@ -184,7 +200,16 @@ final class Wellbeing {
     func scene(active: Bool) {
         guard Self.applies, appActive != active else { return }
         appActive = active
+        // Coming to the front is the user's doing.
+        if active { lastTouch = .now }
         update()
+    }
+
+    /// The screen was touched or text typed (`TouchWatcher`, and the text change notifications).
+    func touched() {
+        guard Self.applies else { return }
+        lastTouch = .now
+        if !using, appActive { update() }
     }
 
     /// A Bot's chat or a group appeared on screen or went: `key` names the page, as one
@@ -355,8 +380,13 @@ final class Wellbeing {
     private var calling: Bool { CallCenter.shared.active }
 
     private func update(now: Date = .now) {
+        if appActive { watchWindows() }
         let wasUsing = using
-        using = appActive || calling
+        // Touched lately, or on a call; until when, if it has stopped since the last mark.
+        let touchedUntil = lastTouch.map { min(now, $0.addingTimeInterval(Self.idle)) } ?? .distantPast
+        let operated = appActive && touchedUntil >= now
+        let end = calling ? now : touchedUntil
+        using = operated || calling
         let gap = usage.lastSeen.map { now.timeIntervalSince($0) * Self.scale } ?? .infinity
         // In use until now, unless the app was not running in between.
         let continuous = wasUsing && gap <= Self.tickCap
@@ -364,14 +394,14 @@ final class Wellbeing {
             usage.streakStart = now
             usage.streakReminders = 0
         }
-        if using || continuous { usage.lastSeen = now }
+        if using || continuous { usage.lastSeen = max(usage.lastSeen ?? end, end) }
 
         if let since = botSince {
-            let elapsed = now.timeIntervalSince(since) * Self.scale
-            if elapsed <= Self.tickCap { usage.days[Self.dayKey(now), default: 0] += elapsed }
+            let elapsed = end.timeIntervalSince(since) * Self.scale
+            if elapsed > 0, elapsed <= Self.tickCap { usage.days[Self.dayKey(now), default: 0] += elapsed }
         }
         // A Bot's page locked for the day is not time with a Bot.
-        let onBot = (appActive && !botScreens.isEmpty && !limitReached) || calling
+        let onBot = (operated && !botScreens.isEmpty && !limitReached) || calling
         botSince = onBot ? now : nil
 
         if using { check(now: now, onBot: onBot) }
@@ -495,6 +525,16 @@ final class Wellbeing {
         return top
     }
 
+    /// Every window of the app notes touches: the call screen and alerts have windows of their own.
+    private func watchWindows() {
+        for scene in UIApplication.shared.connectedScenes {
+            guard let scene = scene as? UIWindowScene else { continue }
+            for window in scene.windows where !(window.gestureRecognizers ?? []).contains(where: { $0 is TouchWatcher }) {
+                window.addGestureRecognizer(TouchWatcher())
+            }
+        }
+    }
+
     // MARK: Help
 
     private static let crisisWords = [
@@ -578,4 +618,24 @@ final class Wellbeing {
         }
     }
     #endif
+}
+
+/// Notes each touch in a window for `Wellbeing.touched` and takes no part in it: it fails at once,
+/// never delays or cancels the touch, and never stands in another gesture's way (as the desk pet's
+/// `TouchObserver`).
+private final class TouchWatcher: UIGestureRecognizer {
+    init() {
+        super.init(target: nil, action: nil)
+        cancelsTouchesInView = false
+        delaysTouchesBegan = false
+        delaysTouchesEnded = false
+    }
+
+    override func canPrevent(_ preventedGestureRecognizer: UIGestureRecognizer) -> Bool { false }
+    override func canBePrevented(by preventingGestureRecognizer: UIGestureRecognizer) -> Bool { false }
+
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
+        Wellbeing.shared.touched()
+        state = .failed
+    }
 }
