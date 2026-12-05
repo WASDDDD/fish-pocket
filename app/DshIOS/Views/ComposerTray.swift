@@ -58,10 +58,20 @@ struct ComposerTray: View {
         NavigationStack {
             List {
                 Section {
+                    // The latest photos, and at the row's end the whole library (albums, search):
+                    // one place for photos, no second button for them below.
+                    HStack(spacing: 6) {
+                        RecentPhotos(composer: composer)
+                            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                        AllPhotosTile(action: photos)
+                    }
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
+                }
+                Section {
                     HStack(spacing: 10) {
                         TrayTile(title: "相机", systemImage: "camera", action: camera)
                             .disabled(!UIImagePickerController.isSourceTypeAvailable(.camera))
-                        TrayTile(title: "照片", systemImage: "photo.on.rectangle", action: photos)
                         TrayTile(title: "文件", systemImage: "folder", action: files)
                         // Ordinary conversations and Bots both reach the connected services.
                         // A button, not a link: a link would take the whole row's taps.
@@ -115,7 +125,9 @@ struct ComposerTray: View {
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(isPresented: $showingConnectors) { expandsFitted(BotConnectorsPage().settingsStyle()) }
         }
-        .frame(height: popoverHeight)
+        // The height the popover asks for, not one it must keep: above a keyboard in landscape
+        // it gets less, and the list scrolls from its top rather than being cut at both ends.
+        .frame(idealHeight: popoverHeight)
         .inkTint()
         .permissionConfirmation($confirmingPermission, confirm: setPermission)
         .alert("确认停用智能体团队协作？", isPresented: $confirmingTeamOff) {
@@ -231,6 +243,27 @@ private struct FittedTrayHeight: ViewModifier {
     }
 }
 
+/// The end of the photo row: the full library, as tall as the row and narrow beside it.
+private struct AllPhotosTile: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            VStack(spacing: 6) {
+                Image(systemName: "photo.on.rectangle").font(.system(size: 20))
+                // Two lines where a language needs them ("Todas las fotos").
+                Text("所有照片").font(.caption).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.8)
+            }
+            .foregroundStyle(Palette.ink)
+            .padding(.horizontal, 6)
+            .frame(width: 76, height: RecentPhotos.height)
+            .background(Palette.grouped, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        }
+        .buttonStyle(.plain)
+    }
+}
+
 /// A large button in the tray's first row.
 private struct TrayTile: View {
     let title: LocalizedStringKey
@@ -242,7 +275,7 @@ private struct TrayTile: View {
         Button(action: action) {
             VStack(spacing: 6) {
                 Image(systemName: systemImage).font(.system(size: 22))
-                // Four to a row: a longer word in another language shrinks a little rather than wraps.
+                // Three to a row: a longer word in another language shrinks a little rather than wraps.
                 Text(title).font(.footnote).lineLimit(1).minimumScaleFactor(0.8)
             }
             .foregroundStyle(enabled ? Palette.ink : Palette.faint)
