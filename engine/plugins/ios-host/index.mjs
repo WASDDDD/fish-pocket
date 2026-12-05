@@ -18,6 +18,7 @@ import { parseDocument } from 'yaml';
 import { pinFor, pinRefusal } from './pins.mjs';
 import { enableBuiltins } from './builtins.mjs';
 import { installImageGenNotes } from './image-gen-notes.mjs';
+import { installBotCare } from './bot-care.mjs';
 import { watchStartup } from './startup.mjs';
 
 /**
@@ -78,6 +79,8 @@ export default class IosHost {
     ctx.effect(() => watchStartup(ctx), 'ios-host start-up progress');
     // Markups reach the model as attachments, not through dsh-image-gen's canvas (image-gen-notes.mjs).
     ctx.inject(['systemPrompt'], (promptCtx) => installImageGenNotes(promptCtx));
+    // How a Bot looks after the user, in Bots' Sessions only (bot-care.mjs).
+    ctx.inject(['systemPrompt'], (promptCtx) => installBotCare(promptCtx));
     ctx.effect(() => {
       const manager = ctx.pluginManager;
       const change = manager.change;
