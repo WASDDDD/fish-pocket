@@ -83,10 +83,10 @@ App 和官方网页版说的是同一套协议：普通调用是 `POST /api/<方
 
 ### Mini Apps
 
-Agent 按 `mini-apps` skill 在 `~/apps/<id>/` 写文件，App 把它发布成快照再打开。打开 Mini App 不需要引擎。
+Agent 按 `mini-apps` skill 在 `~/apps/<id>/` 写文件，App 把它发布成快照再打开。打开 Mini App 不需要引擎。页面经 SDK（`window.fishpocket`）读写自己的数据（就是应用文件夹里的 `.data`，Agent 也直接读写），给 Agent 发消息（会话在单独的工作区），用户允许后用本机能力。
 
 <p align="center">
-  <img src="assets/architecture/mini-apps.svg" width="100%" alt="Mini Apps：Agent 写开发版，App 发布成快照，由 MiniAppServer 提供给全屏页面；Agent 的浏览器看的是现编译的开发版">
+  <img src="assets/architecture/mini-apps.svg" width="100%" alt="Mini Apps：Agent 写开发版，App 发布成快照，由 MiniAppServer 提供给全屏页面；页面经 MiniAppBridge 读写应用数据、调 Agent、在用户允许后用本机能力">
 </p>
 
 ### 语音

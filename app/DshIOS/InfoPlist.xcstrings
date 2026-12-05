@@ -8,37 +8,37 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lets the agent look at and arrange your schedule when you ask it to. To answer your questions, the events involved are sent with the conversation to the model provider you chose."
+            "value" : "Lets the agent look at and arrange your schedule when you ask it to, and lets Mini Apps you allow read your events. Events the agent reads are sent with the conversation to the model provider you chose."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "让智能体按你的要求查看和安排日程。为回答你的问题，相关日程内容会随对话发送给你选择的模型服务商。"
+            "value" : "让智能体按你的要求查看和安排日程，你允许过的 Mini App 也可以读取日程。智能体读到的日程内容会随对话发送给你选择的模型服务商。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "讓 AI 代理依你的要求查看和安排行程。為回答你的問題，相關行程內容會隨對話傳送給你選擇的模型服務供應商。"
+            "value" : "讓 AI 代理依你的要求查看和安排行程，你允許過的 Mini App 也可以讀取行程。AI 代理讀到的行程內容會隨對話傳送給你選擇的模型服務供應商。"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permite que el agente consulte y organice tu agenda cuando se lo pidas. Para responder a tus preguntas, los eventos implicados se envían con la conversación al proveedor de modelos que hayas elegido."
+            "value" : "Permite que el agente consulte y organice tu agenda cuando se lo pidas, y que las miniapps que permitas lean tus eventos. Los eventos que lee el agente se envían con la conversación al proveedor de modelos que hayas elegido."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "リクエストに応じて、エージェントがカレンダーを確認したり予定を入れたりします。質問に答えるため、関係する予定の内容は会話と一緒に、選択したモデルプロバイダへ送信されます。"
+            "value" : "リクエストに応じて、エージェントがカレンダーを確認したり予定を入れたりします。許可したミニアプリも予定を読み取れます。エージェントが読み取った予定の内容は、会話と一緒に選択したモデルプロバイダへ送信されます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "요청하면 에이전트가 일정을 확인하고 정리해요. 질문에 답하기 위해 관련 일정 내용이 대화와 함께 선택한 모델 제공업체로 전송돼요."
+            "value" : "요청하면 에이전트가 일정을 확인하고 정리하며, 허용한 미니 앱도 일정을 읽을 수 있어요. 에이전트가 읽은 일정 내용은 대화와 함께 선택한 모델 제공업체로 전송돼요."
           }
         }
       }
@@ -92,37 +92,37 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Photos you take are sent to the agent as attachments, and the camera scans the sign-in QR code on your computer."
+            "value" : "Photos you take are sent to the agent as attachments, and the camera scans the sign-in QR code on your computer. Mini Apps can use it to scan codes, and Mini Apps you allow can show the camera's picture in their page."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "拍照后作为附件发给智能体，或扫描电脑上的登录二维码。"
+            "value" : "拍照后作为附件发给智能体，或扫描电脑上的登录二维码。Mini App 也能用它扫码；你允许过的 Mini App 还能在页面里显示相机画面。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "拍照後作為附件傳給 AI 代理，或掃描電腦上的登入 QR Code。"
+            "value" : "拍照後作為附件傳給 AI 代理，或掃描電腦上的登入 QR Code。Mini App 也能用它掃描條碼；你允許過的 Mini App 還能在頁面裡顯示相機畫面。"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Las fotos que tomes se envían al agente como archivos adjuntos, y la cámara escanea el código QR de inicio de sesión de tu ordenador."
+            "value" : "Las fotos que tomes se envían al agente como archivos adjuntos, y la cámara escanea el código QR de inicio de sesión de tu ordenador. Las miniapps pueden usarla para escanear códigos, y las que permitas pueden mostrar la imagen de la cámara en su página."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "撮影した写真を添付ファイルとしてエージェントに送ったり、パソコンに表示されたサインイン用QRコードを読み取ったりします。"
+            "value" : "撮影した写真を添付ファイルとしてエージェントに送ったり、パソコンに表示されたサインイン用QRコードを読み取ったりします。ミニアプリもコードの読み取りに使えます。許可したミニアプリは、ページ内にカメラの映像を表示することもできます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "촬영한 사진을 첨부 파일로 에이전트에게 보내거나, 컴퓨터에 표시된 로그인 QR 코드를 스캔해요."
+            "value" : "촬영한 사진을 첨부 파일로 에이전트에게 보내거나, 컴퓨터에 표시된 로그인 QR 코드를 스캔해요. 미니 앱도 코드를 스캔할 때 사용할 수 있고, 허용한 미니 앱은 페이지에 카메라 화면을 보여 줄 수도 있어요."
           }
         }
       }
@@ -134,37 +134,37 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lets the agent read your position once, when you ask where you are or what is nearby. Read only when it is used, never tracked continuously. To answer your questions, the position is sent with the conversation to the model provider you chose."
+            "value" : "Lets the agent read your position once, when you ask where you are or what is nearby, and lets Mini Apps you allow read it once when they need it. Read only when it is used, never tracked continuously. A position the agent reads is sent with the conversation to the model provider you chose."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "让智能体在你问「我在哪」「附近有什么」时读取一次当前位置。只在用到时读，不会持续记录。为回答你的问题，位置会随对话发送给你选择的模型服务商。"
+            "value" : "让智能体在你问「我在哪」「附近有什么」时读取一次当前位置，你允许过的 Mini App 也可以在用到时读取一次。只在用到时读，不会持续记录。智能体读到的位置会随对话发送给你选择的模型服务商。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "讓 AI 代理在你問「我在哪」「附近有什麼」時讀取一次目前位置。只在用到時讀取，不會持續記錄。為回答你的問題，位置會隨對話傳送給你選擇的模型服務供應商。"
+            "value" : "讓 AI 代理在你問「我在哪」「附近有什麼」時讀取一次目前位置，你允許過的 Mini App 也可以在用到時讀取一次。只在用到時讀取，不會持續記錄。AI 代理讀到的位置會隨對話傳送給你選擇的模型服務供應商。"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permite que el agente lea tu posición una sola vez, cuando preguntas dónde estás o qué hay cerca. Se lee solo cuando se usa, nunca se registra de forma continua. Para responder a tus preguntas, la posición se envía con la conversación al proveedor de modelos que hayas elegido."
+            "value" : "Permite que el agente lea tu posición una sola vez, cuando preguntas dónde estás o qué hay cerca, y que las miniapps que permitas la lean una vez cuando la necesiten. Se lee solo cuando se usa, nunca se registra de forma continua. La posición que lee el agente se envía con la conversación al proveedor de modelos que hayas elegido."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「今どこにいる？」「近くに何がある？」と尋ねたときに、エージェントが現在地を1回だけ読み取ります。使うときだけ読み取り、継続して記録することはありません。質問に答えるため、位置情報は会話と一緒に、選択したモデルプロバイダへ送信されます。"
+            "value" : "「今どこにいる？」「近くに何がある？」と尋ねたときに、エージェントが現在地を1回だけ読み取ります。許可したミニアプリも、必要なときに1回だけ読み取れます。使うときだけ読み取り、継続して記録することはありません。エージェントが読み取った位置情報は、会話と一緒に選択したモデルプロバイダへ送信されます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "\"지금 어디야?\", \"근처에 뭐가 있어?\"라고 물을 때 에이전트가 현재 위치를 한 번 읽어요. 필요할 때만 읽고 계속 기록하지 않아요. 질문에 답하기 위해 위치가 대화와 함께 선택한 모델 제공업체로 전송돼요."
+            "value" : "\"지금 어디야?\", \"근처에 뭐가 있어?\"라고 물을 때 에이전트가 현재 위치를 한 번 읽고, 허용한 미니 앱도 필요할 때 한 번 읽을 수 있어요. 필요할 때만 읽고 계속 기록하지 않아요. 에이전트가 읽은 위치는 대화와 함께 선택한 모델 제공업체로 전송돼요."
           }
         }
       }
@@ -585,6 +585,48 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "공유 포스터와 커뮤니티 그룹 QR 코드를 사진 보관함에 저장해요."
+          }
+        }
+      }
+    },
+    "NSCalendarsWriteOnlyAccessUsageDescription" : {
+      "comment" : "Privacy - Calendars Write Only Access Usage Description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lets Mini Apps add events to your calendar. The system's event editor opens first each time, and nothing is saved until you tap Add."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "让 Mini App 把日程添加到你的日历。每次都会先打开系统的日程编辑页，你点「添加」才会存。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "讓 Mini App 把行程加入你的行事曆。每次都會先打開系統的行程編輯頁，你點「加入」才會儲存。"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permite que las miniapps añadan eventos a tu calendario. Cada vez se abre primero el editor de eventos del sistema, y no se guarda nada hasta que tocas Añadir."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ミニアプリがカレンダーに予定を追加できるようにします。毎回まずシステムの予定編集画面が開き、「追加」をタップするまで保存されません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미니 앱이 캘린더에 일정을 추가할 수 있게 해요. 매번 시스템의 일정 편집 화면이 먼저 열리고, '추가'를 탭해야 저장돼요."
           }
         }
       }

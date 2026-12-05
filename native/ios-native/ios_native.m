@@ -345,6 +345,48 @@ void dsh_native_on_main(void (^block)(void)) {
   }
 }
 
+#pragma mark - The app's own calls
+
+void DshNativeInvokeFromApp(NSString *capabilityName, NSString *op, NSDictionary *args, NSString *source,
+                            void (^done)(NSDictionary *result, NSString *error)) {
+  void (^reply)(NSDictionary *, NSString *) = ^(NSDictionary *result, NSString *error) {
+    dsh_native_on_main(^{ done(result, error); });
+  };
+  const dsh_capability *cap = find_capability(capabilityName);
+  if (cap == NULL) {
+    reply(nil, [NSString stringWithFormat:@"unknown capability '%@'", capabilityName]);
+    return;
+  }
+  if (!capability_accepts(cap, op)) {
+    reply(nil, [NSString stringWithFormat:@"capability '%@' has no operation '%@'", capabilityName, op]);
+    return;
+  }
+  if (!policy_allows(cap, op)) {
+    reply(nil, [NSString stringWithFormat:@"'%@.%@' is not allowed", capabilityName, op]);
+    return;
+  }
+  if (cap->appGated && !DshNativeCapabilityEnabled(capabilityName)) {
+    reply(nil, [NSString stringWithFormat:@"'%@' is switched off for this app", capabilityName]);
+    return;
+  }
+  // Recorded on the same terms as `invoke`: only what iOS guards or the app gates, and only
+  // when the capability says it happened.
+  BOOL audited = cap->systemPermission != NULL || cap->appGated;
+  NSDictionary *checked = [args isKindOfClass:NSDictionary.class] ? args : @{};
+  cap->handler(op, checked, ^(NSDictionary *result, NSString *error) {
+    NSDictionary *payload = result;
+    if (result[kAuditSummaryKey] != nil) {
+      NSMutableDictionary *stripped = [result mutableCopy];
+      [stripped removeObjectForKey:kAuditSummaryKey];
+      payload = stripped;
+    }
+    if (audited && error == nil && result[kAuditSummaryKey] != nil) {
+      DshNativeAuditRecordFromApp(capabilityName, op, source, result[kAuditSummaryKey]);
+    }
+    reply(payload, error);
+  });
+}
+
 #pragma mark - Call plumbing
 
 /// One in-flight invoke. The threadsafe function is what lets a capability

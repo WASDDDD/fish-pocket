@@ -1,0 +1,204 @@
+// The Mini App SDK: `window.fishpocket`, put into every page of an app before its own scripts
+// (MiniAppServer.inject). Calls go to the app through the `fishpocket` message handler, which
+// answers only the page's main frame at its own `fishapp://<id>` (MiniAppBridge.swift). Arguments
+// and answers cross as JSON text, so a value comes back exactly as it was stored.
+//
+// The methods and the versions they came in are listed in engine/skills/mini-apps/sdk.json. Within
+// a major version this file only ever gains methods: apps the user made rely on every one of them.
+(function () {
+  'use strict';
+  if (window.fishpocket) return;
+  var boot = window.__fishpocketBoot || {};
+  try { delete window.__fishpocketBoot; } catch (e) { /* not configurable */ }
+  var handler = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.fishpocket;
+  var methods = boot.methods || {};
+
+  function FishPocketError(code, message) {
+    var error = new Error(message || code);
+    error.name = 'FishPocketError';
+    error.code = code;
+    Object.setPrototypeOf(error, FishPocketError.prototype);
+    return error;
+  }
+  FishPocketError.prototype = Object.create(Error.prototype, {
+    constructor: { value: FishPocketError, writable: true, configurable: true },
+    name: { value: 'FishPocketError', writable: true, configurable: true },
+  });
+
+  function call(method, args) {
+    if (!handler) return Promise.reject(FishPocketError('unavailable', 'fishpocket.' + method + ' only works inside Fish Pocket'));
+    var payload;
+    try {
+      payload = JSON.stringify(args === undefined ? null : args);
+    } catch (e) {
+      return Promise.reject(FishPocketError('invalid-argument', String((e && e.message) || e)));
+    }
+    return handler.postMessage({ method: method, args: payload }).then(function (reply) {
+      var answer = typeof reply === 'string' ? JSON.parse(reply) : reply;
+      if (answer && answer.error) throw FishPocketError(answer.error.code || 'failed', answer.error.message);
+      return answer ? answer.value : undefined;
+    }, function (e) {
+      throw FishPocketError('failed', String((e && e.message) || e));
+    });
+  }
+
+  // Events the app pushes in (`MiniAppBridge.emit`): storage changes, an agent's progress.
+  var listeners = {};
+  function listen(event, fn) {
+    if (typeof fn !== 'function') throw new TypeError('a listener must be a function');
+    (listeners[event] = listeners[event] || []).push(fn);
+    return function () {
+      var list = listeners[event];
+      var index = list ? list.indexOf(fn) : -1;
+      if (index >= 0) list.splice(index, 1);
+    };
+  }
+  Object.defineProperty(window, '__fishpocketEmit', {
+    value: function (event, data) {
+      (listeners[event] || []).slice().forEach(function (fn) {
+        try { fn(data); } catch (e) { setTimeout(function () { throw e; }); }
+      });
+    },
+  });
+
+  function key(name) {
+    if (typeof name !== 'string' || name === '') throw FishPocketError('invalid-argument', 'a key must be a non-empty string');
+    return name;
+  }
+
+  // Seconds since 1970 from a Date, a timestamp in milliseconds, or a date string.
+  function seconds(value, what) {
+    var time = value instanceof Date ? value.getTime() : typeof value === 'number' ? value : typeof value === 'string' ? Date.parse(value) : NaN;
+    if (!isFinite(time)) throw FishPocketError('invalid-argument', what + ' must be a Date, a timestamp in milliseconds or a date string');
+    return time / 1000;
+  }
+
+  function rejecting(fn) {
+    return function () {
+      try { return fn.apply(null, arguments); } catch (e) { return Promise.reject(e); }
+    };
+  }
+
+  var requests = 0;
+  function requestId() { return Date.now().toString(36) + '-' + (++requests).toString(36) + '-' + Math.random().toString(36).slice(2, 8); }
+
+  var fishpocket = {
+    version: boot.version || '1.0',
+    FishPocketError: FishPocketError,
+    canUse: function (name) {
+      var method = methods[String(name)];
+      return !!(method && method.available);
+    },
+    storage: {
+      get: rejecting(function (name) { return call('storage.get', { key: key(name) }); }),
+      set: rejecting(function (name, value) {
+        if (value === undefined) throw FishPocketError('invalid-argument', 'a value must not be undefined; use storage.remove');
+        var json;
+        try { json = JSON.stringify(value); } catch (e) { throw FishPocketError('invalid-argument', String((e && e.message) || e)); }
+        if (json === undefined) throw FishPocketError('invalid-argument', 'a value must be something JSON can hold');
+        return call('storage.set', { key: key(name), json: json }).then(function () {});
+      }),
+      remove: rejecting(function (name) { return call('storage.remove', { key: key(name) }).then(function () {}); }),
+      keys: function () { return call('storage.keys', {}); },
+      // A key changed outside this page (the agent, git, another window): `{key, value}`, value null
+      // when it was removed. This page's own writes are not echoed back.
+      onChange: function (fn) { return listen('storage.change', fn); },
+    },
+    agent: {
+      // Send a message to the agent and wait for its answer: `{session, reply}`. With `session`,
+      // the message continues one of this app's sessions. `onProgress(text)` gets the answer so far.
+      run: rejecting(function (prompt, options) {
+        options = options || {};
+        if (typeof prompt !== 'string' || !prompt.trim()) throw FishPocketError('invalid-argument', 'a prompt must be a non-empty string');
+        var id = requestId();
+        var stop = typeof options.onProgress === 'function'
+          ? listen('agent.progress', function (data) { if (data && data.request === id) options.onProgress(data.text, data.session); })
+          : null;
+        return call('agent.run', { prompt: prompt, session: options.session || null, request: id, progress: !!stop }).then(function (value) {
+          if (stop) stop();
+          return value;
+        }, function (error) {
+          if (stop) stop();
+          throw error;
+        });
+      }),
+      // Send a message and return once the agent has it: `{session}`. The agent goes on working
+      // after the page closes; what it should keep, it writes into this app's data.
+      start: rejecting(function (prompt, options) {
+        options = options || {};
+        if (typeof prompt !== 'string' || !prompt.trim()) throw FishPocketError('invalid-argument', 'a prompt must be a non-empty string');
+        return call('agent.start', { prompt: prompt, session: options.session || null });
+      }),
+      // This app's sessions, newest first: `[{session, title, updatedAt, running}]`.
+      sessions: function () { return call('agent.sessions', {}); },
+      // Close the app and show one of its sessions.
+      open: rejecting(function (session) {
+        if (typeof session !== 'string' || !session) throw FishPocketError('invalid-argument', 'open needs a session id');
+        return call('agent.open', { session: session }).then(function () {});
+      }),
+    },
+    location: {
+      // `{latitude, longitude, accuracy, altitude, timestamp}`. Needs `permissions.location` in app.json.
+      getCurrent: function (options) {
+        var precise = options && (options.accuracy === 'precise' || options.enableHighAccuracy === true);
+        return call('location.getCurrent', { accuracy: precise ? 'precise' : 'approximate' });
+      },
+    },
+    calendar: {
+      // Events between two times: `[{id, title, start, end, allDay, calendar, location, notes}]`.
+      // Needs `permissions.calendar` in app.json.
+      getEvents: rejecting(function (range) {
+        range = range || {};
+        return call('calendar.getEvents', { from: seconds(range.from, 'from'), to: seconds(range.to, 'to') });
+      }),
+      // The system's event editor, filled in; the user adds it or cancels. `{id}`, or null when cancelled.
+      addEvent: rejecting(function (event) {
+        event = event || {};
+        if (typeof event.title !== 'string' || !event.title.trim()) throw FishPocketError('invalid-argument', 'an event needs a title');
+        var args = { title: event.title, start: seconds(event.start, 'start') };
+        if (event.end != null) args.end = seconds(event.end, 'end');
+        if (event.allDay != null) args.allDay = !!event.allDay;
+        if (typeof event.location === 'string') args.location = event.location;
+        if (typeof event.notes === 'string') args.notes = event.notes;
+        return call('calendar.addEvent', args);
+      }),
+    },
+    camera: {
+      // The app's scanner over the page: `{text, format}`, or null when the user closes it.
+      scanCode: function () { return call('camera.scanCode', {}); },
+    },
+  };
+
+  // The web's own way to ask for the position goes through the same card as location.getCurrent.
+  if (boot.geolocation && navigator.geolocation) {
+    var watches = 0;
+    var geolocation = {
+      getCurrentPosition: function (success, failure, options) {
+        fishpocket.location.getCurrent({ accuracy: options && options.enableHighAccuracy ? 'precise' : 'approximate' }).then(function (p) {
+          success({
+            coords: { latitude: p.latitude, longitude: p.longitude, accuracy: p.accuracy, altitude: p.altitude == null ? null : p.altitude, altitudeAccuracy: null, heading: null, speed: null },
+            timestamp: p.timestamp,
+          });
+        }, function (error) {
+          if (typeof failure !== 'function') return;
+          var denied = error && (error.code === 'denied' || error.code === 'not-declared' || error.code === 'unavailable');
+          failure({ code: denied ? 1 : 2, message: String((error && error.message) || error), PERMISSION_DENIED: 1, POSITION_UNAVAILABLE: 2, TIMEOUT: 3 });
+        });
+      },
+      // One reading, not a stream: Mini Apps do not follow the position.
+      watchPosition: function (success, failure, options) {
+        geolocation.getCurrentPosition(success, failure, options);
+        return ++watches;
+      },
+      clearWatch: function () {},
+    };
+    try { Object.defineProperty(navigator, 'geolocation', { value: geolocation, configurable: false }); } catch (e) { /* left as WebKit made it */ }
+  }
+
+  Object.freeze(fishpocket.storage);
+  Object.freeze(fishpocket.agent);
+  Object.freeze(fishpocket.location);
+  Object.freeze(fishpocket.calendar);
+  Object.freeze(fishpocket.camera);
+  Object.defineProperty(window, 'fishpocket', { value: Object.freeze(fishpocket), enumerable: true });
+})();

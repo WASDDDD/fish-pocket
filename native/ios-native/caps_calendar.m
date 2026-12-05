@@ -237,7 +237,11 @@ static void create_event(NSDictionary *args, DshNativeReply reply) {
         reply(nil, @"the user has set 'calendar' to read-only under Device capabilities in Connectors on the app's Explore tab (in the sidebar on an iPad before iOS 18). Nothing was added. Only they can change that setting.");
         return;
       }
-      if (policy == DshWritePolicyDirect) {
+      // `editor`: the caller wants the user to see it first, whatever the policy (a Mini App
+      // always does). It can only ever make a write more careful, so anyone may ask for it.
+      NSNumber *editor = args[@"editor"];
+      BOOL wantsEditor = [editor isKindOfClass:NSNumber.class] && editor.boolValue;
+      if (policy == DshWritePolicyDirect && !wantsEditor) {
         if (event.calendar == nil) {
           reply(nil, @"this device has no calendar that can take new events");
           return;

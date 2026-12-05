@@ -46,6 +46,8 @@ final class BrowserPage: NSObject {
     @ObservationIgnored let webView: WKWebView
     @ObservationIgnored let origin: URL
     @ObservationIgnored private var observations: [NSKeyValueObservation] = []
+    /// `window.fishpocket` for a Mini App the agent opens here: its data only, on a copy.
+    @ObservationIgnored private let miniApps = MiniAppBridge(.preview)
     /// Why the last load failed, as WebKit said it, for the agent; `failure` is the user's sentence.
     @ObservationIgnored private(set) var loadFailure: NSError?
     /// The agent's operations, one after another: two at once would read a page the other is changing.
@@ -86,6 +88,8 @@ final class BrowserPage: NSObject {
         super.init()
         // The recorder posts from the page's own world, where the page's console and requests are.
         webView.configuration.userContentController.add(LogListener(self), contentWorld: .page, name: LogListener.name)
+        webView.configuration.userContentController.addScriptMessageHandler(miniApps, contentWorld: .page, name: MiniAppBridge.name)
+        miniApps.webView = webView
         installScripts()
         webView.isInspectable = true
         webView.allowsBackForwardNavigationGestures = true

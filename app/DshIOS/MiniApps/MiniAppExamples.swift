@@ -43,7 +43,7 @@ enum MiniAppExamples {
     }
 
     /// Goes up when an example in the bundle is redone.
-    private static let revision = 2
+    private static let revision = 3
     private static let revisionKey = "dsh.miniApps.examplesRevision"
     /// The examples as earlier versions shipped them (`fingerprint`). A copy still like one of
     /// these is replaced by the bundle's; one the user had changed is theirs and stays. What the
@@ -51,11 +51,16 @@ enum MiniAppExamples {
     private static let shipped: [String: Set<String>] = [
         "days": ["3f54f6ad6835d2b6ac046cb67ccd96b968d8dc32d39331529c14a9d5de15f8a1", "481a122d6f5596d6019031eacb23b8c785e61fe7cf7e0c4dc378779f7ecb8af7",
                  // Before it had sounds.
-                 "f9213fccd8d93c1f5854e6ec419a7110f12694774f3085ac4d054eca69215753"],
+                 "f9213fccd8d93c1f5854e6ec419a7110f12694774f3085ac4d054eca69215753",
+                 // Before it kept its data with fishpocket.storage (this and the rest below).
+                 "d99460bd912f066ae07f75c471af9cfaeb8044b2dc371860bb6bb1d4bde0fd3c"],
+        "diary": ["e8524e0a99c4784a4955006aa38453d20413240dfbc03c4b2715b54ccf039a71"],
         "fruit-flip": ["96e31adcc741eb0546eb624a182bb4ef9cd7218b5477514522356754df8a19e1", "8c0e579fdb041662afd774abdd843ea5b2b613e8be2e5234306c53df1570d1fe",
                        // Before it had sounds.
-                       "3d1d511f9ea001908f79458724d9e8810c810586b3997ef8f63988b0e678807c"],
-        // The same sources as now: this one only gained its icon.
+                       "3d1d511f9ea001908f79458724d9e8810c810586b3997ef8f63988b0e678807c",
+                       "8e03ad1c255d3c3239b5dd127b2203b7953e3a4ece04ff026010ddd86c908147"],
+        "habits": ["f53ade7247051e53e4f58ae8c6c5baed1cfab66d1444b98dbca1300dcad41fad"],
+        // It only gained its icon, then fishpocket.storage.
         "pomodoro": ["b788c2e2be8b9f37fb46bc8ecfadb80c8f7db44624e00660b6e9883d78cdfc84"],
     ]
 
@@ -70,8 +75,26 @@ enum MiniAppExamples {
             let fresh = MiniAppStore.root.appending(path: ".\(id)-renewed", directoryHint: .isDirectory)
             try? files.removeItem(at: fresh)
             guard (try? files.copyItem(at: source.appending(path: id, directoryHint: .isDirectory), to: fresh)) != nil else { continue }
+            // What is not the example's code stays: the user's data (`.data`), a git history.
+            guard keepHidden(from: target, in: fresh) else {
+                try? files.removeItem(at: fresh)
+                continue
+            }
             _ = try? files.replaceItemAt(target, withItemAt: fresh)
         }
+    }
+
+    /// Copies the hidden entries of `folder` into `fresh`, but for the published copies, which are made
+    /// again. False when one could not be copied: then the old folder stays as it is.
+    private static func keepHidden(from folder: URL, in fresh: URL) -> Bool {
+        let files = FileManager.default
+        let names = (try? files.contentsOfDirectory(atPath: folder.path)) ?? []
+        for name in names where name.hasPrefix(".") && name != ".build" && name != ".build-previous" {
+            let copy = fresh.appending(path: name)
+            try? files.removeItem(at: copy)
+            guard (try? files.copyItem(at: folder.appending(path: name), to: copy)) != nil else { return false }
+        }
+        return true
     }
 
     /// SHA-256 over the example's three source files, in this order.

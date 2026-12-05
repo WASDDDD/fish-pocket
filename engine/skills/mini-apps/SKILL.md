@@ -1,24 +1,24 @@
 ---
 name: mini-apps
-description: Make or change an app for Mini Apps - a small tool or game the user keeps on this phone and opens full screen, from the app or a home-screen widget. Load this skill whenever the user asks for a mini app, a small tool, utility, calculator, tracker, timer or game they want to keep and use, or asks to change or fix one under ~/apps.
+description: Make or change an app for Mini Apps - a small tool or game the user keeps on this phone and opens full screen, from the app or a home-screen widget. Load this skill whenever the user asks for a mini app, a small tool, utility, calculator, tracker, timer or game they want to keep and use, asks to change or fix one under ~/apps, or asks about or wants to change what one of them has saved.
 ---
 
 # Mini apps
 
-The user can keep small web apps in this iOS app: tools, trackers, games. Each one is a folder under `~/apps`. The app lists them under Mini Apps, a row near the top of its Explore tab (a Mini Apps row in the sidebar on an iPad before iOS 18), opens each full screen in a web view of its own, and lets the user put it on the home screen. Opening one does not start you or the engine: it is plain front-end code running in WebKit.
+The user can keep small web apps in this iOS app: tools, trackers, games. Each one is a folder under `~/apps`. The app lists them under Mini Apps, a row near the top of its Explore tab (a Mini Apps row in the sidebar on an iPad before iOS 18), opens each full screen in a web view of its own, and lets the user put it on the home screen. Opening one does not start you or the engine: it is plain front-end code running in WebKit. Through the SDK (`window.fishpocket`) it can keep data you can read and change, send you messages, and use some of the phone's capabilities.
 
 ## Where and what
 
 One folder per app: `~/apps/<id>/`. The id is the folder's name and the app's address, `fishapp://<id>/`. Use lower-case letters, digits and hyphens only (`ledger`, `pomodoro-timer`, `2048`). An existing id is an existing app: when making a new one, pick a free id; when changing one, edit its folder.
 
-- `app.json` (required): `{"name": "记账本", "icon": "💰", "color": "#FF9500", "description": "一句话说明"}`. `name` is what the user sees, in the user's language, short (up to about 6 Chinese characters or 12 letters). `icon` is one emoji. `color` is a `#RRGGBB` background for the icon. `description` is one line.
+- `app.json` (required): `{"name": "记账本", "icon": "💰", "color": "#FF9500", "description": "一句话说明"}`. `name` is what the user sees, in the user's language, short (up to about 6 Chinese characters or 12 letters). `icon` is one emoji. `color` is a `#RRGGBB` background for the icon. `description` is one line. An app that uses the SDK also has `"sdk": "1.0"`, and `"permissions"` when it uses the phone (see below).
 - `icon.png` (optional): a picture of your own for the icon, in place of the emoji. Square, 256 pixels or more a side, drawn to the edges with no transparency and no rounded corners (the app rounds them). Keep `icon` and `color` in `app.json` all the same. Only add one when you can make a good PNG; the emoji is fine otherwise.
 - The entry, one of:
   - `App.jsx` (or `App.tsx`): a React component as the default export. The app renders it into `<div id="root">` for you. This is the default choice.
   - `index.html`: a page of your own, for apps that do not use React. `<script type="module" src="./main.js">` and relative paths work.
 - Any other files beside them: more `.jsx`/`.tsx`/`.ts`/`.js` modules, `.css`, `.json`, images, audio.
 
-The app ships five examples, unless the user deleted them: `~/apps/days`, `~/apps/pomodoro`, `~/apps/diary` and `~/apps/habits` (tools) and `~/apps/fruit-flip` (a game). Read one before writing your first app: they show the format, text in the phone's language, and a layout made for a phone. `fruit-flip`, `habits` and `days` also show sound effects (their `sound.js`).
+The app ships five examples, unless the user deleted them: `~/apps/days`, `~/apps/pomodoro`, `~/apps/diary` and `~/apps/habits` (tools) and `~/apps/fruit-flip` (a game). Read one before writing your first app: they show the format, text in the phone's language, and a layout made for a phone. Their `saved.js` keeps the app's data with `fishpocket.storage`. `fruit-flip`, `habits` and `days` also show sound effects (their `sound.js`).
 
 ## Working copy and published copy
 
@@ -26,6 +26,7 @@ Your files are the working copy. The user opens the published copy, which the ap
 
 ## How code runs
 
+- An app runs only while it is open.
 - **No build step and no `npm install`.** Do not create `package.json`, Vite or webpack configs. JSX and TypeScript are compiled when the file is loaded. Write ES modules.
 - `react`, `react-dom`, `react-dom/client` and `react/jsx-runtime` are React 18.3, built in and offline: `import { useState } from 'react'`.
 - Relative imports work: `import { score } from './score.js'`, `import './style.css'` (adds the stylesheet), `import levels from './levels.json'`. Write the extension. No `with { type: 'json' }`.
@@ -34,11 +35,26 @@ Your files are the working copy. The user opens the published copy, which the ap
 
 ## What an app can do
 
-- **Store data** with `localStorage` or IndexedDB. It stays on this phone, private to that app, and survives updates to the app's code. Deleting the app deletes it. Save state as the user goes: they may leave at any moment.
+- **Keep data** with `fishpocket.storage`: JSON values by key, kept in the app's folder (`.data/`), where you can read and change them too. Use it for everything the user keeps. It survives changes to the app's code; deleting the app deletes it. Save as the user goes: they may leave at any moment. `localStorage` and IndexedDB also work, but only the page sees them: keep only throwaway things there (a sound switch, the last tab open).
+- **Send you a message**: `fishpocket.agent.run(prompt)` waits for your answer, `fishpocket.agent.start(prompt)` returns once you have it, so you can go on after the page closes. Each app's conversations are kept apart from the user's list, under the app's ··· menu. Any prompt can go, and you do the work as in any conversation: an app is the place for a button that does what the user would otherwise ask you in words.
+- **Use the phone**, after the user allows it for this app: the current location, the calendar (read events, or open the system's editor with an event filled in), the camera (scan a code with `fishpocket.camera.scanCode`, or the page's own `getUserMedia` video). Photos need no permission: `<input type="file" accept="image/*">` opens the system's picker and the app gets only what the user picks.
 - **Use the network**: `fetch` to public HTTPS APIs works when the server allows cross-origin requests (`Access-Control-Allow-Origin`). The app's origin is `fishapp://<id>`. It has no cookies or sign-ins of the user's, and cannot reach `localhost` or anything on this phone.
 - **Play sound** with the Web Audio API. Give a game sound effects. WebKit starts a page's audio only inside a tap, so create or resume the `AudioContext` in a tap handler before the first sound. Set `navigator.audioSession.type = 'ambient'` where it exists, so the sounds mix with the user's music and follow the silent switch, and give the user a way to turn them off.
 - `alert`, `confirm` and `prompt` work. A link to a web page opens in a browser sheet over the app.
-- **It cannot** reach the user's files, workspaces or conversations, call you or any model, use the camera or microphone, or send notifications. Do not offer apps that need these. Say what is missing, and build what is possible.
+- **It cannot** reach the user's files, workspaces or conversations except by asking you, use the microphone, or send notifications. Do not offer apps that need these. Say what is missing, and build what is possible.
+
+## The SDK
+
+`window.fishpocket` is in every page before the app's own scripts. Read `references/sdk.md` before using it: every method, what it returns, and its errors. What you must know without it:
+
+- Add `"sdk": "1.0"` to `app.json`. A Fish Pocket too old for the version shows the user an update screen instead of a broken app.
+- The phone's capabilities need declaring, each with the reason the user reads before allowing: `"permissions": {"location": "显示你所在城市的天气"}`. Names: `location`, `calendar`, `camera`. Declare only what the app uses. The user is asked the first time and can say no, now or later in the app's ··· menu: the app must still work then (type the city in, show the list without the calendar).
+- Every call returns a promise and can fail with an error that has a `code`. Catch it and tell the user in the app's own words.
+- In your browser, storage works on a copy of the user's data; `agent` and the phone's capabilities fail with `unavailable`.
+
+## The app's data
+
+What an app keeps with `fishpocket.storage` is in `~/apps/<id>/.data/`, one file per key: `<key>.json`, plain JSON. Read it to answer the user's questions about what they keep in the app, and write it to change what they keep: an open app sees the change within a second (`fishpocket.storage.onChange`). Write valid JSON in the shape the app reads, the whole file at once. `.data` is what the user saved, not code: never delete it or its files unless the user asks for exactly that.
 
 ## Make it feel like an app
 
@@ -60,7 +76,7 @@ node /opt/dsh/nodejs-project/skills/mini-apps/scripts/check.mjs <id>
 
 It reads `app.json`, compiles every module with the same compiler the app uses, and resolves every import. Do not install React, esbuild, Sucrase or a bundler, and do not write a preview page or start a server: the app itself can be opened.
 
-To see it running, load `browser-cli`, run `browser open fishapp://<id>/` and take a screenshot. That is the real app, served the way the user's phone serves it. Run-time errors are in the page's console. Its storage there belongs to the browser, not to the user's copy, so what you click or save while testing does not reach the user.
+To see it running, load `browser-cli`, run `browser open fishapp://<id>/` and take a screenshot. That is the real app, served the way the user's phone serves it. Run-time errors are in the page's console. There `fishpocket.storage` works on a copy of the user's data, made again when the user's data changes, and `localStorage` belongs to the browser: what you click or save while testing does not reach the user.
 
 If the app fails when the user opens it, they see the error with a button that starts a new conversation asking you to fix it, with the error and the app's path.
 
@@ -76,4 +92,4 @@ Mention once that it is under Mini Apps at the top of the app's Explore tab and 
 
 ## Changing an app
 
-Edit the files in its folder; the next time it opens, it runs the new code with its stored data kept. If the stored data's shape changes, migrate it in code (read the old shape, write the new) rather than losing what the user saved. To rename it or change its icon, edit `app.json`. End with the same link line.
+Edit the files in its folder; the next time it opens, it runs the new code with its stored data kept. If the stored data's shape changes, migrate it in code (read the old shape, write the new) rather than losing what the user saved. An app moving from `localStorage` to `fishpocket.storage` copies the old data over the first time it opens, as the examples' `saved.js` does. To rename it or change its icon, edit `app.json`. Use git sensibly when you write an app. End with the same link line.

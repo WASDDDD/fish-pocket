@@ -81,6 +81,9 @@ final class SessionModel {
     /// The voice call on this conversation hears its turns here: each start and end, and the
     /// answer's text as it streams, every delta as it comes (the view's own copy waits 80 ms).
     @ObservationIgnored var callListener: ((CallSignal) -> Void)?
+    /// Others that follow this conversation's turns the same way (a Mini App waiting on the agent,
+    /// `MiniAppAgent`), each under its own key.
+    @ObservationIgnored var turnObservers: [UUID: (CallSignal) -> Void] = [:]
 
     /// Durable events folded so far (the source of `items`).
     @ObservationIgnored private var timeline = TimelineBuilder()
@@ -268,11 +271,15 @@ final class SessionModel {
                     app.noteCompletedTurn()
                 }
             }
-            if let callListener {
-                switch event["type"].string {
-                case "turn/start": callListener(.turnStarted)
-                case "turn/end": callListener(.turnEnded(failed: TurnFailure(reason: event["data"]["reason"]) != nil))
-                default: break
+            if callListener != nil || !turnObservers.isEmpty {
+                let signal: CallSignal? = switch event["type"].string {
+                case "turn/start": .turnStarted
+                case "turn/end": .turnEnded(failed: TurnFailure(reason: event["data"]["reason"]) != nil)
+                default: nil
+                }
+                if let signal {
+                    callListener?(signal)
+                    for observer in turnObservers.values { observer(signal) }
                 }
             }
             switch event["type"].string {
@@ -307,7 +314,10 @@ final class SessionModel {
                 var partial = livePartials[index] ?? (kind, "", nil, nil)
                 partial.text += chunk["text"].string ?? ""
                 livePartials[index] = partial
-                if kind == "text", let text = chunk["text"].string, !text.isEmpty { callListener?(.text(text)) }
+                if kind == "text", let text = chunk["text"].string, !text.isEmpty {
+                    callListener?(.text(text))
+                    for observer in turnObservers.values { observer(.text(text)) }
+                }
             case "tool-call-delta":
                 var partial = livePartials[index] ?? ("tool", "", nil, nil)
                 partial.toolId = chunk["id"].string ?? partial.toolId

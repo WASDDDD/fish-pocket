@@ -86,4 +86,14 @@ void DshNativeSetWritePolicy(NSString *capability, DshWritePolicy policy);
 /// when iOS itself failed, and is then iOS's own localised description.
 void DshNativeRequestPermission(NSString *permission, void (^done)(BOOL granted, NSString *error));
 
+/// Run one capability for the app itself: a Mini App the user has open asked for
+/// it (app/DshIOS/MiniApps/MiniAppBridge.swift). The same table, operation
+/// whitelist, policy check and app-gated switch as the engine's `invoke`, so the
+/// two paths cannot drift apart. What differs is who is named in the audit:
+/// `source` is what the app itself knows is calling (「Mini App · 名字」), worked
+/// out from the page's own address, so it is recorded as a source, not a claim.
+/// `done` runs on the main thread, with the capability's result or an error.
+void DshNativeInvokeFromApp(NSString *capability, NSString *op, NSDictionary *args, NSString *source,
+                            void (^done)(NSDictionary *result, NSString *error));
+
 #endif

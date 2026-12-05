@@ -10,6 +10,8 @@ import SwiftUI
 struct PinnedActionsSheet<Content: View, Actions: View>: View {
     /// One of the sheet's fields has focus.
     var typing = false
+    /// What is behind stays usable. Off for a question that has to be answered first.
+    var behindUsable = true
     @ViewBuilder let content: () -> Content
     @ViewBuilder let actions: () -> Actions
     @State private var contentHeight: CGFloat = 240
@@ -31,7 +33,7 @@ struct PinnedActionsSheet<Content: View, Actions: View>: View {
         .presentationCornerRadius(36)
         .presentationDragIndicator(.visible)
         .presentationBackground(Palette.background)
-        .presentationBackgroundInteraction(.enabled)
+        .presentationBackgroundInteraction(behindUsable ? .enabled : .disabled)
     }
 }
 

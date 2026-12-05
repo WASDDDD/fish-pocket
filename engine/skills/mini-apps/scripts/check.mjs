@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 // Checks a mini app the way the app will load it: app.json, the entry, every
-// module compiled with the same Sucrase the app runs, and every import
-// resolved. It cannot render the app: what it passes may still fail at run time.
+// module compiled with the same Sucrase the app runs, every import resolved,
+// and its use of the SDK (`fishpocket.*`) against ../sdk.json: methods that
+// exist, the SDK version they need, and the permissions they need declared.
+// It cannot render the app: what it passes may still fail at run time.
 //
 // usage: node check.mjs <id or folder>
 import fs from 'node:fs';
@@ -14,6 +16,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 // In the app the bundle is /opt/dsh; in the repository, the committed runtime.
 const compilers = ['/opt/dsh/miniapp-sucrase.js', path.join(here, '../../../../app/DshIOS/MiniApps/Runtime/miniapp-sucrase.js')];
 const builtIn = new Set(['react', 'react-dom', 'react-dom/client', 'react/jsx-runtime', 'react/jsx-dev-runtime']);
+const sdk = JSON.parse(fs.readFileSync(path.join(here, '../sdk.json'), 'utf8'));
 const modules = new Set(['.js', '.jsx', '.ts', '.tsx', '.mjs']);
 
 const arg = process.argv[2];
@@ -24,6 +27,9 @@ if (!arg) {
 const folder = path.resolve(arg.includes('/') ? arg.replace(/^~(?=\/)/, os.homedir()) : path.join(os.homedir(), 'apps', arg));
 const problems = [];
 const problem = (file, message) => problems.push(`${file ? path.relative(folder, file) + ': ' : ''}${message}`);
+const warnings = [];
+// Every script the page runs, for what it uses of the SDK.
+const sources = [];
 
 const sucrase = (() => {
   const file = compilers.find((candidate) => fs.existsSync(candidate));
@@ -41,8 +47,31 @@ const id = path.basename(folder);
 if (!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(id)) problem(null, `folder name "${id}" must be lower-case letters, digits and hyphens`);
 
 const manifest = path.join(folder, 'app.json');
+let declaredSdk = null;
+let declaredPermissions = {};
 try {
   const json = JSON.parse(fs.readFileSync(manifest, 'utf8'));
+  if (json.sdk !== undefined) {
+    const wanted = typeof json.sdk === 'string' ? version(json.sdk) : null;
+    if (!wanted) problem(manifest, `"sdk" should be a version like "${sdk.version}"`);
+    else if (wanted.major !== version(sdk.version).major || compare(wanted, version(sdk.version)) > 0) {
+      problem(manifest, `"sdk": "${json.sdk}" is newer than this Fish Pocket (SDK ${sdk.version}): the app would not open`);
+    } else declaredSdk = wanted;
+  }
+  if (json.permissions !== undefined) {
+    if (typeof json.permissions !== 'object' || !json.permissions || Array.isArray(json.permissions)) {
+      problem(manifest, '"permissions" should be an object: {"location": "why the app needs it"}');
+    } else {
+      declaredPermissions = json.permissions;
+      for (const [name, reason] of Object.entries(json.permissions)) {
+        if (!sdk.permissions.includes(name)) problem(manifest, `unknown permission "${name}" (there are: ${sdk.permissions.join(', ')})`);
+        const reasons = typeof reason === 'object' && reason ? Object.values(reason) : [reason];
+        if (!reasons.length || reasons.some((text) => typeof text !== 'string' || !text.trim())) {
+          problem(manifest, `permission "${name}" needs a reason: the user reads it before allowing`);
+        }
+      }
+    }
+  }
   // A name, or names by language ({"zh-Hans": …, "en": …}): the app's own examples use those.
   const names = typeof json.name === 'object' && json.name ? Object.values(json.name) : [json.name];
   if (!names.length || names.some((name) => typeof name !== 'string' || !name.trim())) problem(manifest, '"name" is missing');
@@ -66,6 +95,7 @@ if (entry?.endsWith('.html')) {
   }
   const inline = [...html.matchAll(/<script\b[^>]*type=["']module["'][^>]*>([\s\S]*?)<\/script>/gi)].map((match) => match[1]);
   inline.forEach((code, index) => check(code, `${path.basename(entry)} (inline module ${index + 1})`, entry));
+  for (const match of html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)) sources.push({ file: entry, code: match[1] });
 } else if (entry) {
   queue.push(entry);
   const source = fs.readFileSync(entry, 'utf8');
@@ -82,6 +112,7 @@ while (queue.length) {
 
 function check(source, name, file) {
   const ext = path.extname(file);
+  if (ext !== '.html') sources.push({ file, code: source });
   let code = source;
   if (sucrase && !file.endsWith('.min.js') && ext !== '.mjs' && ext !== '.html') {
     try {
@@ -116,7 +147,56 @@ function check(source, name, file) {
   }
 }
 
+checkSdk();
+
+function version(text) {
+  const match = /^(\d+)(?:\.(\d+))?$/.exec(String(text).trim());
+  return match ? { major: Number(match[1]), minor: Number(match[2] ?? 0) } : null;
+}
+
+function compare(a, b) {
+  return a.major - b.major || a.minor - b.minor;
+}
+
+// What the scripts call of `fishpocket`, against the catalog and app.json.
+function checkSdk() {
+  const used = new Map();
+  const needs = new Map();
+  const need = (permission, what, file) => { if (!needs.has(permission)) needs.set(permission, { what, file }); };
+  for (const { file, code } of sources) {
+    const text = code.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
+    for (const match of text.matchAll(/\bfishpocket\s*\.\s*([A-Za-z_$][\w$]*)\s*\.\s*([A-Za-z_$][\w$]*)/g)) {
+      const name = `${match[1]}.${match[2]}`;
+      if (!used.has(name)) used.set(name, file);
+    }
+    if (/\bnavigator\s*\.\s*geolocation\b/.test(text)) need(sdk.web['navigator.geolocation'].permission, 'navigator.geolocation', file);
+    if (/\bgetUserMedia\b/.test(text)) need(sdk.web.getUserMedia.permission, 'getUserMedia', file);
+  }
+  for (const [name, file] of used) {
+    const method = sdk.methods[name];
+    if (!method) {
+      problem(file, `fishpocket.${name} does not exist (see references/sdk.md)`);
+      continue;
+    }
+    const since = version(method.since);
+    if (declaredSdk && compare(since, declaredSdk) > 0) problem(file, `fishpocket.${name} needs SDK ${method.since}, but app.json says "sdk": "${declaredSdk.major}.${declaredSdk.minor}"`);
+    if (method.permission) need(method.permission, `fishpocket.${name}`, file);
+  }
+  if (used.size && !declaredSdk && !problems.some((line) => line.includes('"sdk"'))) {
+    problem(manifest, `uses the SDK but has no "sdk": add "sdk": "${sdk.version}"`);
+  }
+  for (const [permission, { what, file }] of needs) {
+    if (!(permission in declaredPermissions)) problem(file, `${what} needs "${permission}" under "permissions" in app.json, with the reason the user will read`);
+  }
+  for (const permission of Object.keys(declaredPermissions)) {
+    if (sdk.permissions.includes(permission) && !needs.has(permission)) {
+      warnings.push(`app.json: "${permission}" is declared but nothing here uses it; remove it unless it is used where this check cannot see`);
+    }
+  }
+}
+
 if (!sucrase) console.log('note: the compiler was not found, so JSX and TypeScript were not compiled');
+for (const line of warnings) console.log(`warning: ${line}`);
 if (problems.length) {
   console.log(`${problems.length} problem${problems.length > 1 ? 's' : ''} in ${id}:`);
   for (const line of problems) console.log(`- ${line}`);
