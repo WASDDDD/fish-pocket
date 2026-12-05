@@ -11,6 +11,8 @@ struct MarkdownView: View {
     var linksFiles = false
     /// Off in the timeline: there a long press is the reply's menu, which has 「选择文本」.
     var selectable = true
+    /// In the timeline: the block's id, under which a double tap picks text from it in place (`InlineSelection`).
+    var pickId: String?
     @Environment(\.fileMentions) private var fileMentions
     /// A remote session: code spans naming a file on the computer open it, as in its own clients.
     @Environment(\.fileLinkScope) private var linkScope
@@ -18,32 +20,55 @@ struct MarkdownView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     /// A formula with colours of its own is drawn for each.
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.inlineSelection) private var selection
+    @Environment(\.selectionGroup) private var group
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            ForEach(Array((cached ? MarkdownCache.blocks(text) : MarkdownBlock.parse(text)).enumerated()), id: \.offset) { _, block in
-                view(for: block)
+        // Text being written is not picked from: it changes under the finger.
+        let pickable = cached && pickId != nil
+        #if DEBUG
+        let _ = pickable ? PickProbe.offer(text, selection: selection, group: group, block: pickId) : ()
+        #endif
+        // Picked from or not is decided once for the whole block: a choice made for each run of text
+        // would weigh on every reply in a long conversation, picked from or not (scrolling drops frames).
+        Group {
+            if pickable, PickingState(selection: selection, group: group).block(pickId) {
+                blocks(pickedInline)
+            } else {
+                blocks(inline)
             }
         }
         .font(.body)
         .lineSpacing(4)
         .foregroundStyle(Palette.ink)
         .modifier(TextSelecting(enabled: selectable))
+        .doubleTapToPick(pickable ? selection : nil, group: group, block: pickId)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    /// The blocks, their runs of text drawn by `inline`.
+    private func blocks<Inline: View>(_ inline: @escaping (String, UIFont.TextStyle, Bool, Bool) -> Inline) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            ForEach(Array((cached ? MarkdownCache.blocks(text) : MarkdownBlock.parse(text)).enumerated()), id: \.offset) { _, block in
+                view(for: block, inline)
+            }
+        }
+    }
+
+    /// `inline(text, style, bold, secondary)`: `bold` and `secondary` say for a text view what the
+    /// modifiers around say for the `Text`.
     @ViewBuilder
-    private func view(for block: MarkdownBlock) -> some View {
+    private func view<Inline: View>(for block: MarkdownBlock, _ inline: @escaping (String, UIFont.TextStyle, Bool, Bool) -> Inline) -> some View {
         switch block {
         case .heading(let level, let text):
-            inline(text, level == 1 ? .title2 : level == 2 ? .title3 : .headline)
+            inline(text, level == 1 ? .title2 : level == 2 ? .title3 : .headline, level <= 2, false)
                 .font(level == 1 ? .title2.bold() : level == 2 ? .title3.bold() : .headline)
                 .padding(.top, 4)
         case .paragraph(let text):
             if let linked = MiniAppCard.linkedApp(text) {
                 MiniAppCard(id: linked.id, title: linked.title)
             } else {
-                inline(text)
+                inline(text, .body, false, false)
             }
         case .list(let items, let ordered):
             VStack(alignment: .leading, spacing: 4) {
@@ -52,7 +77,7 @@ struct MarkdownView: View {
                         Text(item.checked.map { $0 ? "☑︎" : "☐" } ?? (ordered ? "\(item.number ?? index + 1)." : "•"))
                             .foregroundStyle(Palette.secondary)
                             .monospacedDigit()
-                        inline(item.text)
+                        inline(item.text, .body, false, false)
                     }
                     .padding(.leading, CGFloat(item.indent) * 14)
                 }
@@ -60,7 +85,7 @@ struct MarkdownView: View {
         case .quote(let text):
             HStack(spacing: 8) {
                 RoundedRectangle(cornerRadius: 1.5).fill(Palette.stroke).frame(width: 3)
-                inline(text).foregroundStyle(Palette.secondary)
+                inline(text, .body, false, true).foregroundStyle(Palette.secondary)
             }
         case .code(let language, let code):
             if language == "schemaJson", let node = GenUIView.parse(code) {
@@ -74,7 +99,7 @@ struct MarkdownView: View {
                     ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
                         GridRow {
                             ForEach(Array(row.enumerated()), id: \.offset) { _, cell in
-                                inline(cell, .callout).font(index == 0 ? .callout.bold() : .callout)
+                                self.inline(cell, .callout).font(index == 0 ? .callout.bold() : .callout)
                             }
                         }
                         if index == 0 { Divider() }
@@ -92,13 +117,26 @@ struct MarkdownView: View {
         }
     }
 
-    private func inline(_ text: String, _ style: UIFont.TextStyle = .body) -> some View {
+    private func inline(_ text: String, _ style: UIFont.TextStyle = .body, _ bold: Bool = false, _ secondary: Bool = false) -> some View {
+        // Links are blue, as in every chat app; the app's own tint is the text's ink.
+        MathText.text(attributed(text), size: UIFont.preferredFont(forTextStyle: style).pointSize, dark: colorScheme == .dark, linkMarks: true)
+            .tint(Palette.link)
+    }
+
+    /// The same run in a text view over it, to pick from (`InlineSelection`).
+    private func pickedInline(_ text: String, _ style: UIFont.TextStyle, _ bold: Bool, _ secondary: Bool) -> some View {
+        let string = attributed(text)
+        let dark = colorScheme == .dark
+        return MathText.text(string, size: UIFont.preferredFont(forTextStyle: style).pointSize, dark: dark, linkMarks: true)
+            .pickedOver(RenderedText.inline(string, .init(font: RenderedText.font(style, bold: bold),
+                                                          color: UIColor(secondary ? Palette.secondary : Palette.ink), lineSpacing: 4, dark: dark)))
+    }
+
+    private func attributed(_ text: String) -> AttributedString {
         var string = cached ? MarkdownCache.inline(text) : MarkdownCache.render(text)
         if linksFiles && !fileMentions.isEmpty { string = Self.linkMentions(string, fileMentions) }
         if linkScope?.isRemote == true { string = Self.linkRemotePaths(string) }
-        // Links are blue, as in every chat app; the app's own tint is the text's ink.
-        return MathText.text(string, size: UIFont.preferredFont(forTextStyle: style).pointSize, dark: colorScheme == .dark, linkMarks: true)
-            .tint(Palette.link)
+        return string
     }
 
     /// Links code spans that exactly name a path or its unique basename.
