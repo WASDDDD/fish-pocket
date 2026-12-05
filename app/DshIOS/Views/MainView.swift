@@ -12,7 +12,7 @@ struct MainView: View {
     /// The phone's tabs.
     enum HomeTab: Hashable { case sessions, bot, todo, explore }
 
-    enum Sheet: String, Identifiable { case settings, modelSettings, plugins, store, schedules, signIn, cordis, share, watch, capabilities, connectors, phoneControl, remote, fishPocket, deepSeekAccount, miniApps, imageGen, shortcuts, callDial, dataExport, todo; var id: String { rawValue } }
+    enum Sheet: String, Identifiable { case settings, modelSettings, plugins, store, schedules, signIn, cordis, share, watch, capabilities, connectors, phoneControl, remote, fishPocket, deepSeekAccount, miniApps, imageGen, shortcuts, callDial, dataExport, todo, wellbeing; var id: String { rawValue } }
 
     @Environment(AppModel.self) private var app
     @Environment(\.horizontalSizeClass) private var sizeClass
@@ -593,6 +593,7 @@ struct MainView: View {
         case "fishpocket", "credits": sheet = .fishPocket
         // 设置 → 导出 Bot; `-dshExportGo YES` exports every Bot at once.
         case "export": sheet = .dataExport
+        case "wellbeing": sheet = .wellbeing
         case "topup": app.fishPocket.quotaPrompt = true
         case "miniapps": openMiniApps()
         case "todo": if usesTabs { tab = .todo } else { sheet = .todo }
@@ -646,6 +647,8 @@ struct MainView: View {
         case .imageGen: SheetStack { ImageGenSettingsPage() }.settingsStyle()
         case .shortcuts: SheetStack { ShortcutsGuidePage() }
         case .dataExport: SheetStack { DataExportPage() }.environment(\.systemLists, true)
+        // 设置 → 安全使用, opened straight for checks (`-dshOpen wellbeing`).
+        case .wellbeing: SheetStack { WellbeingPage() }.settingsStyle()
         }
     }
 

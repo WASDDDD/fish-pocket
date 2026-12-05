@@ -7,6 +7,8 @@ enum AppStoreApp {
     /// The edition's bundle ID, which the link registration carries (`CFBundleURLName`).
     static let bundleId = (Bundle.main.object(forInfoDictionaryKey: "CFBundleURLTypes") as? [[String: Any]])?
         .first?["CFBundleURLName"] as? String ?? "com.wsw.dsh-ios"
+    /// Fish Pocket Global; otherwise the mainland app (or a test build beside them).
+    static let isGlobal = bundleId == "com.wsw.fishpocket.global"
     /// The app's page, with no storefront so each reader lands in their own.
     static let page = URL(string: "https://apps.apple.com/app/id\(storeId)")!
 
