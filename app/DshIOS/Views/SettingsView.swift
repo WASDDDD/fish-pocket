@@ -359,14 +359,17 @@ private struct AllSettingsPage: View {
         var used: Set<String> = ["agent-default-model"]
         var result: [(String, [JSON])] = []
         for (title, match) in groups {
-            let items = mirror.namespaces.filter { match($0["ns"].string ?? "") && !used.contains($0["ns"].string ?? "") }
+            let items = namespaces.filter { match($0["ns"].string ?? "") && !used.contains($0["ns"].string ?? "") }
             items.forEach { used.insert($0["ns"].string ?? "") }
             if !items.isEmpty { result.append((title, items)) }
         }
-        let rest = mirror.namespaces.filter { !used.contains($0["ns"].string ?? "") }
+        let rest = namespaces.filter { !used.contains($0["ns"].string ?? "") }
         if !rest.isEmpty { result.append((String(localized: "插件"), rest)) }
         return result
     }
+
+    /// The forms shown (`Edition.showsForm`).
+    private var namespaces: [JSON] { mirror.namespaces.filter { Edition.showsForm($0["ns"].string ?? "") } }
 }
 
 /// What a settings namespace reads as: its known name, the plugin that owns it, its schema's
@@ -608,6 +611,16 @@ struct SupportLinksSection: View {
                         Image(systemName: "arrow.up.right").font(.caption).foregroundStyle(.tertiary)
                     } label: {
                         Label { Text(verbatim: "实物小店") } icon: { Image(systemName: "wave.3.right.circle") }
+                    }
+                }
+            }
+            // 国际版 is a row of the 探索 tab elsewhere (see there).
+            if GlobalEditionOffer.shared.applies, let page = AppStoreApp.globalPage {
+                Link(destination: page) {
+                    LabeledContent {
+                        Image(systemName: "arrow.up.right").font(.caption).foregroundStyle(.tertiary)
+                    } label: {
+                        Label("国际版", systemImage: "globe")
                     }
                 }
             }

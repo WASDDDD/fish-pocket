@@ -82,6 +82,8 @@ final class ModelProvidersModel {
             // Fish Pocket credits have their own page (sign-in, not a key to edit here).
             var entries = directory.array
                 .filter { $0["provider"].string != FishPocketAPI.provider }
+                // The mainland edition leaves out catalog providers outside mainland China (Core/Edition.swift).
+                .filter(Edition.offers)
                 .map { $0.setting(["active"], .bool(active.contains($0["provider"].string ?? ""))) }
             for provider in registered.array where !declared.contains(provider["id"].string ?? "") && provider["id"].string != FishPocketAPI.provider {
                 entries.append(["provider": provider["id"], "displayName": provider["name"], "settingsNs": "", "settingsPath": [], "active": true])
