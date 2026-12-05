@@ -97,10 +97,12 @@ final class MiniAppAgent {
         return id
     }
 
-    /// What the agent reads: the app it came from, where that app is, then the app's own words.
+    /// What the agent reads: the app's own words, then the app it came from and where that app is.
+    /// The note goes last: until the agent names the conversation (and for good if that turn
+    /// fails) its title is the message's first words, which should be the app's.
     private func content(_ prompt: String, from miniApp: MiniApp) -> [JSON] {
         let label = String(localized: "（来自 Mini App「\(miniApp.name)」，文件夹 \(miniApp.enginePath)）")
-        return [["type": "text", "text": .string(label + "\n\n" + prompt)]]
+        return [["type": "text", "text": .string(prompt + "\n\n" + label)]]
     }
 
     /// `agent.start`: the message is with the agent; the page does not wait for the answer.
@@ -119,9 +121,11 @@ final class MiniAppAgent {
         let id = try await self.session(for: miniApp.id, continuing: session, in: app)
         let model = app.localSessions.acquire(id) { SessionModel(sessionId: id, app: app) }
         defer { app.localSessions.release(id) }
-        // Followed from its snapshot on: a turn that starts before it arrives would be missed.
-        let loaded = ContinuousClock.now + .seconds(15)
-        while !model.loaded, ContinuousClock.now < loaded { try await Task.sleep(for: .milliseconds(100)) }
+        // Followed live before the message goes: a turn that starts and ends while the stream is
+        // still coming back (a session this app used before, resuming) shows up only in the
+        // snapshot, and the page would hear no progress and wait for the quiet fallback below.
+        let following = ContinuousClock.now + .seconds(15)
+        while !model.following, ContinuousClock.now < following { try await Task.sleep(for: .milliseconds(100)) }
 
         let key = UUID()
         defer { model.turnObservers[key] = nil }
@@ -139,14 +143,14 @@ final class MiniAppAgent {
                     if let progress, ContinuousClock.now - turn.lastProgress > .milliseconds(120) {
                         turn.lastProgress = .now
                         turn.unsent = false
-                        progress(id, turn.text)
+                        progress(id, turn.shown)
                     }
                 case .turnEnded(let failed):
                     if turn.endsToSkip > 0 { turn.endsToSkip -= 1; return }
                     guard turn.started else { return }
                     // The last words often come within the pause between two updates: the page
                     // still sees the whole answer before the call returns.
-                    if let progress, turn.unsent { progress(id, turn.text) }
+                    if let progress, turn.unsent { progress(id, turn.shown) }
                     turn.settle(.success(failed))
                 }
             }
@@ -178,6 +182,8 @@ final class MiniAppAgent {
         var endsToSkip: Int
         var started = false
         var text = ""
+        /// What the page hears: the text without the line break models often open with, as the reply.
+        var shown: String { String(text.drop(while: \.isWhitespace)) }
         /// Text has come since the page was last told.
         var unsent = false
         var lastProgress = ContinuousClock.now
@@ -200,9 +206,11 @@ final class MiniAppAgent {
         for item in items.reversed() {
             guard case .assistant(_, let blocks, _, _) = item else { continue }
             let lastTool = blocks.lastIndex { if case .tool = $0 { true } else { false } } ?? -1
-            let after = blocks.suffix(from: lastTool + 1).compactMap { block -> String? in if case .text(_, let text) = block { text } else { nil } }.joined()
+            // Models often open with a line break (after thinking): the page gets the words alone.
+            let after = blocks.suffix(from: lastTool + 1).compactMap { block -> String? in if case .text(_, let text) = block { text } else { nil } }
+                .joined().trimmingCharacters(in: .whitespacesAndNewlines)
             if !after.isEmpty { return after }
-            return items.lastAssistantText ?? ""
+            return (items.lastAssistantText ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         }
         return ""
     }
