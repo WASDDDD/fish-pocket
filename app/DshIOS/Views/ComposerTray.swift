@@ -67,9 +67,10 @@ struct ComposerTray: View {
                 }
                 Section {
                     HStack(spacing: 10) {
+                        // The whole library first, under the latest photos it goes on from.
+                        TrayTile(title: "照片", systemImage: "photo.on.rectangle", action: photos)
                         TrayTile(title: "相机", systemImage: "camera", action: camera)
                             .disabled(!UIImagePickerController.isSourceTypeAvailable(.camera))
-                        TrayTile(title: "照片", systemImage: "photo.on.rectangle", action: photos)
                         TrayTile(title: "文件", systemImage: "folder", action: files)
                         // Ordinary conversations and Bots both reach the connected services.
                         // A button, not a link: a link would take the whole row's taps.

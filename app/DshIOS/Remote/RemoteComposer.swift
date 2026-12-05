@@ -407,7 +407,7 @@ struct RemoteComposer: View {
 }
 
 /// The ＋ tray of a remote conversation, laid out like a conversation's (`ComposerTray`): the
-/// library's latest photos, the camera, the whole library and files, then what the agent on the
+/// library's latest photos, the whole library, the camera and files, then what the agent on the
 /// computer offers. A bottom sheet as tall as its rows on a phone (from
 /// iOS 18), a popover with room to spare.
 private struct RemoteComposerTray: View {
@@ -434,9 +434,9 @@ private struct RemoteComposerTray: View {
                     }
                     Section {
                         HStack(spacing: 10) {
+                            TrayTile(title: "照片", systemImage: "photo.on.rectangle", action: photos)
                             TrayTile(title: "相机", systemImage: "camera", action: camera)
                                 .disabled(!UIImagePickerController.isSourceTypeAvailable(.camera))
-                            TrayTile(title: "照片", systemImage: "photo.on.rectangle", action: photos)
                             TrayTile(title: "文件", systemImage: "folder", action: files)
                         }
                         .listRowInsets(EdgeInsets())
