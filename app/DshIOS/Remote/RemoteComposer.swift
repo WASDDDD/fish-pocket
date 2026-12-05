@@ -154,7 +154,7 @@ struct RemoteComposer: View {
     private func tray(popover: Bool = false) -> some View {
         RemoteComposerTray(
             model: model, popover: popover, recent: libraryDraft,
-            allPhotos: { leaveTray { showPhotos = true } },
+            photos: { leaveTray { showPhotos = true } },
             camera: { leaveTray { showCamera = true } },
             files: { leaveTray { showFiles = true } },
             options: { leaveTray(then: openOptions) },
@@ -407,14 +407,14 @@ struct RemoteComposer: View {
 }
 
 /// The ＋ tray of a remote conversation, laid out like a conversation's (`ComposerTray`): the
-/// library's latest photos with the whole library at the row's end, the camera and files, then
-/// what the agent on the computer offers. A bottom sheet as tall as its rows on a phone (from
+/// library's latest photos, the camera, the whole library and files, then what the agent on the
+/// computer offers. A bottom sheet as tall as its rows on a phone (from
 /// iOS 18), a popover with room to spare.
 private struct RemoteComposerTray: View {
     let model: RemoteSessionModel
     let popover: Bool
     let recent: LibraryDraft
-    let allPhotos: () -> Void
+    let photos: () -> Void
     let camera: () -> Void
     let files: () -> Void
     let options: () -> Void
@@ -427,18 +427,16 @@ private struct RemoteComposerTray: View {
             List {
                 if model.canAttach {
                     Section {
-                        HStack(spacing: 6) {
-                            RecentPhotos(draft: recent)
-                                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-                            AllPhotosTile(action: allPhotos)
-                        }
-                        .listRowInsets(EdgeInsets())
-                        .listRowBackground(Color.clear)
+                        RecentPhotos(draft: recent)
+                            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                            .listRowInsets(EdgeInsets())
+                            .listRowBackground(Color.clear)
                     }
                     Section {
                         HStack(spacing: 10) {
                             TrayTile(title: "相机", systemImage: "camera", action: camera)
                                 .disabled(!UIImagePickerController.isSourceTypeAvailable(.camera))
+                            TrayTile(title: "照片", systemImage: "photo.on.rectangle", action: photos)
                             TrayTile(title: "文件", systemImage: "folder", action: files)
                         }
                         .listRowInsets(EdgeInsets())
