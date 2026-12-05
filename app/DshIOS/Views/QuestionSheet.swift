@@ -10,10 +10,14 @@ import SwiftUI
 struct PinnedActionsSheet<Content: View, Actions: View>: View {
     /// One of the sheet's fields has focus.
     var typing = false
+    /// What is behind stays usable. Off for a question that has to be answered first.
+    var behindUsable = true
     @ViewBuilder let content: () -> Content
     @ViewBuilder let actions: () -> Actions
     @State private var contentHeight: CGFloat = 240
     @State private var actionsHeight: CGFloat = 80
+    /// iPadOS 17, where UIKit presents the card (`cardSheet`): the presentation settings below are not read there.
+    @Environment(\.cardSheetSizing) private var sizing
 
     var body: some View {
         ScrollView {
@@ -31,7 +35,8 @@ struct PinnedActionsSheet<Content: View, Actions: View>: View {
         .presentationCornerRadius(36)
         .presentationDragIndicator(.visible)
         .presentationBackground(Palette.background)
-        .presentationBackgroundInteraction(.enabled)
+        .presentationBackgroundInteraction(behindUsable ? .enabled : .disabled)
+        .onChange(of: CardSheetSize(height: contentHeight + actionsHeight, behindUsable: behindUsable), initial: true) { _, size in sizing?.report(size) }
     }
 }
 
