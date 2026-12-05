@@ -208,16 +208,18 @@ private struct PickedOver<Content: View>: View {
 /// as high as `Text` makes it (`PickingTextView.textHeights`).
 @MainActor
 final class TextLines {
+    /// Where a line starts and ends is counted from the start of its paragraph, as `Text.Layout`
+    /// counts it: after a line break in the text it counts from 0 again (`PickingTextView.fromStart`).
     struct Line: Equatable {
         var start: Int
+        /// Just past the last character drawn on it.
+        var end: Int
         var baseline: CGFloat
         var ascent: CGFloat
         var descent: CGFloat
     }
 
     private(set) var lines: [Line]?
-    /// Just past the last character drawn.
-    private(set) var end = 0
     private weak var view: PickingTextView?
 
     /// The lines are where they will stay: known, or not to be known (no word to wait for).
@@ -226,10 +228,9 @@ final class TextLines {
         return lines != nil
     }
 
-    func update(_ new: [Line], end: Int) {
-        guard new != lines || end != self.end else { return }
+    func update(_ new: [Line]) {
+        guard new != lines else { return }
         lines = new
-        self.end = end
         view?.textLinesChanged()
     }
 
@@ -242,7 +243,7 @@ final class TextLines {
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak self] in
             guard let self, self.lines == nil else { return }
-            self.update([], end: 0)
+            self.update([])
         }
     }
 }
@@ -253,7 +254,6 @@ private struct TextLineReader: TextRenderer {
 
     func draw(layout: Text.Layout, in context: inout GraphicsContext) {
         var found: [TextLines.Line] = []
-        var end = 0
         var first: Text.Layout.CharacterIndex?
         for line in layout {
             let indices = line.flatMap(\.characterIndices)
@@ -261,14 +261,14 @@ private struct TextLineReader: TextRenderer {
             if first == nil { first = start }
             guard let first else { continue }
             let bounds = line.typographicBounds
-            found.append(.init(start: first.distance(to: start), baseline: bounds.origin.y, ascent: bounds.ascent, descent: bounds.descent))
-            end = max(end, first.distance(to: last) + 1)
+            found.append(.init(start: first.distance(to: start), end: first.distance(to: last) + 1,
+                               baseline: bounds.origin.y, ascent: bounds.ascent, descent: bounds.descent))
         }
-        let lines = self.lines, settled = found, last = end
+        let lines = self.lines, settled = found
         if Thread.isMainThread {
-            MainActor.assumeIsolated { lines.update(settled, end: last) }
+            MainActor.assumeIsolated { lines.update(settled) }
         } else {
-            DispatchQueue.main.async { lines.update(settled, end: last) }
+            DispatchQueue.main.async { lines.update(settled) }
         }
     }
 }
@@ -396,6 +396,8 @@ final class PickingTextView: UITextView, UIEditMenuInteractionDelegate, NSLayout
     /// Where TextKit 2 starts each line at `balancedWidth` (`balancedStarts`). (Zeroed: no width yet.)
     private var balanced: [Int]?
     private var balancedWidth: CGFloat = 0
+    /// The width the lines were last set at (`textLinesChanged`). (Zeroed: no width yet.)
+    private var linesWidth: CGFloat = 0
     private var menu: UIEditMenuInteraction?
 
     private struct Placement {
@@ -415,7 +417,9 @@ final class PickingTextView: UITextView, UIEditMenuInteractionDelegate, NSLayout
         // reach past the container, as a text view that doesn't scroll makes it as high as itself.
         if textContainer.size.height != .greatestFiniteMagnitude { textContainer.size.height = .greatestFiniteMagnitude }
         // Its width known, or changed: the lines start again where `Text` starts them at that width.
-        if bounds.width > 0, bounds.width != balancedWidth, textLines?.lines?.isEmpty == false, balances {
+        // Once for each width, whether or not the lines turn out to be of this text: setting them
+        // lays the view out again, and each pass would set them again (the app hung on a double tap).
+        if bounds.width > 0, bounds.width != linesWidth, textLines?.lines?.isEmpty == false, balances {
             textLinesChanged()
             return
         }
@@ -547,11 +551,13 @@ final class PickingTextView: UITextView, UIEditMenuInteractionDelegate, NSLayout
     /// `Text` set its lines anew (or for the first time): set them the same.
     func textLinesChanged() {
         placed = nil
+        linesWidth = bounds.width
         let length = textStorage.length
         // Only lines of this very text: all of it drawn (bar a closing space or line break), or a
         // folded message's first lines.
-        if var lines = textLines?.lines, let end = textLines?.end, !lines.isEmpty, end <= length,
-           textContainer.maximumNumberOfLines > 0 || length - end <= 2 {
+        if let found = textLines?.lines, !found.isEmpty, let counted = fromStart(found), counted.end <= length,
+           textContainer.maximumNumberOfLines > 0 || length - counted.end <= 2 {
+            var lines = counted.lines
             if let starts = balancedStarts(lines: lines.count) {
                 for index in lines.indices { lines[index].start = starts[index] }
             }
@@ -569,6 +575,33 @@ final class PickingTextView: UITextView, UIEditMenuInteractionDelegate, NSLayout
         textStorage.edited(.editedAttributes, range: NSRange(location: 0, length: length), changeInLength: 0)
         textStorage.endEditing()
         setNeedsLayout()
+    }
+
+    /// The lines with their starts counted from the start of the text, and just past the last
+    /// character drawn. `Text.Layout` counts from the start of each paragraph: after a line break in
+    /// the text (「查看：⏎**探索** → …」 in a reply) a line starts at 0 again, not past the line before.
+    /// Nil where a line can't be placed in this text.
+    private func fromStart(_ lines: [TextLines.Line]) -> (lines: [TextLines.Line], end: Int)? {
+        let string = textStorage.string as NSString
+        var counted = lines
+        var paragraph = 0, end = 0
+        for index in lines.indices {
+            if index > 0, lines[index].start <= lines[index - 1].start {
+                // The next paragraph: past the line break (or breaks: a blank line draws nothing) after the line before.
+                let previous = counted[index - 1].start
+                guard previous < string.length else { return nil }
+                let found = string.rangeOfCharacter(from: .newlines, options: [], range: NSRange(location: previous, length: string.length - previous))
+                guard found.location != NSNotFound else { return nil }
+                paragraph = NSMaxRange(found)
+                while paragraph < string.length, let scalar = UnicodeScalar(string.character(at: paragraph)),
+                      CharacterSet.newlines.contains(scalar) {
+                    paragraph += 1
+                }
+            }
+            counted[index].start = paragraph + lines[index].start
+            end = max(end, paragraph + lines[index].end)
+        }
+        return (counted, end)
     }
 
     override func copy(_ sender: Any?) {
