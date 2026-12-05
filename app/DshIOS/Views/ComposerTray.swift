@@ -61,7 +61,7 @@ struct ComposerTray: View {
                     // The latest photos, and at the row's end the whole library (albums, search):
                     // one place for photos, no second button for them below.
                     HStack(spacing: 6) {
-                        RecentPhotos(composer: composer)
+                        RecentPhotos(draft: composer.libraryDraft)
                             .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                         AllPhotosTile(action: photos)
                     }
@@ -226,7 +226,7 @@ struct ComposerTray: View {
 
 /// The height the tray's first page needs to show all its rows, insets included: from iOS 18,
 /// which reports a list's scroll geometry. Before it, the tray keeps the half-screen sheet.
-private struct FittedTrayHeight: ViewModifier {
+struct FittedTrayHeight: ViewModifier {
     @Binding var height: CGFloat?
 
     func body(content: Content) -> some View {
@@ -244,7 +244,8 @@ private struct FittedTrayHeight: ViewModifier {
 }
 
 /// The end of the photo row: the full library, as tall as the row and narrow beside it.
-private struct AllPhotosTile: View {
+/// The remote conversation's tray (`RemoteComposerTray`) has it too, like the tiles below.
+struct AllPhotosTile: View {
     let action: () -> Void
 
     var body: some View {
@@ -265,7 +266,7 @@ private struct AllPhotosTile: View {
 }
 
 /// A large button in the tray's first row.
-private struct TrayTile: View {
+struct TrayTile: View {
     let title: LocalizedStringKey
     let systemImage: String
     let action: () -> Void

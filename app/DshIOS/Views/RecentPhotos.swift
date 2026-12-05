@@ -7,7 +7,7 @@ import SwiftUI
 /// photo in the draft at once, a second tap takes it out again; the tray stays up for more.
 /// Photos already in the draft (picked here or in the full picker) open ticked.
 struct RecentPhotos: View {
-    let composer: ComposerModel
+    let draft: LibraryDraft
     @Environment(AppModel.self) private var app
     @Environment(\.colorScheme) private var colorScheme
     @State private var picked: [PhotosPickerItem]
@@ -26,10 +26,9 @@ struct RecentPhotos: View {
         return 0
     }
 
-    init(composer: ComposerModel) {
-        self.composer = composer
-        let inDraft = composer.attachments.compactMap { composer.libraryAssets[$0.id] }
-        _picked = State(initialValue: inDraft.map { PhotosPickerItem(itemIdentifier: $0) })
+    init(draft: LibraryDraft) {
+        self.draft = draft
+        _picked = State(initialValue: draft.assets().map { PhotosPickerItem(itemIdentifier: $0) })
     }
 
     var body: some View {
@@ -52,37 +51,65 @@ struct RecentPhotos: View {
             .clipped()
             .onChange(of: picked) { old, new in
                 let now = Set(new.compactMap(\.itemIdentifier))
-                for (id, asset) in composer.libraryAssets where !now.contains(asset) {
-                    composer.removeAttachment(id)
-                }
+                let inDraft = Set(draft.assets())
+                for asset in inDraft.subtracting(now) { draft.remove(asset) }
                 let before = Set(old.compactMap(\.itemIdentifier))
                 for item in new {
-                    guard let asset = item.itemIdentifier, !before.contains(asset), !composer.libraryAssets.values.contains(asset) else { continue }
+                    guard let asset = item.itemIdentifier, !before.contains(asset), !inDraft.contains(asset) else { continue }
                     Task { await add(item, asset: asset) }
                 }
             }
     }
 
     private func add(_ item: PhotosPickerItem, asset: String) async {
-        if item.isMovie {
-            composer.readMovie { started in try await item.loadMovie(started: started) }
-            composer.noteLibraryAsset(asset)
-            return
-        }
-        guard let data = try? await item.loadTransferable(type: Data.self) else { return }
-        // Let go while it was read.
-        guard picked.contains(where: { $0.itemIdentifier == asset }) else { return }
-        if let refusal = composer.addImage(data: data) {
+        if let refusal = await draft.add(item, asset) {
             // Not in the draft, so not ticked either.
             picked.removeAll { $0.itemIdentifier == asset }
             app.showToast(refusal)
-        } else {
-            composer.noteLibraryAsset(asset)
+        } else if !picked.contains(where: { $0.itemIdentifier == asset }) {
+            // Let go while it was read.
+            draft.remove(asset)
         }
     }
 }
 
+/// Where the photo row puts what is tapped: a conversation's draft, or a remote one's.
+struct LibraryDraft {
+    /// The library photos and videos in the draft, by the library's identifier and in the
+    /// draft's order: shown ticked, numbered in that order where the picker numbers them.
+    var assets: @MainActor () -> [String]
+    /// Puts one in the draft; what to tell the user instead when it cannot go in.
+    var add: @MainActor (_ item: PhotosPickerItem, _ asset: String) async -> String?
+    /// Takes one out of the draft again; nothing when it is not there.
+    var remove: @MainActor (_ asset: String) -> Void
+}
+
 extension ComposerModel {
+    var libraryDraft: LibraryDraft {
+        LibraryDraft(
+            assets: { [weak self] in
+                guard let self else { return [] }
+                return attachments.compactMap { self.libraryAssets[$0.id] }
+            },
+            add: { [weak self] item, asset in await self?.addLibraryItem(item, asset: asset) },
+            remove: { [weak self] asset in
+                guard let self else { return }
+                for (id, from) in libraryAssets where from == asset { removeAttachment(id) }
+            })
+    }
+
+    private func addLibraryItem(_ item: PhotosPickerItem, asset: String) async -> String? {
+        if item.isMovie {
+            readMovie { started in try await item.loadMovie(started: started) }
+            noteLibraryAsset(asset)
+            return nil
+        }
+        guard let data = try? await item.loadTransferable(type: Data.self) else { return nil }
+        if let refusal = addImage(data: data) { return refusal }
+        noteLibraryAsset(asset)
+        return nil
+    }
+
     /// The attachment just added came from this library photo (`libraryAssets`).
     func noteLibraryAsset(_ asset: String?) {
         guard let asset, let id = attachments.last?.id else { return }
