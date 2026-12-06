@@ -97,12 +97,19 @@ final class CallCenter {
             expand()
             return
         }
+        // Minor mode: the day's time used up, or a Bot the guardian blocked.
+        if let refusal = Wellbeing.shared.callRefusal(botId: botId) {
+            Haptics.error()
+            app.showToast(refusal)
+            return
+        }
         call?.hangUp()
         let call = VoiceCall(sessionId: sessionId, botId: botId, title: title, app: app)
         self.call = call
         Haptics.firm()
         expand()
         Task { await call.start() }
+        Wellbeing.shared.callChanged()
     }
 
     func expand() {
@@ -110,6 +117,8 @@ final class CallCenter {
         expanded = true
         bubble.hide()
         window.show(call)
+        // A reminder up as an alert moves onto the call screen.
+        Wellbeing.shared.yieldToCall()
     }
 
     func minimize() {
@@ -117,6 +126,8 @@ final class CallCenter {
         expanded = false
         window.hide()
         bubble.show(call)
+        // A reminder the call screen was showing comes up over the app.
+        Wellbeing.shared.present()
     }
 
     /// A call that failed shows why, wherever it was.
@@ -137,6 +148,7 @@ final class CallCenter {
             expanded = false
             window.hide(release: true)
             bubble.hide(release: true)
+            Wellbeing.shared.callChanged()
         }
     }
 }

@@ -7,6 +7,8 @@ enum AppStoreApp {
     /// The edition's bundle ID, which the link registration carries (`CFBundleURLName`).
     static let bundleId = (Bundle.main.object(forInfoDictionaryKey: "CFBundleURLTypes") as? [[String: Any]])?
         .first?["CFBundleURLName"] as? String ?? "com.wsw.dsh-ios"
+    /// Fish Pocket Global; otherwise the mainland app (or a test build beside them).
+    static let isGlobal = bundleId == "com.wsw.fishpocket.global"
     /// The app's page, with no storefront so each reader lands in their own.
     static let page = URL(string: "https://apps.apple.com/app/id\(storeId)")!
 
@@ -25,6 +27,11 @@ enum AppStoreApp {
         let primary = icons?["CFBundlePrimaryIcon"] as? [String: Any]
         return (primary?["CFBundleIconFiles"] as? [String])?.last.flatMap { UIImage(named: $0) }
     }
+
+    /// Fish Pocket Global's page, which the mainland edition points to outside mainland China
+    /// (`GlobalEditionOffer`); `DSH_GLOBAL_APP_STORE_ID`. Not in a build that does not name it.
+    static let globalPage: URL? = (Bundle.main.object(forInfoDictionaryKey: "DshGlobalAppStoreID") as? String)
+        .flatMap { $0.isEmpty ? nil : URL(string: "https://apps.apple.com/app/id\($0)") }
 
     private static let storeId = Bundle.main.object(forInfoDictionaryKey: "DshAppStoreID") as? String ?? "6830703602"
 }

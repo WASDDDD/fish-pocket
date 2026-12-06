@@ -39,7 +39,7 @@ Agent 能用的命令和本机工具，按「调用最后落到哪里」分成�
 | `browser` | shell 命令 | 本机桥 → App 里的浏览器（`app/DshIOS/Browser`） | 本机桥 |
 | `desk-pet` | shell 命令 | 本机桥 → App 的桌宠（`DeskPetAgent`），皮肤和键盘由 App 画桌宠的那个渲染页先检查；Agent 用 `browser` 打开 `fishpet://preview/`（`DeskPetPreviewServer`），看 App 会画成什么样 | 本机桥 |
 
-还有第三种「我们注入的东西」，不在底层：**给 App 用的中层插件**，比如 `ios-call`、`ios-speech`、`ios-voice-message`、`fish-pocket`。它们是普通的 DSH 插件，给 App 开 HTTP 接口、给模型加提示或工具，由 App 来调用或画出来（见「上层」和「语音」两张子图）。
+还有第三种「我们注入的东西」，不在底层：**给 App 用的中层插件**，比如 `ios-call`、`ios-speech`、`ios-voice-message`、`ios-connectors`、`fish-pocket`。它们是普通的 DSH 插件，给 App 开 HTTP 接口、给模型加提示、工具或命令，由 App 来调用或画出来（见「上层」和「语音」两张子图）。`connectors` 命令就是这种：连接器列表是 App 从 DS Bot 读来交给 `ios-connectors` 的，命令只在会话里记一张卡片，连接在 App 的连接器页里做，所以它不进上表的底层。
 
 新加一项时先想它属于哪种：只是让某个命令能跑，放底层的内嵌运行时；要用 iOS 或 App 的能力，走本机桥（`native/ios-native` 加一项能力，需要界面的在 App 里实现）；是 App 的某个功能需要引擎配合，写成 `engine/plugins/ios-*` 插件。不管哪种，只要 Agent 能做的事变了，都要同步更新 `engine/skills/ios-environment`。
 
@@ -61,8 +61,10 @@ Worker 用完留着给下一个脚本，但跑完后堆超过 64 MB 的不留，
 
 本机能力的工具由中层的 `ios-native` 插件登记，实际的检查和调用都在原生 addon（`native/ios-native`）里：权限、写策略、使用记录都由它管，JavaScript 这边什么都不决定。第三方插件也够得到 addon，拦不住，所以不对插件做任何承诺，详见 [本机服务接入设计](native-services.md)。
 
+`device` 命令的结果（日程、提醒、闹钟、地点和路线）和被拒绝的调用，由 `ios-native` 插件写成会话事件交给 App，画成聊天里的卡片；这些事件不进模型的历史。拒绝时的卡片直接请求系统授权，和「本机能力」页走的是 addon 的同一个入口。
+
 <p align="center">
-  <img src="assets/architecture/bridge.svg" width="100%" alt="本机桥：工具和 open 命令都经过原生 addon，addon 管权限和记录，再调 iOS 系统框架，要界面的交给 App">
+  <img src="assets/architecture/bridge.svg" width="100%" alt="本机桥：工具和 open 命令都经过原生 addon，addon 管权限和记录，再调 iOS 系统框架，要界面的交给 App；命令的结果和拒绝经会话事件画成聊天卡片">
 </p>
 
 ### 中层：引擎怎么起来，插件从哪来

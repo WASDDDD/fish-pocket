@@ -595,7 +595,7 @@ struct PluginDetailView: View {
     @ViewBuilder
     private func configuration(_ package: PluginPackage) -> some View {
         let ids = Set(package.rows.flatMap { [$0.entryId, $0.rowId].compactMap { $0 } } + [package.name, package.name.components(separatedBy: "/").last ?? ""])
-        let forms = app.settings.namespaces.filter { ids.contains($0["ns"].string ?? "") }
+        let forms = app.settings.namespaces.filter { ids.contains($0["ns"].string ?? "") && Edition.showsForm($0["ns"].string ?? "") }
         if !forms.isEmpty {
             Section("配置") {
                 ForEach(forms, id: \.self) { form in

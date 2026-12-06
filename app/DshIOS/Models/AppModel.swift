@@ -286,6 +286,7 @@ final class AppModel {
             MiniAppAgent.shared.attach(self)
             followChatApps()
             VoiceMessageSync.shared.attach(self)
+            ConnectorsSync.shared.attach(self)
             // Off screen the list keeps following the engine's events; the keeper only needs to
             // hear what is running now and then.
             BackgroundKeeper.shared.attach { [weak self] in self?.reportRunning() }
@@ -876,6 +877,7 @@ final class AppModel {
                     if Task.isCancelled { return }
                 }
                 eventsClientId = nil
+                if connected { LaunchTrace.log("engine connection lost") }
                 connected = false
                 approvals = [:]
                 questionRequests = [:]
@@ -893,6 +895,7 @@ final class AppModel {
         case "ready":
             let reconnect = eventsClientId == nil && generation > 0
             eventsClientId = frame["clientId"].string
+            LaunchTrace.log("engine connected\(reconnect ? " again" : "")")
             connected = true
             generation += 1
             // Read before any page asks: a conversation opened now names its model in its first frame.

@@ -233,7 +233,7 @@ struct RoomMessage: View {
         .contextMenu {
             if let reactionKey { BotReactionMenu(key: reactionKey) }
             Button { copyToPasteboard(text) } label: { Label("复制", systemImage: "doc.on.doc") }
-            Button { actions.present(.text(text)) } label: { Label("选择文本", systemImage: "selection.pin.in.out") }
+            Button { actions.present(.text(text, markdown: true)) } label: { Label("选择文本", systemImage: "selection.pin.in.out") }
             if let quote = actions.quote {
                 Button { quote(text) } label: { Label("引用", systemImage: "quote.opening") }
             }
