@@ -82,6 +82,8 @@ final class ModelProvidersModel {
             // Fish Pocket credits have their own page (sign-in, not a key to edit here).
             var entries = directory.array
                 .filter { $0["provider"].string != FishPocketAPI.provider }
+                // The mainland edition leaves out catalog providers outside mainland China (Core/Edition.swift).
+                .filter(Edition.offers)
                 .map { $0.setting(["active"], .bool(active.contains($0["provider"].string ?? ""))) }
             for provider in registered.array where !declared.contains(provider["id"].string ?? "") && provider["id"].string != FishPocketAPI.provider {
                 entries.append(["provider": provider["id"], "displayName": provider["name"], "settingsNs": "", "settingsPath": [], "active": true])
@@ -554,6 +556,7 @@ private struct ProviderEditor: View {
                     .toolbar {
                         ToolbarItem(placement: .confirmationAction) { Button("下一步", action: next).disabled(!canContinue) }
                     }
+                    .steadyBar()
             } else {
                 content.editPage(dirty: dirty, canSave: canSave, saving: busy, save: save)
             }
@@ -1647,6 +1650,7 @@ private struct ModelPickerSheet: View {
                     }
                 }
             }
+            .steadyBar()
             .onAppear {
                 guard !prepared else { return }
                 prepared = true
@@ -1709,6 +1713,7 @@ private struct AddProviderSheet: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("取消") { dismiss() } }
             }
+            .steadyBar()
         }
         .inkTint()
         .sheetNotices()
@@ -1815,6 +1820,7 @@ private struct CustomProviderForm: View {
         .toolbar {
             ToolbarItem(placement: .confirmationAction) { Button("下一步") { choosingModels = true }.disabled(!canContinue) }
         }
+        .steadyBar()
         .navigationDestination(isPresented: $choosingModels) { modelsStep }
         .onAppear {
             if api.isEmpty { api = protocols.first ?? "" }

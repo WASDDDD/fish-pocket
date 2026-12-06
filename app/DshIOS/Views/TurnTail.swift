@@ -12,6 +12,8 @@ struct TurnMenu: ViewModifier {
     /// A Bot's chat or a group: a reply is the Bot's word, not a draft to redo or branch from.
     @Environment(\.botComposer) private var bot
     @Environment(\.botTimeline) private var botTimeline
+    @Environment(\.inlineSelection) private var selection
+    @Environment(\.selectionGroup) private var group
 
     private static let cutShort: Set<String> = ["aborted", "interrupted", "error"]
 
@@ -20,7 +22,9 @@ struct TurnMenu: ViewModifier {
 
     func body(content: Content) -> some View {
         if enabled {
-            content.contextMenu { items } preview: { preview }
+            // While its text is picked from in place, a long press is the text view's.
+            let picking = PickingState(selection: selection, group: group).active
+            content.contextMenu { if !picking { items } } preview: { preview }
         } else {
             content
         }
@@ -30,7 +34,7 @@ struct TurnMenu: ViewModifier {
     private var items: some View {
         if !closing.isEmpty {
             Button { copyToPasteboard(closing) } label: { Label("复制", systemImage: "doc.on.doc") }
-            Button { actions.present(.text(closing)) } label: { Label("选择文本", systemImage: "selection.pin.in.out") }
+            Button { actions.present(.text(closing, markdown: true)) } label: { Label("选择文本", systemImage: "selection.pin.in.out") }
         }
         // A reply cut short (stopped, interrupted, failed) is not one to quote, as on the web.
         if !closing.isEmpty, let quote = actions.quote, !Self.cutShort.contains(info?.closedKind ?? "") {
@@ -82,57 +86,62 @@ struct TurnMenu: ViewModifier {
     }
 }
 
-/// Text to pick from: a real text view, as SwiftUI's selection only takes a `Text` whole.
+/// Text to pick from: a real text view, as SwiftUI's selection only takes a `Text` whole. A reply
+/// shows as laid out, not as its Markdown (`RenderedText.document`), so what is quoted or copied is
+/// what was read, as on the web.
 struct SelectTextSheet: View {
     let text: String
+    /// A reply's Markdown; a user's message is shown as written.
+    var markdown = false
     /// Offered on the selection's menu (the web's 「引用文本」); nil where nothing can be sent.
     var quote: ((String) -> Void)?
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         NavigationStack {
-            SelectableTextView(text: text, quote: quote.map { quote in { quote($0); dismiss() } })
-                .background(Palette.background)
-                .navigationTitle("选择文本")
-                .navigationBarTitleDisplayMode(.inline)
-                .closeButton(dismiss)
+            SelectableTextView(
+                text: markdown ? RenderedText.document(text, dark: colorScheme == .dark)
+                    : RenderedText.plain(text, .init(font: RenderedText.font(.body), color: UIColor(Palette.ink), lineSpacing: 4, dark: colorScheme == .dark)),
+                quote: quote.map { quote in { quote($0); dismiss() } }
+            )
+            .background(Palette.background)
+            .navigationTitle("选择文本")
+            .navigationBarTitleDisplayMode(.inline)
+            .closeButton(dismiss)
         }
         .detailSheet()
     }
 }
 
 private struct SelectableTextView: UIViewRepresentable {
-    let text: String
+    let text: NSAttributedString
     var quote: ((String) -> Void)?
 
     func makeCoordinator() -> Coordinator { Coordinator() }
 
-    func makeUIView(context: Context) -> UITextView {
-        let view = UITextView()
+    func makeUIView(context: Context) -> PickingTextView {
+        let view = PickingTextView()
         view.delegate = context.coordinator
         view.isEditable = false
         view.backgroundColor = .clear
-        view.font = .preferredFont(forTextStyle: .body)
         view.adjustsFontForContentSizeCategory = true
-        view.textColor = UIColor(Palette.ink)
+        view.linkTextAttributes = [.foregroundColor: UIColor(Palette.link)]
         view.textContainerInset = UIEdgeInsets(top: 16, left: 12, bottom: 16, right: 12)
         return view
     }
 
-    func updateUIView(_ view: UITextView, context: Context) {
+    func updateUIView(_ view: PickingTextView, context: Context) {
         context.coordinator.quote = quote
-        if view.text != text { view.text = text }
+        if !view.attributedText.isEqual(to: text) { view.attributedText = text }
     }
 
     final class Coordinator: NSObject, UITextViewDelegate {
         var quote: ((String) -> Void)?
 
         func textView(_ textView: UITextView, editMenuForTextIn range: NSRange, suggestedActions: [UIMenuElement]) -> UIMenu? {
-            guard let quote, range.length > 0 else { return nil }
-            let selected = (textView.text as NSString).substring(with: range)
-            guard !selected.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
-            let action = UIAction(title: String(localized: "引用"), image: UIImage(systemName: "quote.opening")) { _ in quote(selected) }
-            return UIMenu(children: [action] + suggestedActions)
+            guard let view = textView as? PickingTextView, range.length > 0 else { return nil }
+            return UIMenu(children: view.quoteActions(quote: quote) + suggestedActions)
         }
     }
 }

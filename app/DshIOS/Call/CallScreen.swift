@@ -251,6 +251,13 @@ struct CallScreen: View {
     @ViewBuilder
     private var footer: some View {
         VStack(spacing: 22) {
+            // The rest and Bot-time reminders, here instead of an alert while the call is open,
+            // and the help lines after the user spoke of hurting themselves or of a scam.
+            if let reminder = Wellbeing.shared.pending.first, !Wellbeing.shared.alertUp {
+                WellbeingCallCard(reminder: reminder)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+            HelpLinesCard(sessionId: call.sessionId)
             if let deadline = call.idleDeadline {
                 CallIdleCard(deadline: deadline, keepTalking: call.keepTalking)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
@@ -283,6 +290,7 @@ struct CallScreen: View {
         .animation(.smooth(duration: 0.35), value: call.idleDeadline)
         .animation(.smooth(duration: 0.35), value: call.waitingOnUser)
         .animation(.smooth(duration: 0.35), value: call.notice)
+        .animation(.smooth(duration: 0.35), value: Wellbeing.shared.pending)
     }
 }
 

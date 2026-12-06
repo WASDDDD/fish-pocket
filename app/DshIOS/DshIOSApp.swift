@@ -36,6 +36,7 @@ struct DshIOSApp: App {
             LiveActivityController.shared.scenePhaseChanged(to: phase)
             WatchLink.shared.scenePhaseChanged(to: phase)
             PhoneRecorder.shared.scenePhaseChanged(to: phase)
+            Wellbeing.shared.scene(active: phase == .active)
         }
     }
 }
