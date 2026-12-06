@@ -28,5 +28,10 @@ enum AppStoreApp {
         return (primary?["CFBundleIconFiles"] as? [String])?.last.flatMap { UIImage(named: $0) }
     }
 
+    /// Fish Pocket Global's page, which the mainland edition points to outside mainland China
+    /// (`GlobalEditionOffer`); `DSH_GLOBAL_APP_STORE_ID`. Not in a build that does not name it.
+    static let globalPage: URL? = (Bundle.main.object(forInfoDictionaryKey: "DshGlobalAppStoreID") as? String)
+        .flatMap { $0.isEmpty ? nil : URL(string: "https://apps.apple.com/app/id\($0)") }
+
     private static let storeId = Bundle.main.object(forInfoDictionaryKey: "DshAppStoreID") as? String ?? "6830703602"
 }
