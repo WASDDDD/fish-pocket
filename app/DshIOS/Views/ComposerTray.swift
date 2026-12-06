@@ -27,6 +27,8 @@ struct ComposerTray: View {
     @State private var contentHeight: CGFloat?
     /// At full height: dragged there, or a page of the tray pushed.
     @State private var expanded = false
+    /// What is ticked in the photo row.
+    @State private var ticked = LibraryPick()
 
     private var composer: ComposerModel { model.composer }
 
@@ -60,7 +62,7 @@ struct ComposerTray: View {
                 Section {
                     // The latest photos across the whole row; the full library (albums, search) is
                     // the 照片 tile below.
-                    RecentPhotos(draft: composer.libraryDraft)
+                    RecentPhotos(draft: composer.libraryDraft, pick: $ticked)
                         .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                         .listRowInsets(EdgeInsets())
                         .listRowBackground(Color.clear)
@@ -120,7 +122,8 @@ struct ComposerTray: View {
                 if bot == nil { sessionModes }
             }
             .groupedList()
-            .modifier(FittedTrayHeight(height: $contentHeight))
+            .addPickedButton(ticked) { dismiss() }
+            .modifier(FittedTrayHeight(height: $contentHeight, less: ticked.shown ? AddPickedButton.height : 0))
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(isPresented: $showingConnectors) { expandsFitted(BotConnectorsPage().settingsStyle()) }
         }
@@ -227,11 +230,13 @@ struct ComposerTray: View {
 /// which reports a list's scroll geometry. Before it, the tray keeps the half-screen sheet.
 struct FittedTrayHeight: ViewModifier {
     @Binding var height: CGFloat?
+    /// An inset not counted: something laid over the bottom rows (`AddPickedButton`).
+    var less: CGFloat = 0
 
     func body(content: Content) -> some View {
         if #available(iOS 18.0, *) {
             content.onScrollGeometryChange(for: CGFloat.self) { geometry in
-                (geometry.contentSize.height + geometry.contentInsets.top + geometry.contentInsets.bottom).rounded(.up)
+                (geometry.contentSize.height + geometry.contentInsets.top + geometry.contentInsets.bottom - less).rounded(.up)
             } action: { _, new in
                 LayoutLoopGuard.tick("ComposerTray.height")
                 if new > 0 { height = new }

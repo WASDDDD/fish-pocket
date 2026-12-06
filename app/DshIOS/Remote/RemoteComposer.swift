@@ -312,6 +312,9 @@ struct RemoteComposer: View {
     private var libraryDraft: LibraryDraft {
         LibraryDraft(
             assets: { model.attachments.compactMap(\.libraryAsset) + reading.compactMap(\.asset) },
+            movies: {
+                Set(model.attachments.filter { $0.mediaType.hasPrefix("video/") }.compactMap(\.libraryAsset) + reading.compactMap(\.asset))
+            },
             add: { item, asset in
                 guard model.attachments.count + reading.count < Self.maxFiles else { return Self.tooMany }
                 await add(item, asset: asset)
@@ -421,13 +424,15 @@ private struct RemoteComposerTray: View {
     let commands: () -> Void
     /// How tall the rows are (`FittedTrayHeight`), from iOS 18.
     @State private var contentHeight: CGFloat?
+    @State private var pick = LibraryPick()
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         NavigationStack {
             List {
                 if model.canAttach {
                     Section {
-                        RecentPhotos(draft: recent)
+                        RecentPhotos(draft: recent, pick: $pick)
                             .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                             .listRowInsets(EdgeInsets())
                             .listRowBackground(Color.clear)
@@ -457,7 +462,8 @@ private struct RemoteComposerTray: View {
                 }
             }
             .groupedList()
-            .modifier(FittedTrayHeight(height: $contentHeight))
+            .addPickedButton(pick) { dismiss() }
+            .modifier(FittedTrayHeight(height: $contentHeight, less: pick.shown ? AddPickedButton.height : 0))
             .toolbar(.hidden, for: .navigationBar)
         }
         // Before iOS 18 there is no measure: what iOS 18 measures for all the rows at the default text size.
