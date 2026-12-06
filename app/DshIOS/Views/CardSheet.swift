@@ -205,10 +205,7 @@ private final class CardPresentation<Item: Identifiable, Card: View>: NSObject, 
             }]
             sheet.prefersGrabberVisible = true
             sheet.preferredCornerRadius = 36
-            undim(sheet, in: layer.view.window)
-            host.registerForTraitChanges([UITraitHorizontalSizeClass.self]) { [weak self] (host: UIHostingController<CardRoot<Card>>, _) in
-                if let sheet = host.sheetPresentationController { self?.undim(sheet, in: host.view.window) }
-            }
+            undim(sheet)
         }
         self.host = host
         shown = item.id
@@ -259,18 +256,16 @@ private final class CardPresentation<Item: Identifiable, Card: View>: NSObject, 
         host.preferredContentSize = CGSize(width: 0, height: size.height)
         if let sheet = host.sheetPresentationController {
             sheet.animateChanges {
-                undim(sheet, in: host.view.window)
+                undim(sheet)
                 sheet.invalidateDetents()
             }
         }
     }
 
-    /// In a regular width the card is a form sheet over a dimmed page, which a tap beside it
-    /// closes, as iPadOS 18 shows it; in a compact one a bottom sheet that leaves the page usable,
-    /// as on iPhone.
-    private func undim(_ sheet: UISheetPresentationController, in window: UIWindow?) {
-        let compact = window?.traitCollection.horizontalSizeClass == .compact
-        sheet.largestUndimmedDetentIdentifier = size.behindUsable && compact ? cardDetent : nil
+    /// The page behind stays usable, as SwiftUI leaves it behind a card on other systems: the
+    /// form sheet in the middle of a regular width as well as the bottom sheet of a compact one.
+    private func undim(_ sheet: UISheetPresentationController) {
+        sheet.largestUndimmedDetentIdentifier = size.behindUsable ? cardDetent : nil
     }
 
     private func reportUp() {
