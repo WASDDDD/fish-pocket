@@ -81,6 +81,7 @@ struct PluginInstallSheet: View {
                     }
                 }
             }
+            .steadyBar()
             .pageBackground()
         }
         .inkTint()
@@ -217,6 +218,7 @@ private struct InstallForm: View {
                 }
             }
         }
+        .steadyBar()
         .onAppear {
             if task.spec.isEmpty { specFocused = true }
         }
