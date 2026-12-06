@@ -71,12 +71,31 @@ test('a card only for what happened and has something to show', () => {
   assert.deepEqual(cardFor('alarm', { action: 'create', title: '起床', hour: 7, minute: 0, repeatWeekdays: ['monday'] }, { created: true, id: 'a' }),
     { kind: 'alarm', action: 'created', alarm: { title: '起床', hour: 7, minute: 0, repeatWeekdays: ['monday'] } });
   assert.equal(cardFor('alarm', { action: 'cancel' }, { cancelled: true, alarm: { title: '起床', hour: 7, minute: 0 } }).action, 'cancelled');
-  // AlarmKit's order is none: the card shows the day's first three, as Clock lists them.
-  const alarms = cardFor('alarm', { action: 'list' }, {
-    alarms: [{ hour: 9, minute: 30 }, { hour: 22, minute: 30 }, { hour: 6, minute: 45 }, { hour: 7, minute: 0 }], total: 4,
-  });
-  assert.deepEqual(alarms.alarms.map(a => `${a.hour}:${a.minute}`), ['6:45', '7:0', '9:30']);
-  assert.equal(alarms.total, 4);
+  // One set for a day keeps its day.
+  assert.deepEqual(cardFor('alarm', { action: 'create', title: '体检', date: '2026-12-20', hour: 6, minute: 30 }, { created: true, id: 'b' }).alarm,
+    { title: '体检', date: '2026-12-20', hour: 6, minute: 30 });
+  assert.equal(cardFor('alarm', { action: 'cancel' }, { cancelled: true, alarm: { title: '体检', date: '2026-12-20', hour: 6, minute: 30 } }).alarm.date, '2026-12-20');
+  // AlarmKit's order is none: the card shows the three that ring next, as the 活动 tab orders them.
+  const daily = [{ hour: 9, minute: 30 }, { hour: 22, minute: 30 }, { hour: 6, minute: 45 }, { hour: 7, minute: 0 }];
+  const at = (hour) => new Date(2026, 11, 9, hour, 0); // a Wednesday
+  const listed = (alarms, now) => cardFor('alarm', { action: 'list' }, { alarms, total: alarms.length }, now);
+  const times = card => card.alarms.map(a => `${a.date ? a.date + ' ' : ''}${a.hour}:${a.minute}`);
+  assert.deepEqual(times(listed(daily, at(5))), ['6:45', '7:0', '9:30']);
+  assert.equal(listed(daily, at(5)).total, 4);
+  // The order moves with the clock: at eight, this morning's two have rung and ring again tomorrow.
+  assert.deepEqual(times(listed(daily, at(8))), ['9:30', '22:30', '6:45']);
+  // A day and the days of the week count from now too; one ringing comes first.
+  assert.deepEqual(times(listed([
+    { date: '2026-12-20', hour: 6, minute: 0 },
+    { hour: 6, minute: 0, repeatWeekdays: ['friday'] },
+    { hour: 6, minute: 0, repeatWeekdays: ['thursday', 'sunday'] },
+    { hour: 23, minute: 0, state: 'alerting' },
+  ], at(8))), ['23:0', '6:0', '6:0']);
+  assert.deepEqual(listed([
+    { date: '2026-12-20', hour: 6, minute: 0, title: 'day' },
+    { hour: 6, minute: 0, repeatWeekdays: ['friday'], title: 'fri' },
+    { hour: 6, minute: 0, repeatWeekdays: ['thursday', 'sunday'], title: 'thu' },
+  ], at(8)).alarms.map(a => a.title), ['thu', 'fri', 'day']);
 
   const places = cardFor('maps', { action: 'search', query: '咖啡' }, {
     places: [{ name: 'A', latitude: 31.2, longitude: 121.4, address: 'x' }, { name: 'no point' }], total: 2,

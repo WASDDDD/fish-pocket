@@ -536,8 +536,24 @@ private enum AlarmText {
         return date.formatted(.dateTime.hour(.twoDigits(amPM: .abbreviated)).minute(.twoDigits))
     }
 
+    /// The day one set for a day rings on, as the 活动 tab writes it (the year too when it is not this
+    /// one); otherwise the days of the week it rings on.
+    static func days(_ alarm: JSON) -> Text {
+        guard let day = day(alarm) else { return repeats(alarm) }
+        let style = Date.FormatStyle.dateTime.month(.abbreviated).day().weekday(.abbreviated)
+        let thisYear = Calendar.current.isDate(day, equalTo: .now, toGranularity: .year)
+        return Text(verbatim: day.formatted(thisYear ? style : style.year()))
+    }
+
+    /// The day of one set for a day: `date` is that day in the phone's calendar (2026-12-20).
+    private static func day(_ alarm: JSON) -> Date? {
+        let parts = (alarm["date"].string ?? "").split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 3 else { return nil }
+        return Calendar.current.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2], hour: 12))
+    }
+
     /// 「工作日」「每天」「周末」, the days themselves, or 「只响一次」.
-    static func repeats(_ alarm: JSON) -> Text {
+    private static func repeats(_ alarm: JSON) -> Text {
         let days = Set(alarm["repeatWeekdays"].array.compactMap { $0.string.flatMap { weekdays.firstIndex(of: $0) } })
         switch days {
         case []: return Text("只响一次")
@@ -573,7 +589,7 @@ private struct AlarmCard: View {
                     if let title = alarm["title"].string, !title.isEmpty {
                         Text(verbatim: title).font(.subheadline.weight(.medium)).foregroundStyle(Palette.ink).lineLimit(1)
                     }
-                    AlarmText.repeats(alarm).font(.footnote).foregroundStyle(Palette.secondary)
+                    AlarmText.days(alarm).font(.footnote).foregroundStyle(Palette.secondary)
                 }
                 Spacer(minLength: 0)
             }
@@ -600,7 +616,7 @@ private struct AlarmsCard: View {
                         if let title = alarm["title"].string, !title.isEmpty {
                             Text(verbatim: title).font(.footnote.weight(.medium)).foregroundStyle(Palette.ink).lineLimit(1)
                         }
-                        AlarmText.repeats(alarm).font(.caption).foregroundStyle(Palette.secondary)
+                        AlarmText.days(alarm).font(.caption).foregroundStyle(Palette.secondary)
                     }
                 }
                 .accessibilityElement(children: .combine)

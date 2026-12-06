@@ -272,7 +272,7 @@ enum TimelineFixture {
                 shell("d2", "device calendar list --days 7"),
                 shell("d5", "device reminders list"),
                 shell("d8", "device alarm list"),
-                ["type": "text", "text": "这周还有 5 个安排，4 条提醒没做完，闹钟有 3 个。"],
+                ["type": "text", "text": "这周还有 5 个安排，4 条提醒没做完，闹钟有 4 个。"],
             ]),
             device("d2", "calendar", "list", card: ["kind": "events", "total": 5, "events": [
                 standup,
@@ -286,10 +286,10 @@ enum TimelineFixture {
                 ["title": "给猫买罐头", "list": "购物", "color": "#FF9500", "completed": false],
             ]]),
             result("d5", "{\"reminders\":[]}"),
-            device("d8", "alarm", "list", card: ["kind": "alarms", "total": 3, "alarms": [
+            device("d8", "alarm", "list", card: ["kind": "alarms", "total": 4, "alarms": [
                 ["title": "起床", "hour": 7, "minute": 0, "repeatWeekdays": ["monday", "tuesday", "wednesday", "thursday", "friday"]],
                 ["title": "倒垃圾", "hour": 20, "minute": 0, "repeatWeekdays": ["sunday"]],
-                ["title": "吃药", "hour": 21, "minute": 15, "repeatWeekdays": ["monday", "wednesday", "friday"]],
+                ["title": "体检别吃早饭", "date": "2026-12-20", "hour": 6, "minute": 30],
             ]]),
             result("d8", "{\"alarms\":[]}"),
             event("turn/end", ["turn": 11, "reason": ["kind": "completed"]]),
