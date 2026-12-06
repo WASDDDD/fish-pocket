@@ -322,6 +322,8 @@ struct BotHomeView: View {
         .background(Palette.background)
         .navigationTitle("Bot")
         .navigationBarTitleDisplayMode(.inline)
+        // The notice before the first Bot chat (`Wellbeing`, the mainland edition).
+        .onAppear { Wellbeing.shared.offerNotice() }
         .toolbar {
             if let openDrawer { ToolbarItem(placement: .topBarLeading) { DrawerButton(action: openDrawer) } }
             if team.status == .ready {

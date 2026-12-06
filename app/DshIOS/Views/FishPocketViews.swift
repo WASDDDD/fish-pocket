@@ -352,6 +352,25 @@ struct FishPocketPage: View {
 
     @ViewBuilder
     private var buyBar: some View {
+        if Wellbeing.shared.minorOn, chosen != nil {
+            VStack(spacing: 8) {
+                Button("未成年人模式下不能购买") {}
+                    .buttonStyle(.capsule())
+                    .disabled(true)
+                    .opacity(0.35)
+                Text("监护人可以在「设置 → 安全使用」里关闭未成年人模式。")
+                    .font(.footnote)
+                    .foregroundStyle(Palette.secondary)
+                    .multilineTextAlignment(.center)
+                    .padding(.bottom, 2)
+            }
+        } else {
+            purchaseBar
+        }
+    }
+
+    @ViewBuilder
+    private var purchaseBar: some View {
         switch chosen {
         case .pack(let pack):
             VStack(spacing: 8) {

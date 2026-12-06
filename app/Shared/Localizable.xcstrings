@@ -7490,6 +7490,40 @@
         }
       }
     },
+    "%lld 分钟" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld分"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld분"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 分鐘"
+          }
+        }
+      }
+    },
     "%lld 处匹配 · %lld 个文件" : {
       "localizations" : {
         "en" : {
@@ -7526,6 +7560,80 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld 處符合 · %2$lld 個檔案"
+          }
+        }
+      }
+    },
+    "%lld 小时" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld hr"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld h"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld時間"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld시간"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 小時"
+          }
+        }
+      }
+    },
+    "%lld 小时 %lld 分钟" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld hr %2$lld min"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld h %2$lld min"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld時間%2$lld分"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld시간 %2$lld분"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld 小时 %2$lld 分钟"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld 小時 %2$lld 分鐘"
           }
         }
       }
@@ -8920,6 +9028,40 @@
         }
       }
     },
+    "7 天后，不用输入密码就能打开这一页并设置新密码。这期间未成年人模式照常生效。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In 7 days, this page will open without the passcode so you can set a new one. Minor Mode stays on until then."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dentro de 7 días, esta página se abrirá sin el código para que puedas establecer uno nuevo. Mientras tanto, el modo para menores sigue activo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7日後、パスコードなしでこのページを開いて新しいパスコードを設定できます。それまで未成年者モードはそのまま有効です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7일 후 암호 없이 이 페이지를 열고 새 암호를 설정할 수 있습니다. 그때까지 미성년자 모드는 그대로 유지됩니다."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7 天後，不用輸入密碼就能打開這一頁並設定新密碼。這段期間未成年人模式照常生效。"
+          }
+        }
+      }
+    },
     ":%@" : {
       "shouldTranslate" : false
     },
@@ -10015,6 +10157,40 @@
         }
       }
     },
+    "Bot 不扮演恋人、伴侣、亲属等亲密关系" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bots won't play a partner, spouse, family member or any other close relationship"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los Bots no harán de pareja, cónyuge, familiar ni ninguna otra relación íntima"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bot は恋人、パートナー、家族などの親密な関係を演じません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bot은 연인, 배우자, 가족 등 친밀한 관계를 연기하지 않습니다"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bot 不扮演戀人、伴侶、親屬等親密關係"
+          }
+        }
+      }
+    },
     "Bot 之间交代、回复的话不出现在它和你的聊天里，在这里看。" : {
       "localizations" : {
         "en" : {
@@ -10079,6 +10255,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bot 之間接力了 %lld 次，先停下了"
+          }
+        }
+      }
+    },
+    "Bot 使用须知" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bot Guidelines"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guía de uso de los Bots"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bot 利用上の注意"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bot 이용 안내"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bot 使用須知"
           }
         }
       }
@@ -10255,6 +10465,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bot 聊天"
+          }
+        }
+      }
+    },
+    "Bot 聊天、群聊和语音通话合在一起算，每用 30 分钟提醒一次，到了就不能再用，第二天恢复。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bot chats, group chats and voice calls count together. There's a reminder every 30 minutes; once the limit is reached they can't be used until the next day."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los chats de Bots, los grupos y las llamadas de voz cuentan juntos. Hay un aviso cada 30 minutos y, al llegar al límite, no se pueden usar hasta el día siguiente."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bot チャット、グループチャット、音声通話の合計で数えます。30分ごとにお知らせし、上限に達するとその日は使えなくなり、翌日に戻ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bot 채팅, 그룹 채팅, 음성 통화를 합쳐서 계산합니다. 30분마다 알려 주며, 한도에 도달하면 다음 날까지 사용할 수 없습니다."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bot 聊天、群組和語音通話合在一起算，每用 30 分鐘提醒一次，到了就不能再用，隔天恢復。"
+          }
+        }
+      }
+    },
+    "Bot 聊天、群聊和语音通话明天再用吧。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bot chats, group chats and voice calls will be back tomorrow."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los chats de Bots, los grupos y las llamadas de voz vuelven mañana."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bot チャット、グループチャット、音声通話はまた明日。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bot 채팅, 그룹 채팅, 음성 통화는 내일 다시 사용하세요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bot 聊天、群組和語音通話明天再用吧。"
           }
         }
       }
@@ -11741,6 +12019,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "它連著換了好幾段對話還沒停下。回一句指點它，或者點「繼續」。"
+          }
+        }
+      }
+    },
+    "安全使用" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Safety"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uso seguro"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "安全に使う"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "안전한 사용"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "安全使用"
           }
         }
       }
@@ -13284,6 +13596,40 @@
         }
       }
     },
+    "你的年龄" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Age"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu edad"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "年齢"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "나이"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的年齡"
+          }
+        }
+      }
+    },
     "你的消息未通过内容安全审核，已删除" : {
       "localizations" : {
         "en" : {
@@ -13726,6 +14072,40 @@
         }
       }
     },
+    "先看一下使用须知" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read the Guidelines First"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primero lee la guía"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まず注意事項を読んでください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "먼저 이용 안내를 읽어 주세요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "先看一下使用須知"
+          }
+        }
+      }
+    },
     "先确认 TestFlight 里的 Fish Pocket 已经装好，详情页里「Apple Watch」一项写着「是」，手表系统是 watchOS 10 或更高版本。仍然没有的话，打开 iPhone 上的 Watch App，在「可用 App」里也能装。" : {
       "localizations" : {
         "en" : {
@@ -13858,6 +14238,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "再做一個 Mini App…"
+          }
+        }
+      }
+    },
+    "再输入一次" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter It Again"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuelve a introducirlo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "もう一度入力"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다시 입력"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再輸入一次"
           }
         }
       }
@@ -14306,6 +14720,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "刪除這段錄影？"
+          }
+        }
+      }
+    },
+    "别让它代替身边的人" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Don't Let It Replace the People Around You"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Que no sustituya a quienes te rodean"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "身近な人の代わりにしない"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곁에 있는 사람을 대신하게 하지 마세요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "別讓它取代身邊的人"
           }
         }
       }
@@ -15576,6 +16024,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "連著換了好幾段對話，先暫停了"
+          }
+        }
+      }
+    },
+    "连续使用 2 小时，或和 Bot 聊得很久、很晚时，App 会提醒你休息。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After 2 hours of continuous use, or long or late-night chats with Bots, the app reminds you to take a break."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tras 2 horas seguidas de uso, o en charlas muy largas o de madrugada con los Bots, la app te recordará que descanses."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2時間続けて使ったときや、Bot との長時間・深夜の会話では、アプリが休憩をすすめます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2시간 연속으로 사용하거나 Bot과 오래, 늦게까지 대화하면 앱이 휴식을 알려 줍니다."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連續使用 2 小時，或和 Bot 聊得很久、很晚時，App 會提醒你休息。"
           }
         }
       }
@@ -17280,6 +17762,74 @@
         }
       }
     },
+    "屏蔽后，这个 Bot 的聊天、通话，以及有它的群聊都不能使用。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A blocked Bot can't be chatted with or called, and the group chats it's in can't be used either."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un Bot bloqueado no se puede usar para chatear ni llamar, y tampoco los grupos en los que está."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ブロックすると、この Bot とのチャットや通話、この Bot がいるグループチャットが使えなくなります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "차단하면 이 Bot과의 채팅, 통화, 그리고 이 Bot이 있는 그룹 채팅을 사용할 수 없습니다."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "封鎖後，這個 Bot 的聊天、通話，以及有它的群組都不能使用。"
+          }
+        }
+      }
+    },
+    "屏蔽的 Bot" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blocked Bots"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bots bloqueados"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ブロック中の Bot"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "차단한 Bot"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "封鎖的 Bot"
+          }
+        }
+      }
+    },
     "已到账 %lld 积分，邀请奖励 %@ 积分也已到账" : {
       "localizations" : {
         "en" : {
@@ -17866,6 +18416,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "想打開 Mini App 就搜尋「Mini App」。"
+          }
+        }
+      }
+    },
+    "想找人说说时，可以打这些电话，或者联系你信任的人。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you want someone to talk to, call one of these numbers or reach out to someone you trust."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si quieres hablar con alguien, llama a uno de estos números o contacta con alguien de confianza."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "誰かに話を聞いてほしいときは、これらの番号に電話するか、信頼できる人に連絡してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "누군가와 이야기하고 싶을 때 이 번호로 전화하거나 믿을 수 있는 사람에게 연락하세요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "想找人說說時，可以打這些電話，或者聯絡你信任的人。"
           }
         }
       }
@@ -23128,6 +23712,40 @@
         }
       }
     },
+    "每天的使用时长有上限，每用 30 分钟提醒一次" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A daily time limit, with a reminder every 30 minutes"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Límite de tiempo diario, con un aviso cada 30 minutos"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1日の利用時間に上限があり、30分ごとにお知らせします"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "하루 사용 시간에 한도가 있고 30분마다 알려 줍니다"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每天的使用時長有上限，每用 30 分鐘提醒一次"
+          }
+        }
+      }
+    },
     "没有合成出声音" : {
       "localizations" : {
         "en" : {
@@ -24635,6 +25253,40 @@
         }
       }
     },
+    "年龄" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Age"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edad"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "年齢"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "나이"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "年齡"
+          }
+        }
+      }
+    },
     "智能体正在干活时直接发消息，它做完手头这一步就会看到并调整，不用等它跑完。插话和排队的消息显示在对话里，送到之前可以取消。" : {
       "localizations" : {
         "en" : {
@@ -25035,6 +25687,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "積分能用來"
+          }
+        }
+      }
+    },
+    "称呼，比如妈妈" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name, e.g. Mom"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombre, p. ej. Mamá"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "呼び名（例：お母さん）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "호칭 (예: 엄마)"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "稱呼，例如媽媽"
           }
         }
       }
@@ -28479,6 +29165,40 @@
         }
       }
     },
+    "误开了未成年人模式，或有其他问题，可以通过 App 里的「问题反馈」联系我们。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turned on Minor Mode by mistake, or have another problem? Contact us through Feedback in the app."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Activaste el modo para menores por error o tienes otro problema? Escríbenos desde Comentarios en la app."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "誤って未成年者モードをオンにした場合やその他の問題は、アプリの「フィードバック」からご連絡ください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "실수로 미성년자 모드를 켰거나 다른 문제가 있으면 앱의 '피드백'으로 문의하세요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "誤開了未成年人模式，或有其他問題，可以透過 App 裡的「問題回報」聯絡我們。"
+          }
+        }
+      }
+    },
     "说话时间太短" : {
       "localizations" : {
         "en" : {
@@ -29324,6 +30044,40 @@
         }
       }
     },
+    "Bot 是你在 Fish Pocket 里创建的 AI 角色，会记得你们聊过的事。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bots are AI characters you create in Fish Pocket. They remember what you've talked about."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los Bots son personajes de IA que creas en Fish Pocket. Recuerdan vuestras conversaciones."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bot は Fish Pocket で作る AI キャラクターで、これまでの会話を覚えています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bot은 Fish Pocket에서 만드는 AI 캐릭터로, 나눈 대화를 기억합니다."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bot 是你在 Fish Pocket 裡建立的 AI 角色，會記得你們聊過的事。"
+          }
+        }
+      }
+    },
     "Bot 正在干活，等它做完或先让它停下" : {
       "localizations" : {
         "en" : {
@@ -29354,6 +30108,142 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bot 正在工作，等它做完或先讓它停下"
+          }
+        }
+      }
+    },
+    "Bot 的回复由 AI 生成，它不是真人。早点休息，明天再聊。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bot replies are generated by AI. It isn't a real person. Get some rest and chat tomorrow."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las respuestas de los Bots las genera la IA; no es una persona real. Descansa y vuelve mañana."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bot の返信は AI が生成したもので、本物の人ではありません。早めに休んで、続きは明日にしましょう。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bot의 답장은 AI가 생성한 것이며 실제 사람이 아닙니다. 일찍 쉬고 내일 다시 이야기해요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bot 的回覆由 AI 生成，它不是真人。早點休息，明天再聊。"
+          }
+        }
+      }
+    },
+    "Bot 的回复由 AI 生成，它不是真人。读完须知就可以开始聊了。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bot replies are generated by AI. It isn't a real person. Read the guidelines to start chatting."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las respuestas de los Bots las genera la IA; no es una persona real. Lee la guía para empezar a chatear."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bot の返信は AI が生成したもので、本物の人ではありません。注意事項を読むとチャットを始められます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bot의 답장은 AI가 생성한 것이며 실제 사람이 아닙니다. 안내를 읽으면 대화를 시작할 수 있습니다."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bot 的回覆由 AI 生成，它不是真人。讀完須知就可以開始聊了。"
+          }
+        }
+      }
+    },
+    "Bot 的回复由 AI 生成，它不是真人，代替不了身边的人。也和家人朋友聊聊吧。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bot replies are generated by AI. It isn't a real person and can't replace the people around you. Talk with your family and friends, too."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las respuestas de los Bots las genera la IA; no es una persona real y no puede sustituir a quienes te rodean. Habla también con tu familia y tus amigos."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bot の返信は AI が生成したもので、本物の人ではなく、身近な人の代わりにはなれません。家族や友だちとも話してみましょう。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bot의 답장은 AI가 생성한 것이며 실제 사람이 아니라서 곁에 있는 사람을 대신할 수 없습니다. 가족이나 친구와도 이야기해 보세요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bot 的回覆由 AI 生成，它不是真人，取代不了身邊的人。也和家人朋友聊聊吧。"
+          }
+        }
+      }
+    },
+    "Bot 的文字、语音消息和通话都由 AI 生成。它会犯错，说的话不一定对。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Bot's messages, voice messages and calls are all generated by AI. It makes mistakes, and what it says isn't always right."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los mensajes, los mensajes de voz y las llamadas de un Bot los genera la IA. Puede equivocarse y no siempre tiene razón."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bot のメッセージ、音声メッセージ、通話はすべて AI が生成しています。間違えることもあり、言うことが正しいとは限りません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bot의 메시지, 음성 메시지, 통화는 모두 AI가 생성합니다. 실수할 수 있고, 하는 말이 항상 맞지는 않습니다."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bot 的文字、語音訊息和通話都由 AI 生成。它會犯錯，說的話不一定對。"
           }
         }
       }
@@ -33418,6 +34308,40 @@
         }
       }
     },
+    "下一步：请监护人设置" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next: Parent or Guardian Setup"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siguiente: configuración por un tutor"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次へ：保護者が設定"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음: 보호자 설정"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下一步：請監護人設定"
+          }
+        }
+      }
+    },
     "下一题" : {
       "localizations" : {
         "en" : {
@@ -34367,6 +35291,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "不能小於 %@。"
+          }
+        }
+      }
+    },
+    "不能购买积分和订阅" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No buying credits or subscriptions"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pueden comprar créditos ni suscripciones"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "クレジットやサブスクリプションは購入できません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "크레딧과 구독을 구매할 수 없습니다"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不能購買積分和訂閱"
+          }
+        }
+      }
+    },
+    "不要因为 Bot 的话转账、借钱或投资；看病、法律上的事请找专业人士。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Don't transfer, lend or invest money because a Bot said so. For health or legal matters, see a professional."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No transfieras, prestes ni inviertas dinero porque lo diga un Bot. Para temas de salud o legales, acude a un profesional."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bot に言われて送金・貸し借り・投資をしないでください。病気や法律のことは専門家に相談しましょう。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bot의 말 때문에 송금하거나 돈을 빌려주거나 투자하지 마세요. 건강이나 법률 문제는 전문가와 상담하세요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不要因為 Bot 的話轉帳、借錢或投資；看病、法律上的事請找專業人士。"
           }
         }
       }
@@ -35897,6 +36889,176 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "今天"
+          }
+        }
+      }
+    },
+    "今天和 Bot 聊了很久" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You've Chatted with Bots a Lot Today"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoy has hablado mucho con los Bots"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日は Bot とたくさん話しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘 Bot과 오래 대화했어요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天和 Bot 聊了很久"
+          }
+        }
+      }
+    },
+    "今天已使用" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Used Today"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usado hoy"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日の使用時間"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘 사용"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天已使用"
+          }
+        }
+      }
+    },
+    "今天已经用了 %lld 分钟" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Minutes Used Today"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoy llevas %lld minutos"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日は%lld分使いました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘 %lld분 사용했어요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天已經用了 %lld 分鐘"
+          }
+        }
+      }
+    },
+    "今天的使用时间到了" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time's Up for Today"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se acabó el tiempo de hoy"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日の利用時間が終わりました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘 사용 시간이 끝났어요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天的使用時間到了"
+          }
+        }
+      }
+    },
+    "今天的使用时间到了，明天再打吧" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time's up for today. Call again tomorrow."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se acabó el tiempo de hoy. Llama mañana."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日の利用時間が終わりました。また明日かけてください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘 사용 시간이 끝났어요. 내일 다시 전화하세요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天的使用時間到了，明天再打吧"
           }
         }
       }
@@ -37539,6 +38701,74 @@
         }
       }
     },
+    "休息一下吧，站起来活动活动，过一会儿再回来。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take a break. Stand up, move around, and come back in a while."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tómate un descanso. Levántate, muévete un poco y vuelve dentro de un rato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ひと休みしましょう。立ち上がって体を動かして、少ししたら戻ってきてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "잠시 쉬어 가세요. 일어나서 몸을 좀 움직이고 조금 있다가 다시 오세요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "休息一下吧，站起來活動活動，過一會兒再回來。"
+          }
+        }
+      }
+    },
+    "休息一下眼睛吧。今天还能用 %lld 分钟。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Give your eyes a rest. %lld minutes left today."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descansa la vista. Te quedan %lld minutos hoy."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目を休めましょう。今日はあと%lld分使えます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "눈을 좀 쉬어 주세요. 오늘은 %lld분 남았어요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "讓眼睛休息一下吧。今天還能用 %lld 分鐘。"
+          }
+        }
+      }
+    },
     "会一直等你回答" : {
       "localizations" : {
         "en" : {
@@ -37947,6 +39177,40 @@
         }
       }
     },
+    "你不是一个人" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You're Not Alone"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No estás solo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "あなたはひとりじゃありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "혼자가 아니에요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你不是一個人"
+          }
+        }
+      }
+    },
     "你发的每条消息，群主先回，其他 Bot 再轮流回复。" : {
       "localizations" : {
         "en" : {
@@ -38323,6 +39587,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你：%@"
+          }
+        }
+      }
+    },
+    "使用 Bot 之前" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Before You Use Bots"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antes de usar los Bots"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bot を使う前に"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bot을 사용하기 전에"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用 Bot 之前"
           }
         }
       }
@@ -39105,6 +40403,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "修改排程任務"
+          }
+        }
+      }
+    },
+    "修改密码" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change Passcode"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar código"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パスコードを変更"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "암호 변경"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "修改密碼"
           }
         }
       }
@@ -40809,6 +42141,40 @@
         }
       }
     },
+    "先别再转钱" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop Sending Money for Now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No envíes más dinero"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まずは送金を止めて"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일단 송금을 멈추세요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "先別再轉錢"
+          }
+        }
+      }
+    },
     "先在「探索 → 模型设置 → 语音通话」（iOS 17 的 iPad 上在侧边栏）里填好火山引擎的 API Key，才能添加。" : {
       "localizations" : {
         "en" : {
@@ -41179,6 +42545,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "取消全選"
+          }
+        }
+      }
+    },
+    "全国心理援助热线 12356，反诈专线 96110，紧急情况拨 110、120。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In mainland China: mental health helpline 12356, anti-fraud line 96110, and 110 or 120 in an emergency."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En China continental: línea de apoyo psicológico 12356, línea antifraude 96110 y, en caso de emergencia, 110 o 120."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "中国本土：心の相談ホットライン 12356、詐欺相談 96110、緊急時は 110・120。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "중국 본토: 심리 상담 핫라인 12356, 사기 신고 96110, 긴급 상황에는 110, 120."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全國心理援助熱線 12356，反詐專線 96110，緊急情況撥 110、120。"
           }
         }
       }
@@ -42340,6 +43740,40 @@
         }
       }
     },
+    "关闭后不再限制使用时长，Bot 也不再按未成年人对待。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Once off, there is no time limit and Bots no longer treat the user as a minor."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al desactivarlo, no hay límite de tiempo y los Bots dejan de tratar al usuario como menor."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オフにすると利用時間の制限がなくなり、Bot も未成年者として扱わなくなります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "끄면 사용 시간 제한이 없어지고 Bot도 더 이상 미성년자로 대하지 않습니다."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關閉後不再限制使用時長，Bot 也不再把使用者當成未成年人。"
+          }
+        }
+      }
+    },
     "关闭思考" : {
       "localizations" : {
         "en" : {
@@ -42370,6 +43804,108 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "關閉思考"
+          }
+        }
+      }
+    },
+    "关闭未成年人模式" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn Off Minor Mode"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desactivar el modo para menores"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未成年者モードをオフにする"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미성년자 모드 끄기"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關閉未成年人模式"
+          }
+        }
+      }
+    },
+    "关闭未成年人模式、修改设置时都要输入。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Needed to turn off Minor Mode or change its settings."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se pide para desactivar el modo para menores o cambiar sus ajustes."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未成年者モードをオフにするときや設定を変えるときに必要です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미성년자 모드를 끄거나 설정을 바꿀 때 필요합니다."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關閉未成年人模式、修改設定時都要輸入。"
+          }
+        }
+      }
+    },
+    "关闭未成年人模式？" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn Off Minor Mode?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Desactivar el modo para menores?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未成年者モードをオフにしますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미성년자 모드를 끌까요?"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關閉未成年人模式？"
           }
         }
       }
@@ -47073,6 +48609,40 @@
         }
       }
     },
+    "单位：分钟" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In minutes"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En minutos"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "単位：分"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "단위: 분"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "單位：分鐘"
+          }
+        }
+      }
+    },
     "单张图片不能超过 %@" : {
       "localizations" : {
         "en" : {
@@ -48089,6 +49659,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "參數值寫入請求的推理強度欄位，預設與等級名稱相同。Off 表示關閉思考。"
+          }
+        }
+      }
+    },
+    "反诈专线" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anti-fraud"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antifraude"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "詐欺相談"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사기 신고"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "反詐專線"
           }
         }
       }
@@ -49383,6 +50987,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "只儲存在本機引擎裡，任何讀取介面都不會傳回它。"
+          }
+        }
+      }
+    },
+    "只保存在这台手机上。遇到危险时，可以在聊天里一键拨打。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kept only on this phone. If you're in danger, you can call them from the chat with one tap."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo se guarda en este teléfono. Si estás en peligro, puedes llamar desde el chat con un toque."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この端末にだけ保存されます。危ないときはチャットからワンタップで電話できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 휴대폰에만 저장됩니다. 위험할 때 채팅에서 한 번에 전화할 수 있습니다."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只儲存在這支手機上。遇到危險時，可以在聊天中一鍵撥打。"
           }
         }
       }
@@ -56527,6 +58165,40 @@
         }
       }
     },
+    "孩子不满 14 周岁" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Child Is Under 14"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El menor tiene menos de 14 años"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "子どもは14歳未満"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아이가 14세 미만"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "孩子未滿 14 歲"
+          }
+        }
+      }
+    },
     "它为回答你而读到的本机数据，会和你的消息一起直接发给你选的模型服务商（默认是 DeepSeek），不经过我们的服务器，我们也收不到。服务商怎么处理这些数据，以它的隐私政策为准。" : {
       "localizations" : {
         "en" : {
@@ -56727,6 +58399,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "它改檔案、跑指令都不再先問你，包括排程任務到點時。只在信任它要做的事時使用。"
+          }
+        }
+      }
+    },
+    "它是 AI，不是真人" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It's AI, Not a Real Person"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es una IA, no una persona real"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI であって本物の人ではありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI이지 실제 사람이 아닙니다"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它是 AI，不是真人"
           }
         }
       }
@@ -57549,6 +59255,7 @@
       }
     },
     "完整的错误日志" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -62741,6 +64448,74 @@
         }
       }
     },
+    "已满 18 周岁" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "18 or Older"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "18 años o más"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "18歳以上"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "만 18세 이상"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已滿 18 歲"
+          }
+        }
+      }
+    },
+    "已申请重置密码：%@ 之后不用输入密码就能打开这一页。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passcode reset requested: after %@, this page will open without it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restablecimiento solicitado: después del %@, esta página se abrirá sin el código."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パスコードのリセットを申請しました。%@ 以降はパスコードなしでこのページを開けます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "암호 초기화를 요청했습니다. %@ 이후에는 암호 없이 이 페이지를 열 수 있습니다."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已申請重設密碼：%@ 之後不用輸入密碼就能打開這一頁。"
+          }
+        }
+      }
+    },
     "已登录" : {
       "localizations" : {
         "en" : {
@@ -62911,6 +64686,40 @@
         }
       }
     },
+    "已经很晚了" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It's Getting Late"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya es muy tarde"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "もう遅い時間です"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "벌써 늦었어요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已經很晚了"
+          }
+        }
+      }
+    },
     "已经有一个叫%@的 Bot 了" : {
       "localizations" : {
         "en" : {
@@ -63043,6 +64852,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已經記過了"
+          }
+        }
+      }
+    },
+    "已经连续使用 %lld 小时了" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You've Been On for %lld Hours"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Llevas %lld horas seguidas"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld時間続けて使っています"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld시간째 계속 사용 중이에요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已經連續使用 %lld 小時了"
           }
         }
       }
@@ -64551,6 +66394,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "開啟之後，AI 代理和你裝的第三方外掛都能用，App 不區分誰在呼叫。裝外掛前請確認來源可信。改、刪這類寫入操作預設直接執行，不會每次問你——想讓它每次停下來問，把那一項的「寫入」改成「每次確認」。"
+          }
+        }
+      }
+    },
+    "开启后" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When On"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al activarlo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オンにすると"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "켜면"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開啟後"
+          }
+        }
+      }
+    },
+    "开启未成年人模式" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn On Minor Mode"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activar el modo para menores"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未成年者モードをオンにする"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미성년자 모드 켜기"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開啟未成年人模式"
           }
         }
       }
@@ -67065,6 +68976,40 @@
         }
       }
     },
+    "心理援助热线" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mental health"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apoyo psicológico"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "心の相談"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "심리 상담"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "心理援助熱線"
+          }
+        }
+      }
+    },
     "必填" : {
       "localizations" : {
         "en" : {
@@ -67202,6 +69147,40 @@
         }
       }
     },
+    "忘记密码" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forgot Passcode"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Olvidé el código"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パスコードを忘れた"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "암호를 잊음"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "忘記密碼"
+          }
+        }
+      }
+    },
     "快速查看" : {
       "localizations" : {
         "en" : {
@@ -67232,6 +69211,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "快速查看"
+          }
+        }
+      }
+    },
+    "怀疑被骗时，打反诈专线或报警，也告诉家人。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you think you're being scammed, call the anti-fraud line or the police, and tell your family."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si crees que te están estafando, llama a la línea antifraude o a la policía, y avisa a tu familia."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "詐欺かもしれないと思ったら、詐欺相談窓口か警察に電話して、家族にも伝えてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사기가 의심되면 사기 신고 전화나 경찰에 연락하고 가족에게도 알리세요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "懷疑被騙時，打反詐專線或報警，也告訴家人。"
           }
         }
       }
@@ -67334,6 +69347,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "思考：%@"
+          }
+        }
+      }
+    },
+    "急救" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ambulance"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ambulancia"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "救急"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "구급"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "急救"
           }
         }
       }
@@ -67982,6 +70029,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "我已了解，啟用"
+          }
+        }
+      }
+    },
+    "我已了解，开始使用" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I Understand, Get Started"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entendido, empezar"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "理解しました。始める"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "확인했어요, 시작하기"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我已了解，開始使用"
+          }
+        }
+      }
+    },
+    "我是孩子的监护人，同意孩子在未成年人模式下使用 Bot" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I'm the child's parent or guardian and agree to let them use Bots in Minor Mode"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soy el tutor del menor y acepto que use los Bots en el modo para menores"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "私はこの子の保護者で、未成年者モードでの Bot の利用に同意します"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아이의 보호자로서 미성년자 모드에서 Bot을 사용하는 데 동의합니다"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我是孩子的監護人，同意孩子在未成年人模式下使用 Bot"
           }
         }
       }
@@ -69415,6 +71530,40 @@
         }
       }
     },
+    "打给%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Call %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Llamar a %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@に電話"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@에게 전화"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打給%@"
+          }
+        }
+      }
+    },
     "执行" : {
       "localizations" : {
         "en" : {
@@ -70564,6 +72713,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "報告裡已經移除金鑰和個人路徑，可以直接貼到問題回報裡。"
+          }
+        }
+      }
+    },
+    "报警" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Police"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Policía"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "警察"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "경찰"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "報警"
           }
         }
       }
@@ -76820,6 +79003,40 @@
         }
       }
     },
+    "新密码" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Passcode"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Código nuevo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新しいパスコード"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새 암호"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新密碼"
+          }
+        }
+      }
+    },
     "新对话" : {
       "localizations" : {
         "en" : {
@@ -81793,6 +84010,40 @@
         }
       }
     },
+    "有心事也和家人朋友说说。连续使用 2 小时，或聊得很久、很晚时，App 会提醒你休息。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share what's on your mind with family and friends, too. After 2 hours of continuous use, or long or late-night chats, the app reminds you to take a break."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuéntale también lo que te preocupa a tu familia y a tus amigos. Tras 2 horas seguidas de uso, o en charlas muy largas o de madrugada, la app te recordará que descanses."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "悩みごとは家族や友だちにも話しましょう。2時間続けて使ったときや、長時間・深夜の会話では、アプリが休憩をすすめます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "고민은 가족이나 친구에게도 이야기해 보세요. 2시간 연속으로 사용하거나 오래, 늦게까지 대화하면 앱이 휴식을 알려 줍니다."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有心事也和家人朋友說說。連續使用 2 小時，或聊得很久、很晚時，App 會提醒你休息。"
+          }
+        }
+      }
+    },
     "有改动的记忆每天整理一次：合并重复的，归档过时的，把只偶尔用到的挪到需要时才读。之后记忆又改过，就不能整批撤销了。" : {
       "localizations" : {
         "en" : {
@@ -82611,6 +84862,142 @@
         }
       }
     },
+    "未成年人模式" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minor Mode"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modo para menores"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未成年者モード"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미성년자 모드"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未成年人模式"
+          }
+        }
+      }
+    },
+    "未成年人模式下不能购买" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Purchases Are Off in Minor Mode"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se puede comprar en el modo para menores"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未成年者モードでは購入できません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미성년자 모드에서는 구매할 수 없습니다"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未成年人模式下不能購買"
+          }
+        }
+      }
+    },
+    "未成年人模式下，每天可以用 %lld 分钟。明天再来吧。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Minor Mode, Bots can be used for %lld minutes a day. Come back tomorrow."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En el modo para menores, los Bots se pueden usar %lld minutos al día. Vuelve mañana."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未成年者モードでは1日%lld分まで使えます。また明日来てください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미성년자 모드에서는 하루 %lld분까지 사용할 수 있습니다. 내일 다시 오세요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未成年人模式下，每天可以用 %lld 分鐘。明天再來吧。"
+          }
+        }
+      }
+    },
+    "未成年人模式下，监护人屏蔽的 Bot 和有它的群聊都不能使用。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Minor Mode, Bots blocked by a guardian, and the group chats they're in, can't be used."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En el modo para menores, no se pueden usar los Bots bloqueados por el tutor ni los grupos en los que están."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未成年者モードでは、保護者がブロックした Bot と、その Bot がいるグループチャットは使えません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미성년자 모드에서는 보호자가 차단한 Bot과 그 Bot이 있는 그룹 채팅을 사용할 수 없습니다."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未成年人模式下，監護人封鎖的 Bot 和有它的群組都不能使用。"
+          }
+        }
+      }
+    },
     "未找到相关插件" : {
       "localizations" : {
         "en" : {
@@ -82743,6 +85130,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "未正常結束"
+          }
+        }
+      }
+    },
+    "未满 18 周岁" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Under 18"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menor de 18 años"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "18歳未満"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "만 18세 미만"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未滿 18 歲"
+          }
+        }
+      }
+    },
+    "未满 18 周岁会开启未成年人模式，需要监护人设置。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Under 18 turns on Minor Mode, which a parent or guardian sets up."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si eres menor de 18 años se activará el modo para menores, que debe configurar un tutor."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "18歳未満の場合は未成年者モードがオンになり、保護者の設定が必要です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "만 18세 미만이면 미성년자 모드가 켜지며 보호자가 설정해야 합니다."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未滿 18 歲會開啟未成年人模式，需要監護人設定。"
           }
         }
       }
@@ -84241,6 +86696,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "查看你的行程，並依你設定的寫入方式增刪改"
+          }
+        }
+      }
+    },
+    "查看使用须知" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read the Guidelines"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leer la guía"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "注意事項を見る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이용 안내 보기"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查看使用須知"
           }
         }
       }
@@ -89479,6 +91968,40 @@
         }
       }
     },
+    "每天可以使用" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daily Limit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Límite diario"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1日の利用時間"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "하루 사용 한도"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每天可以使用"
+          }
+        }
+      }
+    },
     "每天的简报、每周的周报，到点就做好" : {
       "localizations" : {
         "en" : {
@@ -89951,6 +92474,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "毫秒"
+          }
+        }
+      }
+    },
+    "求助电话" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Helplines"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teléfonos de ayuda"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "相談窓口"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "도움 전화"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "求助電話"
           }
         }
       }
@@ -94599,6 +97156,74 @@
         }
       }
     },
+    "由监护人设置一个 4 位密码，关闭或修改设置时都要输入。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A parent or guardian sets a 4-digit passcode, needed to turn it off or change its settings."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un tutor establece un código de 4 dígitos, necesario para desactivarlo o cambiar sus ajustes."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保護者が4桁のパスコードを設定します。オフにするときや設定を変えるときに必要です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보호자가 4자리 암호를 설정하며, 끄거나 설정을 바꿀 때 필요합니다."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "由監護人設定一組 4 位數密碼，關閉或修改設定時都要輸入。"
+          }
+        }
+      }
+    },
+    "申请重置" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Request Reset"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solicitar restablecimiento"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リセットを申請"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "초기화 요청"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "申請重設"
+          }
+        }
+      }
+    },
     "留空保持已存储的密钥" : {
       "localizations" : {
         "en" : {
@@ -95207,6 +97832,108 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "白板和白板上的內容"
+          }
+        }
+      }
+    },
+    "监护人可以在「设置 → 安全使用」里关闭未成年人模式。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A parent or guardian can turn off Minor Mode in Settings → Safety."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un tutor puede desactivar el modo para menores en Configuración → Uso seguro."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保護者は「設定 → 安全に使う」で未成年者モードをオフにできます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보호자는 '설정 → 안전한 사용'에서 미성년자 모드를 끌 수 있습니다."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "監護人可以在「設定 → 安全使用」裡關閉未成年人模式。"
+          }
+        }
+      }
+    },
+    "监护人屏蔽了这个聊天" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blocked by a Guardian"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloqueado por el tutor"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保護者がこのチャットをブロックしました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보호자가 이 채팅을 차단했어요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "監護人封鎖了這個聊天"
+          }
+        }
+      }
+    },
+    "监护人能看到近 7 天的使用时长，能屏蔽指定的 Bot" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A parent or guardian can see the last 7 days of use and block specific Bots"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El tutor puede ver el uso de los últimos 7 días y bloquear Bots concretos"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保護者は過去7日間の利用時間を確認し、特定の Bot をブロックできます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보호자는 최근 7일 사용 시간을 보고 특정 Bot을 차단할 수 있습니다"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "監護人能看到近 7 天的使用時長，能封鎖指定的 Bot"
           }
         }
       }
@@ -99211,6 +101938,74 @@
         }
       },
       "extractionState" : "stale"
+    },
+    "紧急联系人" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emergency Contact"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contacto de emergencia"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "緊急連絡先"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "긴급 연락처"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "緊急聯絡人"
+          }
+        }
+      }
+    },
+    "紧急联系人（选填）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emergency Contact (Optional)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contacto de emergencia (opcional)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "緊急連絡先（任意）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "긴급 연락처 (선택)"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "緊急聯絡人（選填）"
+          }
+        }
+      }
     },
     "累计到账" : {
       "localizations" : {
@@ -105727,6 +108522,40 @@
         }
       }
     },
+    "设置 4 位监护人密码" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set a 4-Digit Guardian Passcode"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Establece un código de tutor de 4 dígitos"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保護者用の4桁のパスコードを設定"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4자리 보호자 암호 설정"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定 4 位數監護人密碼"
+          }
+        }
+      }
+    },
     "设置…" : {
       "localizations" : {
         "en" : {
@@ -108421,6 +111250,40 @@
         }
       }
     },
+    "请监护人来设置" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For a Parent or Guardian to Set Up"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Debe configurarlo un tutor"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保護者が設定してください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보호자가 설정해 주세요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請監護人來設定"
+          }
+        }
+      }
+    },
     "请输入 5 字段的 cron 表达式，例如 0 9 * * 1-5" : {
       "localizations" : {
         "en" : {
@@ -108859,6 +111722,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "請輸入有效的日期和時間，或檢查時間欄位"
+          }
+        }
+      }
+    },
+    "请输入监护人密码" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter the Guardian Passcode"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Introduce el código del tutor"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保護者のパスコードを入力"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보호자 암호를 입력하세요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請輸入監護人密碼"
           }
         }
       }
@@ -111703,6 +114600,40 @@
         }
       }
     },
+    "近 7 天" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last 7 Days"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Últimos 7 días"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "過去7日間"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "최근 7일"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "近 7 天"
+          }
+        }
+      }
+    },
     "返回父会话" : {
       "localizations" : {
         "en" : {
@@ -112720,6 +115651,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "這個 Bot 已經不在了"
+          }
+        }
+      }
+    },
+    "这个 Bot 已被监护人屏蔽" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This Bot is blocked by a guardian"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El tutor ha bloqueado este Bot"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この Bot は保護者がブロックしています"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 Bot은 보호자가 차단했습니다"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這個 Bot 已被監護人封鎖"
           }
         }
       }
@@ -118471,6 +121436,40 @@
         }
       }
     },
+    "钱和大事自己拿主意" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make Money and Big Decisions Yourself"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El dinero y las grandes decisiones, tú decides"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "お金と大事なことは自分で決める"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "돈과 중요한 일은 스스로 결정하세요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "錢和大事自己拿主意"
+          }
+        }
+      }
+    },
     "链接" : {
       "localizations" : {
         "en" : {
@@ -119522,6 +122521,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "隱藏項目未顯示"
+          }
+        }
+      }
+    },
+    "难受的时候，打个电话" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When You're Struggling, Call Someone"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si lo estás pasando mal, llama"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "つらいときは電話を"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "힘들 때는 전화하세요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "難受的時候，打個電話"
           }
         }
       }
@@ -122499,6 +125532,40 @@
         }
       }
     },
+    "两次输入的密码不一样" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The passcodes don't match"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los códigos no coinciden"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パスコードが一致しません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "암호가 일치하지 않습니다"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "兩次輸入的密碼不一樣"
+          }
+        }
+      }
+    },
     "二维码加载失败" : {
       "localizations" : {
         "en" : {
@@ -123861,6 +126928,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "密碼"
+          }
+        }
+      }
+    },
+    "密码已经重置，请设置一个新的。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your passcode has been reset. Set a new one."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se ha restablecido el código. Establece uno nuevo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パスコードはリセットされました。新しいパスコードを設定してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "암호가 초기화되었습니다. 새 암호를 설정하세요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "密碼已經重設，請設定一個新的。"
           }
         }
       }
@@ -131100,6 +134201,40 @@
         }
       }
     },
+    "在 Bot 聊天、群聊或通话里说到想伤害自己、被骗时，输入框上方也会出现这些电话。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When you mention hurting yourself or being scammed in a Bot chat, group chat or call, these numbers also appear above the message box."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si en un chat de Bot, un grupo o una llamada mencionas hacerte daño o haber sido estafado, estos números también aparecen sobre el cuadro de mensaje."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bot チャット、グループチャット、通話で自分を傷つけることや詐欺の被害に触れると、入力欄の上にもこれらの番号が表示されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bot 채팅, 그룹 채팅, 통화에서 자해나 사기 피해를 언급하면 입력창 위에도 이 번호들이 표시됩니다."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Bot 聊天、群組或通話中提到想傷害自己、被騙時，輸入框上方也會出現這些電話。"
+          }
+        }
+      }
+    },
     "Apple 登录未完成，请重试。" : {
       "localizations" : {
         "en" : {
@@ -136199,6 +139334,40 @@
         }
       }
     },
+    "设置新密码" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set New Passcode"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Establecer código nuevo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新しいパスコードを設定"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새 암호 설정"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定新密碼"
+          }
+        }
+      }
+    },
     "试了几次都没起来，已停止自动重启。" : {
       "localizations" : {
         "en" : {
@@ -136467,6 +139636,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "重置並重新啟動"
+          }
+        }
+      }
+    },
+    "重置监护人密码？" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset the Guardian Passcode?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Restablecer el código del tutor?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保護者のパスコードをリセットしますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보호자 암호를 초기화할까요?"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重設監護人密碼？"
           }
         }
       }
@@ -137320,6 +140523,40 @@
         }
       }
     },
+    "不满 14 周岁，监护人已同意" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Under 14, with guardian consent"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menor de 14 años, con consentimiento del tutor"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "14歳未満（保護者の同意あり）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "14세 미만, 보호자 동의함"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未滿 14 歲，監護人已同意"
+          }
+        }
+      }
+    },
     "不透明（方舟默认）" : {
       "localizations" : {
         "en" : {
@@ -137656,6 +140893,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "刪除通道"
+          }
+        }
+      }
+    },
+    "删除紧急联系人" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove Emergency Contact"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar contacto de emergencia"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "緊急連絡先を削除"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "긴급 연락처 삭제"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刪除緊急聯絡人"
           }
         }
       }

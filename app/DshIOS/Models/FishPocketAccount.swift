@@ -622,6 +622,10 @@ final class FishPocketAccount {
 
     private func purchase(_ product: Product) async {
         guard signedIn, canPurchase, purchasing == nil else { return }
+        guard !Wellbeing.shared.minorOn else {
+            toast = String(localized: "未成年人模式下不能购买")
+            return
+        }
         purchasing = product.id
         defer { purchasing = nil }
         // The token ties the purchase to this account on the App Store's side as well.

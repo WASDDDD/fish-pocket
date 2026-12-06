@@ -36,6 +36,7 @@ struct DshIOSApp: App {
             LiveActivityController.shared.scenePhaseChanged(to: phase)
             WatchLink.shared.scenePhaseChanged(to: phase)
             PhoneRecorder.shared.scenePhaseChanged(to: phase)
+            Wellbeing.shared.scene(active: phase == .active)
         }
     }
 }
@@ -288,7 +289,7 @@ private struct EngineTrouble: View {
                 Button("复制报告") { copyToPasteboard(report()) }
                     .buttonStyle(.capsule(repair == nil ? .primary : .secondary, height: 44))
                 if FileManager.default.fileExists(atPath: logFile.path) {
-                    ShareLink(item: logFile) { Text("分享日志") }
+                    ShareButton({ [logFile] }) { Text("分享日志") }
                         .buttonStyle(.capsule(.secondary, height: 44))
                 }
             }

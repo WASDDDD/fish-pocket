@@ -297,6 +297,7 @@ struct ConversationView: View {
                     suggestions(model).deskPetObstacle().padding(.bottom, 10)
                 }
                 if let accessory = bot?.accessory { accessory.deskPetObstacle().padding(.bottom, 8) }
+                if bot != nil { HelpLinesCard(sessionId: sessionId).padding(.bottom, 8) }
                 ComposerStatusBar(
                     model: model, keyboardUp: keyboardUp,
                     waiting: waitingInteraction(model).map { $0.isApproval ? String(localized: "等你允许") : String(localized: "等你回答") },
@@ -341,6 +342,9 @@ struct ConversationView: View {
         }
         .modifier(DeskPetTouchTracking())
         .modifier(ComposerDrop(composer: model.composer, enabled: model.subagentReadOnly(parentAvailable: parentAvailable(model)) == nil))
+        // A Bot's chat or a group: counted as Bot time, and closed (composer too) while the notice
+        // is unread, minor mode's day is used up, or the guardian blocked the Bot (`Wellbeing`).
+        .modifier(BotWellbeing(sessionId: sessionId, bot: bot != nil))
         // Under the toolbar: what is inside an inspector's main view does not reach the navigation bar.
         .modifier(WorkbenchBeside(model: model, open: $workbenchOpen, tab: $workbenchTab, regular: workbenchBeside, inspector: !workbenchInSheet && !ThisDevice.isDuo))
         // It names the window in the iPad app switcher. Not drawn while the title is the principal
