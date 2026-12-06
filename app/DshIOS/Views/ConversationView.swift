@@ -54,6 +54,8 @@ struct ConversationView: View {
     /// What a timeline row opened. Up here, not on the row: a turn that closes folds its rows
     /// and would take the sheet along, and an approval arriving must be able to take over.
     @State private var detail: TimelineDetail?
+    /// The message whose text is picked from in place, if any (`InlineSelection`).
+    @State private var inlineSelection = InlineSelection()
     @State private var actionsBox = ConversationActions.Box()
     @State private var scrollBox = TimelineScroll.Box()
     @State private var workbenchCommandsBox = WorkbenchCommands.Box()
@@ -135,6 +137,10 @@ struct ConversationView: View {
             case "timeline":
                 try? await Task.sleep(for: .seconds(2))
                 model?.debugLoadFixture(TimelineFixture.events)
+            case "longtimeline":
+                // `-dshTurns 300 -dshPage 30 -dshSpeed 2500`: scrolls and streams by itself, timing the frames (`TimelinePerf`).
+                try? await Task.sleep(for: .seconds(2))
+                if let model { await LongTimelineRun.run(model) }
             default: break
             }
         }
@@ -188,6 +194,9 @@ struct ConversationView: View {
                 TimelineRows {
                     TimelineList(model: model)
                         .modifier(LinkOpening())
+                        // Picking text from a message in place is an ordinary conversation's: in a
+                        // Bot's chat or a group a message is answered whole, from its long press.
+                        .environment(\.inlineSelection, bot == nil ? inlineSelection : nil)
                     TimelineFoot(sessionId: sessionId, roomId: roomId, showsJobs: hasTools, jobs: jobs, browserShown: browserBeside, chips: !blank && (hasTools || roomId != nil)).id(Self.bottomId)
                 }
             }
@@ -222,8 +231,10 @@ struct ConversationView: View {
             .scrollBounceBehavior(.always)
             // A moment later, not at once: the keyboard going moves the rows, and a link under the
             // finger would lose the tap; it opens first, and the keyboard goes after.
-            .simultaneousGesture(TapGesture().onEnded {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) { dismissKeyboard() }
+            // A tap off the text picked from in place lets it go.
+            .simultaneousGesture(SpatialTapGesture(coordinateSpace: .global).onEnded { tap in
+                inlineSelection.tapped(at: tap.location)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) { if !inlineSelection.isActive { dismissKeyboard() } }
             })
             // The bottom anchor only holds for the first layout; follow the user's own message and the start of a turn.
             .background {
@@ -433,11 +444,7 @@ struct ConversationView: View {
             quote: quoteAction(model),
             send: quoteAction(model) == nil ? nil : { text in model.composer.send(prompt: text) },
             revealQuestion: { deferred.remove("q-\($0)") },
-            present: { item in
-                // The timeline stays usable behind an approval: what is waiting steps aside, one tap away.
-                deferred.formUnion(interactions(model).map(\.id))
-                detail = item
-            }
+            present: { present($0, model) }
         )))
         // Over the conversation on a phone, beside it where there is room.
         .sheet(isPresented: workbenchShown(!workbenchBeside)) {
@@ -605,6 +612,12 @@ struct ConversationView: View {
     /// One state, shown in whichever place the width calls for.
     private func workbenchShown(_ here: Bool) -> Binding<Bool> {
         Binding(get: { here && workbenchOpen }, set: { if !$0 { workbenchOpen = false } })
+    }
+
+    /// The timeline stays usable behind an approval: what is waiting steps aside, one tap away.
+    private func present(_ item: TimelineDetail, _ model: SessionModel) {
+        deferred.formUnion(interactions(model).map(\.id))
+        detail = item
     }
 
     /// Quoting puts text in the draft (`MessageQuotes`): not offered where there is no input.
@@ -784,8 +797,8 @@ struct ConversationView: View {
             ReasoningSheet(id: id, text: text, model: model)
         case .detail(.usage(let usage)):
             TurnUsageSheet(usage: usage)
-        case .detail(.text(let text)):
-            SelectTextSheet(text: text, quote: quoteAction(model))
+        case .detail(.text(let text, let markdown)):
+            SelectTextSheet(text: text, markdown: markdown, quote: quoteAction(model))
         }
     }
 
@@ -1057,7 +1070,8 @@ enum TimelineDetail: Identifiable {
     case tool(ToolCall)
     case reasoning(id: String, text: String)
     case usage(TurnUsage)
-    case text(String)
+    /// 「选择文本」: a reply's Markdown is shown laid out, a user's message as written.
+    case text(String, markdown: Bool = false)
 
     var id: String {
         switch self {
@@ -1400,7 +1414,7 @@ private struct TimelineRow: View, Equatable {
     var body: some View {
         switch item {
         case .user(_, let text, let attachments, let requestId):
-            UserBubble(text: text, attachments: attachments, model: model, via: IMPlatform.via(requestId), arrives: arrives)
+            UserBubble(text: text, attachments: attachments, model: model, via: IMPlatform.via(requestId), arrives: arrives, pickId: item.id)
         case .assistant(let turn, let blocks, let started, let ended):
             AssistantTurnView(blocks: blocks, turn: turn, inProgress: inProgress, startedAt: started, endedAt: ended, regeneratePrompt: inProgress ? nil : prompt, info: info)
         case .notice(let seq, let text, let isError):
@@ -1548,8 +1562,11 @@ private struct UserBubble: View {
     var via: String?
     /// Just sent: it rises from the composer into place.
     var arrives = false
+    /// Its row in the timeline: its text can be picked from in place (`InlineSelection`).
+    var pickId: String?
     @State private var landed = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.inlineSelection) private var selection
     @State private var revealed = false
     /// A long message (询问 AI writes one with an install log) folds to its first lines until asked for.
     @State private var open = false
@@ -1562,6 +1579,8 @@ private struct UserBubble: View {
     var body: some View {
         let masked = SecretMask.masked(SessionMention.plain(text))
         let more = fullHeight > foldedHeight + 1
+        let group = pickId.map { "user-\($0)" }
+        let picking = PickingState(selection: selection, group: group).active
         VStack(alignment: .trailing, spacing: 6) {
             ImageGroup(attachments: attachments.filter(\.isImage), alignment: .trailing)
             ForEach(Array(attachments.filter { !$0.isImage }.enumerated()), id: \.offset) { _, attachment in
@@ -1573,9 +1592,10 @@ private struct UserBubble: View {
                     if let masked, !revealed {
                         Text(masked).monospaced().lineLimit(open ? nil : Self.foldedLines)
                     } else {
-                        QuotedText(text: text, lineLimit: open ? nil : Self.foldedLines)
+                        QuotedText(text: text, lineLimit: open ? nil : Self.foldedLines, pick: pickId.map { .init(id: $0) })
                     }
                 }
+                .environment(\.selectionGroup, group)
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { if !open { foldedHeight = $0 } }
                 .background(alignment: .topLeading) {
                     QuotedText(text: text)
@@ -1589,12 +1609,15 @@ private struct UserBubble: View {
                 .padding(.vertical, 12)
                 .userBubble()
                 .contextMenu {
-                    Button { copyToPasteboard(text) } label: { Label("复制", systemImage: "doc.on.doc") }
-                    // Masked text stays masked until the reader asks: this would show it whole.
-                    if masked == nil || revealed {
-                        Button { actions.present(.text(text)) } label: { Label("选择文本", systemImage: "selection.pin.in.out") }
-                        if let quote = actions.quote {
-                            Button { quote(text) } label: { Label("引用", systemImage: "quote.opening") }
+                    // Picking from it in place, the long press is the text's.
+                    if !picking {
+                        Button { copyToPasteboard(text) } label: { Label("复制", systemImage: "doc.on.doc") }
+                        // Masked text stays masked until the reader asks: this would show it whole.
+                        if masked == nil || revealed {
+                            Button { actions.present(.text(text)) } label: { Label("选择文本", systemImage: "selection.pin.in.out") }
+                            if let quote = actions.quote {
+                                Button { quote(text) } label: { Label("引用", systemImage: "quote.opening") }
+                            }
                         }
                     }
                 }
@@ -1647,6 +1670,9 @@ struct AssistantTurnView: View {
     let endedAt: Date?
     var regeneratePrompt: String?
     var info: TurnInfo?
+    /// The message its text is picked from in place as (`InlineSelection`), where it has no turn
+    /// number (a remote conversation's); by default its turn.
+    var pickGroup: String?
     /// nil until the reader taps the line; then their choice holds for this turn.
     @State private var choice: Bool?
     @State private var landed = false
@@ -1801,6 +1827,8 @@ struct AssistantTurnView: View {
                 }
             }
             .modifier(TurnMenu(enabled: finished, turn: turn, info: info, fallbackText: answerText, regeneratePrompt: regeneratePrompt))
+            // A finished reply's text can be picked from in place with a double tap.
+            .environment(\.selectionGroup, finished ? pickGroup ?? turn.map { "turn-\($0)" } : nil)
             .environment(\.hiddenDeviceCards, deviceCalls.isEmpty ? [] : DeviceCards.hidden(in: deviceCalls))
         }
     }
@@ -1960,8 +1988,8 @@ private struct BlockView: View, Equatable {
         switch block {
         case .reasoning(let id, let text):
             ReasoningView(id: id, text: text, live: live)
-        case .text(_, let text):
-            MarkdownView(text: text, cached: !live, linksFiles: closing, selectable: false)
+        case .text(let id, let text):
+            MarkdownView(text: text, cached: !live, linksFiles: closing, selectable: false, pickId: id)
         case .tool(let call):
             if ImageGenCard.handles(call) {
                 VStack(alignment: .leading, spacing: 4) {

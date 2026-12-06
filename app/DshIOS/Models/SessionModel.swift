@@ -86,6 +86,10 @@ final class SessionModel {
     @ObservationIgnored private var timeline = TimelineBuilder()
     /// The events themselves, oldest first: a page of older history refolds from the start.
     @ObservationIgnored private var events: [JSON] = []
+    #if DEBUG
+    /// `-dshOpen longtimeline`: the older pages `loadOlder` reads in place of the engine's, newest first.
+    @ObservationIgnored var debugOlderPages: [[JSON]] = []
+    #endif
     @ObservationIgnored private var cursor = -1
     @ObservationIgnored private var followTask: Task<Void, Never>?
     @ObservationIgnored private var projectionTask: Task<Void, Never>?
@@ -415,14 +419,25 @@ final class SessionModel {
 
     #if DEBUG
     /// `-dshOpen timeline`: show synthetic events instead of the session's, to look at every card.
-    func debugLoadFixture(_ fixture: [JSON]) {
+    func debugLoadFixture(_ fixture: [JSON], hasMore: Bool = false) {
         stop()
         events = fixture
-        hasMoreHistory = false
+        hasMoreHistory = hasMore
         refold(running: false)
         publishTimeline()
         loaded = true
     }
+
+    /// Events arriving as from the engine (`-dshOpen longtimeline`).
+    func debugAppend(_ more: [JSON], endStream: Bool = false) {
+        events += more
+        if endStream { applyStream(["type": "end", "attemptId": .string(liveAttempt ?? "")]) }
+        refold(running: !endStream)
+        if !endStream { running = true } else { running = false }
+        publishTimeline()
+    }
+
+    func debugStream(_ frame: JSON) { applyStream(frame) }
     #endif
 
     private func refold(running: Bool) {
@@ -439,6 +454,19 @@ final class SessionModel {
         guard hasMoreHistory, !loadingOlder, let first = events.first?["seq"].int else { return }
         loadingOlder = true
         defer { loadingOlder = false }
+        #if DEBUG
+        if let page = debugOlderPages.first {
+            try? await Task.sleep(for: .milliseconds(150))
+            debugOlderPages.removeFirst()
+            let started = CACurrentMediaTime()
+            events.insert(contentsOf: page, at: 0)
+            hasMoreHistory = !debugOlderPages.isEmpty
+            refold(running: timeline.running)
+            publishTimeline()
+            FrameMeter.shared.note(String(format: "older page folded in %.0f ms (%d events now)", (CACurrentMediaTime() - started) * 1000, events.count))
+            return
+        }
+        #endif
         do {
             let reply = try await client.call("session/page", ["request": [
                 "address": ["kind": "session", "sessionId": .string(sessionId)],

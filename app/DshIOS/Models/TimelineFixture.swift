@@ -7,13 +7,13 @@ enum TimelineFixture {
     private static var seq = 0
     private static var clock = Date().timeIntervalSince1970 * 1000 - 3_600_000
 
-    private static func event(_ type: String, _ data: JSON) -> JSON {
+    static func event(_ type: String, _ data: JSON) -> JSON {
         seq += 1
         clock += 1500
         return ["type": .string(type), "seq": .number(Double(seq)), "time": .number(clock), "data": data]
     }
 
-    private static func user(_ text: String, files: [String] = [], images: Int = 0, source: JSON = ["kind": "user"], id: String? = nil) -> JSON {
+    static func user(_ text: String, files: [String] = [], images: Int = 0, source: JSON = ["kind": "user"], id: String? = nil) -> JSON {
         let attached: [JSON] = files.map { ["type": "file", "attachment": ["attachmentId": .string("sha256-\($0)"), "name": .string($0), "bytes": 20480]] }
         let pictures: [JSON] = (0..<images).map { ["type": "image", "attachment": ["attachmentId": .string("sha256-image\($0)"), "mediaType": "image/png", "width": 1179, "height": 2556]] }
         var data: [String: JSON] = ["content": .array(pictures + attached + [["type": "text", "text": .string(text)]]), "source": source]
@@ -21,16 +21,16 @@ enum TimelineFixture {
         return event("user/message", .object(data))
     }
 
-    private static func call(_ id: String, _ name: String, _ arguments: JSON) -> JSON {
+    static func call(_ id: String, _ name: String, _ arguments: JSON) -> JSON {
         let raw = (try? JSONEncoder().encode(arguments)).map { String(decoding: $0, as: UTF8.self) } ?? ""
         return ["type": "tool-call", "id": .string(id), "name": .string(name), "arguments": .string(raw)]
     }
 
-    private static func assistant(_ turn: Int, id: String, _ content: [JSON], usage: JSON = ["inputTokens": 120, "outputTokens": 340, "cacheReadTokens": 2300, "cacheWriteTokens": 0, "reasoningTokens": 80, "totalTokens": 2760]) -> JSON {
+    static func assistant(_ turn: Int, id: String, _ content: [JSON], usage: JSON = ["inputTokens": 120, "outputTokens": 340, "cacheReadTokens": 2300, "cacheWriteTokens": 0, "reasoningTokens": 80, "totalTokens": 2760]) -> JSON {
         event("assistant/message", ["turn": .number(Double(turn)), "step": 1, "message": ["id": .string(id), "role": "assistant", "content": .array(content), "source": ["provider": "deepseek", "model": "deepseek-v4-pro"]], "usage": usage])
     }
 
-    private static func result(_ id: String, _ text: String, meta: JSON = .null, isError: Bool = false, error: JSON = .null) -> JSON {
+    static func result(_ id: String, _ text: String, meta: JSON = .null, isError: Bool = false, error: JSON = .null) -> JSON {
         var data: [String: JSON] = ["turn": 1, "step": 1, "message": ["toolCallId": .string(id), "source": ["kind": "tool", "callId": .string(id)], "content": [["type": "text", "text": .string(text)]], "isError": .bool(isError)]]
         if !meta.isNull { data["meta"] = meta }
         if !error.isNull { data["error"] = error }
