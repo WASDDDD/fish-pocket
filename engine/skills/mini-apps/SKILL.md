@@ -18,7 +18,7 @@ One folder per app: `~/apps/<id>/`. The id is the folder's name and the app's ad
   - `index.html`: a page of your own, for apps that do not use React. `<script type="module" src="./main.js">` and relative paths work.
 - Any other files beside them: more `.jsx`/`.tsx`/`.ts`/`.js` modules, `.css`, `.json`, images, audio.
 
-The app ships five examples, unless the user deleted them: `~/apps/days`, `~/apps/pomodoro`, `~/apps/diary` and `~/apps/habits` (tools) and `~/apps/fruit-flip` (a game). Read one before writing your first app: they show the format, text in the phone's language, and a layout made for a phone. Their `saved.js` keeps the app's data with `fishpocket.storage`. `fruit-flip`, `habits` and `days` also show sound effects (their `sound.js`).
+The app ships six examples, unless the user deleted them: `~/apps/days`, `~/apps/pomodoro`, `~/apps/diary` and `~/apps/habits` (tools), `~/apps/fruit-flip` (a game) and `~/apps/capabilities` (a page that calls every SDK method once, to try them; not a model for a real app's layout). Read one before writing your first app: they show the format, text in the phone's language, and a layout made for a phone. The first five keep their data with `fishpocket.storage` in their `saved.js`. `fruit-flip`, `habits` and `days` also show sound effects (their `sound.js`).
 
 ## Working copy and published copy
 

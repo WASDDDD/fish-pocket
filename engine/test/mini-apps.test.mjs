@@ -195,3 +195,18 @@ test('the bundled examples pass the checker', () => {
     assert.match(output, new RegExp(`^${id}: OK`, 'm'));
   }
 });
+
+// The capabilities example has a card for every method, so each can be tried on its own on a phone.
+// A method added to sdk.json needs its card there too (and the example's revision bumped).
+test('the capabilities example tries every method', () => {
+  const folder = new URL('../../app/DshIOS/MiniApps/MiniAppExamples/capabilities/', import.meta.url).pathname;
+  const page = fs.readFileSync(path.join(folder, 'App.jsx'), 'utf8');
+  const manifest = JSON.parse(fs.readFileSync(path.join(folder, 'app.json'), 'utf8'));
+  for (const name of Object.keys(sdk.methods)) {
+    assert.ok(page.includes(`method="${name}"`), `no card for ${name}`);
+    assert.ok(page.includes(`fp.${name}(`), `the ${name} card does not call it`);
+  }
+  for (const name of Object.keys(sdk.web)) assert.ok(page.includes(`method="${name}"`), `no card for ${name}`);
+  assert.deepEqual(Object.keys(manifest.permissions).sort(), [...sdk.permissions].sort());
+  assert.equal(manifest.sdk, sdk.version);
+});
