@@ -278,6 +278,7 @@ final class AppModel {
             botTeam.start()
             followChatApps()
             VoiceMessageSync.shared.attach(self)
+            ConnectorsSync.shared.attach(self)
             // Off screen the list keeps following the engine's events; the keeper only needs to
             // hear what is running now and then.
             BackgroundKeeper.shared.attach { [weak self] in self?.reportRunning() }
