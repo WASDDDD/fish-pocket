@@ -36,8 +36,8 @@ struct AIPictureMark: View {
 
     var body: some View {
         Text(AIMark.words)
-            .font(.system(size: AIMark.pictureSize(shorterSide: shorterSide), weight: .medium))
-            .foregroundStyle(Palette.secondary)
+            .font(.system(size: AIMark.pictureSize(shorterSide: shorterSide)))
+            .foregroundStyle(Color(uiColor: .systemGray))
             .fixedSize(horizontal: false, vertical: true)
     }
 }
