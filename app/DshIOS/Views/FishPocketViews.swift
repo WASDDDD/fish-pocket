@@ -6,7 +6,7 @@ struct FishPocketPrivacyNote: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Image(systemName: "lock.fill").font(.caption)
-            Text("登录信息只发给 Fish Pocket 服务器，用来识别账号和记录积分。对话、提示词和声音经服务器转给所用模型的服务商和火山引擎，你发出的消息文字还会送腾讯云做内容安全审核。按安全评估的规定，服务器保存你发出的消息文字、生图提示词和访问日志 6 个月；模型的回复、图片、文件和录音不保存。详见隐私政策。")
+            Text("登录信息只发给 Fish Pocket 服务器，用来识别账号和记录积分。对话、提示词和声音经服务器转给所用模型的服务商和火山引擎，你发出的消息文字还会送阿里云、腾讯云做内容安全审核。按安全评估的规定，服务器保存你发出的消息文字、生图提示词和访问日志 6 个月；模型的回复、图片、文件和录音不保存。详见隐私政策。")
                 .font(.footnote)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -352,6 +352,25 @@ struct FishPocketPage: View {
 
     @ViewBuilder
     private var buyBar: some View {
+        if Wellbeing.shared.minorOn, chosen != nil {
+            VStack(spacing: 8) {
+                Button("未成年人模式下不能购买") {}
+                    .buttonStyle(.capsule())
+                    .disabled(true)
+                    .opacity(0.35)
+                Text("监护人可以在「设置 → 安全使用」里关闭未成年人模式。")
+                    .font(.footnote)
+                    .foregroundStyle(Palette.secondary)
+                    .multilineTextAlignment(.center)
+                    .padding(.bottom, 2)
+            }
+        } else {
+            purchaseBar
+        }
+    }
+
+    @ViewBuilder
+    private var purchaseBar: some View {
         switch chosen {
         case .pack(let pack):
             VStack(spacing: 8) {

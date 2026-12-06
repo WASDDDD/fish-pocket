@@ -521,6 +521,8 @@ final class ComposerModel {
     private func sendMessage(_ draft: String, quotes sentQuotes: [String], steer: Bool, running: Bool) {
         let trimmed = MessageQuotes.compose(quotes: sentQuotes, text: expandMentions(draft))
         let shown = MessageQuotes.compose(quotes: sentQuotes, text: draft)
+        // Words of hurting oneself or of a scam bring up the help lines (Bots and calls).
+        Wellbeing.shared.heard(draft, in: sessionId, app: app)
         let sent = attachments
         let requestId = UUID().uuidString.lowercased()
         let stored = sent.compactMap(\.stored)

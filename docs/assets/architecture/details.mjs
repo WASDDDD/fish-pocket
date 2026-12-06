@@ -136,7 +136,7 @@ function render(diagram) {
 function commands() {
   const caller = { x: 190, y: 20, w: 520, h: 60, kind: 'eng', title: '谁要跑命令', lines: ['Agent 的 bash 工具 · 插件起的子进程 · Node 里的 child_process'] };
   const sub = { x: 190, y: 120, w: 520, h: 60, kind: 'low', title: '`subprocess-ios`', lines: ['换掉 DSH 的 ctx.subprocess，按命令分给三种执行方式'] };
-  const bash = { x: 40, y: 230, w: 260, h: 96, kind: 'low', title: 'just-bash 解释器', lines: ['`engine/runtime/shell.mjs`', 'shell 脚本和 Unix 命令', '遇到 node、python 也转给右边'] };
+  const bash = { x: 40, y: 230, w: 260, h: 96, kind: 'low', title: 'just-bash 解释器', lines: ['`engine/runtime/shell-pool.mjs`', '一个脚本一个 Worker，不占引擎线程', 'node、git、device 回引擎线程跑'] };
   const worker = { x: 320, y: 230, w: 260, h: 96, kind: 'low', title: 'Worker 线程', lines: ['`engine/runtime/direct.mjs`', 'node · pnpm · .bin 脚本'] };
   const linked = { x: 600, y: 230, w: 260, h: 96, kind: 'low', title: '链进 App 的程序', lines: ['`native-programs.mjs`', 'python3 · pip · ffmpeg'] };
   const w6 = (820 - 5 * 12) / 6;
@@ -151,7 +151,7 @@ function commands() {
   const root = { x: 40, y: 490, w: 820, h: 60, kind: 'os', title: '共用一层路径视图 native/root', lines: ['/home/dsh · /tmp · /opt/dsh：看到的文件和引擎完全一样'] };
   return {
     h: 570,
-    label: '一条命令怎么跑：subprocess-ios 把命令分给 just-bash、Worker 线程和链进 App 的程序，全部共用 native/root 路径视图',
+    label: '一条命令怎么跑：subprocess-ios 把命令分给 just-bash（一个脚本一个 Worker）、Worker 线程和链进 App 的程序，全部共用 native/root 路径视图',
     boxes: [caller, sub, bash, worker, linked, builtin, git, open, shims, py, ff, root],
     edges: [
       edge(caller, sub),
@@ -292,17 +292,17 @@ function miniApps() {
 function voice() {
   const mic = { x: 40, y: 92, w: 110, h: 60, kind: 'app', title: '麦克风' };
   const aec = { x: 180, y: 92, w: 160, h: 60, kind: 'app', title: '回声消除 AEC3', lines: ['`native/aec3`'] };
-  const asr = { x: 386, y: 92, w: 168, h: 60, kind: 'ext', title: '流式识别' };
+  const asr = { x: 386, y: 92, w: 168, h: 60, kind: 'ext', title: '流式识别 2.0' };
   const send = { x: 640, y: 92, w: 220, h: 60, kind: 'app', title: '像输入框一样发消息', lines: ['SessionModel'] };
   const engine = { x: 640, y: 252, w: 220, h: 60, kind: 'eng', title: '引擎跑一轮' };
-  const tts = { x: 386, y: 252, w: 168, h: 60, kind: 'ext', title: '流式合成' };
+  const tts = { x: 386, y: 252, w: 168, h: 60, kind: 'ext', title: '流式合成', lines: ['按音色选 2.0 或 3.0'] };
   const speaker = { x: 180, y: 252, w: 160, h: 60, kind: 'app', title: 'CallSpeaker 播放' };
   const vm = { x: 330, y: 400, w: 280, h: 60, kind: 'eng', title: 'ios-voice-message 插件', lines: ['语音消息：App 画成气泡，点了才合成'] };
   const call = { x: 640, y: 400, w: 220, h: 60, kind: 'eng', title: 'ios-call 插件', lines: ['告诉模型这是通话'] };
   return {
     h: 480,
     label: '语音：麦克风经回声消除送流式识别，一句说完发给引擎，回答的文字流送流式合成再播放；识别和合成由用户选自己的火山 Key 直连或 Fish Pocket 中转',
-    groups: [{ x: 370, y: 20, w: 200, h: 340, title: '语音服务（二选一）', note: '自己的火山 Key 或 Fish Pocket 中转' }],
+    groups: [{ x: 370, y: 20, w: 200, h: 340, title: '语音服务（二选一）', note: '火山直连或 Fish Pocket 中转' }],
     boxes: [mic, aec, asr, send, engine, tts, speaker, vm, call],
     edges: [
       edge(mic, aec, { from: 'r', to: 'l' }),

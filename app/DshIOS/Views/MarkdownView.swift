@@ -61,14 +61,14 @@ struct MarkdownView: View {
     private func view<Inline: View>(for block: MarkdownBlock, _ inline: @escaping (String, UIFont.TextStyle, Bool, Bool) -> Inline) -> some View {
         switch block {
         case .heading(let level, let text):
-            inline(text, level == 1 ? .title2 : level == 2 ? .title3 : .headline, level <= 2, false)
+            flowing(text, level == 1 ? .title2 : level == 2 ? .title3 : .headline, level <= 2, false, inline)
                 .font(level == 1 ? .title2.bold() : level == 2 ? .title3.bold() : .headline)
                 .padding(.top, 4)
         case .paragraph(let text):
             if let linked = MiniAppCard.linkedApp(text) {
                 MiniAppCard(id: linked.id, title: linked.title)
             } else {
-                inline(text, .body, false, false)
+                flowing(text, .body, false, false, inline)
             }
         case .list(let items, let ordered):
             VStack(alignment: .leading, spacing: 4) {
@@ -77,7 +77,7 @@ struct MarkdownView: View {
                         Text(item.checked.map { $0 ? "☑︎" : "☐" } ?? (ordered ? "\(item.number ?? index + 1)." : "•"))
                             .foregroundStyle(Palette.secondary)
                             .monospacedDigit()
-                        inline(item.text, .body, false, false)
+                        flowing(item.text, .body, false, false, inline)
                     }
                     .padding(.leading, CGFloat(item.indent) * 14)
                 }
@@ -85,7 +85,7 @@ struct MarkdownView: View {
         case .quote(let text):
             HStack(spacing: 8) {
                 RoundedRectangle(cornerRadius: 1.5).fill(Palette.stroke).frame(width: 3)
-                inline(text, .body, false, true).foregroundStyle(Palette.secondary)
+                flowing(text, .body, false, true, inline).foregroundStyle(Palette.secondary)
             }
         case .code(let language, let code):
             if language == "schemaJson", let node = GenUIView.parse(code) {
@@ -117,6 +117,25 @@ struct MarkdownView: View {
         }
     }
 
+    /// Running text, drawn by `inline`. A formula that no line can hold (nowhere in it to break) would
+    /// run past the edge, cut off: then the passage is set as wide as that formula and scrolls
+    /// sideways, as a table or a displayed formula too wide for the screen does.
+    @ViewBuilder
+    private func flowing<Inline: View>(_ text: String, _ style: UIFont.TextStyle, _ bold: Bool, _ secondary: Bool,
+                                       _ inline: @escaping (String, UIFont.TextStyle, Bool, Bool) -> Inline) -> some View {
+        let widest = MathText.widest(parsed(text), size: UIFont.preferredFont(forTextStyle: style).pointSize, dark: colorScheme == .dark)
+        if widest == 0 {
+            inline(text, style, bold, secondary)
+        } else {
+            ViewThatFits(in: .horizontal) {
+                inline(text, style, bold, secondary).frame(idealWidth: widest, alignment: .leading)
+                SidewaysScroll {
+                    inline(text, style, bold, secondary).frame(width: widest, alignment: .leading).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+    }
+
     private func inline(_ text: String, _ style: UIFont.TextStyle = .body, _ bold: Bool = false, _ secondary: Bool = false) -> some View {
         // Links are blue, as in every chat app; the app's own tint is the text's ink.
         MathText.text(attributed(text), size: UIFont.preferredFont(forTextStyle: style).pointSize, dark: colorScheme == .dark, linkMarks: true)
@@ -132,8 +151,12 @@ struct MarkdownView: View {
                                                           color: UIColor(secondary ? Palette.secondary : Palette.ink), lineSpacing: 4, dark: dark)))
     }
 
+    private func parsed(_ text: String) -> AttributedString {
+        cached ? MarkdownCache.inline(text) : MarkdownCache.render(text)
+    }
+
     private func attributed(_ text: String) -> AttributedString {
-        var string = cached ? MarkdownCache.inline(text) : MarkdownCache.render(text)
+        var string = parsed(text)
         if linksFiles && !fileMentions.isEmpty { string = Self.linkMentions(string, fileMentions) }
         if linkScope?.isRemote == true { string = Self.linkRemotePaths(string) }
         return string

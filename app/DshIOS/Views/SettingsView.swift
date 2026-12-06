@@ -134,6 +134,13 @@ private struct SettingsList: View {
                 }
             }
 
+            // Bots, minor mode and the help lines (`Wellbeing`), in the mainland edition.
+            if Wellbeing.applies {
+                Section {
+                    NavigationLink { WellbeingPage() } label: { row("安全使用", "checkmark.shield", Wellbeing.shared.minorOn ? String(localized: "未成年人模式") : "") }
+                }
+            }
+
             Section {
                 NavigationLink { AdvancedSettingsPage() } label: { row("高级", "wrench.and.screwdriver") }
                 NavigationLink { AboutPage(engineVersion: engineVersion) } label: { row("关于", "info.circle", aboutValue) }
@@ -507,7 +514,7 @@ private struct EngineLogView: View {
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
                 Button { load() } label: { Image(systemName: "arrow.clockwise") }.accessibilityLabel("刷新")
-                ShareLink(item: file)
+                Button { presentShareSheet([file]) } label: { Label("分享", systemImage: "square.and.arrow.up") }
             }
         }
         .onAppear { load() }
