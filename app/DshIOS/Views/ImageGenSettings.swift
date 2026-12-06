@@ -64,7 +64,8 @@ struct ImageGenSettingsPage: View {
         Section {
             Picker("默认使用", selection: Binding(get: { choice }, set: { pick($0) })) {
                 if FishPocketImageGen.available { Text("Fish Pocket 账号（Seedream）").tag(Choice.fishPocket) }
-                ForEach(ImageGenProvider.allCases) { Text($0.title).tag(Choice.provider($0)) }
+                // One this edition does not list stays while it is the default: set up before, it still works.
+                ForEach(ImageGenProvider.offered(ImageGenProvider.allCases, keeping: provider)) { Text($0.title).tag(Choice.provider($0)) }
             }
             .pickerStyle(.navigationLink)
             .disabled(!writable)
@@ -86,19 +87,21 @@ struct ImageGenSettingsPage: View {
             .groupedRow()
         }
 
-        Section {
-            ForEach(ImageGenProvider.subscriptions) { item in
-                NavigationLink { ImageGenSubscriptionPage(provider: item) } label: {
-                    LabeledContent(item.listTitle) { Text(account(item)) }
+        if !ImageGenProvider.offered(ImageGenProvider.subscriptions).isEmpty {
+            Section {
+                ForEach(ImageGenProvider.offered(ImageGenProvider.subscriptions)) { item in
+                    NavigationLink { ImageGenSubscriptionPage(provider: item) } label: {
+                        LabeledContent(item.listTitle) { Text(account(item)) }
+                    }
                 }
+            } header: {
+                Text("订阅账号 · 不用 API Key")
             }
-        } header: {
-            Text("订阅账号 · 不用 API Key")
+            .groupedRow()
         }
-        .groupedRow()
 
         Section {
-            ForEach(ImageGenProvider.keyed) { item in
+            ForEach(ImageGenProvider.offered(ImageGenProvider.keyed)) { item in
                 NavigationLink {
                     ImageGenProviderPage(provider: item, channel: item == .openaiCompat ? channels.first : nil)
                 } label: {

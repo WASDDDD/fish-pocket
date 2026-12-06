@@ -37,6 +37,13 @@ settings:
     DSH_BUNDLE_ID: com.wsw.dsh-ios
     # The app's App Store id (AppStoreApp.swift): its page, where people rate it, the share poster's QR code.
     DSH_APP_STORE_ID: "6830703602"
+    # Which edition this build is (Core/Edition.swift). `cn`, the mainland
+    # China edition, lists only model and image services in mainland China on its own screens;
+    # `global` lists them all.
+    DSH_EDITION: cn
+    # Fish Pocket Global's App Store id: the mainland edition points to it when its App Store is
+    # outside mainland China (Core/GlobalEditionOffer.swift).
+    DSH_GLOBAL_APP_STORE_ID: "6841116721"
     # The name under the icon (also the share sheet's, the widgets' and the watch app's), and the main
     # icon set (the watch app has one of the same name). The international app's are its own, so the
     # two can be told apart on one home screen; docs/design/brand/make-icons.py draws AppIconGlobal.
@@ -77,6 +84,7 @@ settingGroups:
   GlobalEdition:
     DSH_BUNDLE_ID: com.wsw.fishpocket.global
     DSH_APP_STORE_ID: "6841116721"
+    DSH_EDITION: global
     DSH_DISPLAY_NAME: Fish Pocket Global
     DSH_APP_ICON: AppIconGlobal
     DSH_APP_GROUP: group.com.wsw.fishpocket.global
@@ -316,6 +324,9 @@ targetTemplates:
         DshURLScheme: $(DSH_URL_SCHEME)
         DshLegacyURLScheme: $(DSH_LEGACY_URL_SCHEME)
         DshAppStoreID: $(DSH_APP_STORE_ID)
+        DshGlobalAppStoreID: $(DSH_GLOBAL_APP_STORE_ID)
+        # Core/Edition.swift: `cn` or `global`.
+        DshEdition: $(DSH_EDITION)
         # 本机能力 → 操控其他 App asks whether iCTRL is installed (Views/PhoneControlView.swift).
         LSApplicationQueriesSchemes: [ictrl]
         # The messages it reports sending to Bots and groups (DshIOS/ShareSuggestions.swift).
