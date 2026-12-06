@@ -101,12 +101,16 @@ void DshEventKitRequireAccess(EKEntityType type, BOOL writeOnlyIsEnough, NSStrin
 void DshEventKitGrantAccess(EKEntityType type, NSString *deniedMessage,
                             void (^done)(BOOL granted, NSString *error)) {
   BOOL resolved = NO;
-  // The grant screen always asks for full access, so add-only can only be
-  // something the user chose in Settings: report it, do not ask again.
-  settle([EKEventStore authorizationStatusForEntityType:type], NO, deniedMessage, done, &resolved);
-  // Already answered, one way or the other: iOS will not ask again, and `settle`
-  // has already said what the answer was.
-  if (resolved) return;
+  EKAuthorizationStatus status = [EKEventStore authorizationStatusForEntityType:type];
+  // Add-only is what a Mini App's `addEvent` asks for, or what the user chose in
+  // Settings. Asking for full access then puts iOS's upgrade question up; one the
+  // user already turned down comes back as a no at once.
+  if (status != EKAuthorizationStatusWriteOnly) {
+    settle(status, NO, deniedMessage, done, &resolved);
+    // Already answered, one way or the other: iOS will not ask again, and
+    // `settle` has already said what the answer was.
+    if (resolved) return;
+  }
 
   // The prompt is UI. It is also the only place the user is ever told what this
   // app does with their data, which is why the Info.plist wording matters as

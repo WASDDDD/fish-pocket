@@ -2317,7 +2317,7 @@ private struct HomeBadgeCounter: View {
         let team = app.botTeam
         let teamSessions = team.teamSessionIds
         let local = app.sessions.keys.filter { id in
-            app.isWaiting(id) && !app.isArchived(id) && !teamSessions.contains(id)
+            app.isWaiting(id) && !app.isArchived(id) && !teamSessions.contains(id) && !MiniAppAgent.shared.isMiniAppSession(id)
                 && (team.teamWorkspaceId == nil || app.workspace(of: id)?.id != team.teamWorkspaceId)
         }
         let remote = app.remote.signedIn ? app.remote.listed().filter { $0.deviceOnline && $0.waiting }.count : 0

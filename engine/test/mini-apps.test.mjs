@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
+import vm from 'node:vm';
 
 const script = new URL('../skills/mini-apps/scripts/check.mjs', import.meta.url).pathname;
 
@@ -57,4 +58,155 @@ test('syntax errors, missing files, packages and a bad manifest are reported', (
 test('an app needs an entry with a default export', () => {
   assert.match(check(app({ 'app.json': manifest })).out, /no entry/);
   assert.match(check(app({ 'app.json': manifest, 'App.jsx': 'export function App() { return null; }\n' })).out, /default export/);
+});
+
+const sdk = JSON.parse(fs.readFileSync(new URL('../skills/mini-apps/sdk.json', import.meta.url), 'utf8'));
+const withSdk = (extra = {}) => JSON.stringify({ name: '示例', icon: '🧪', sdk: sdk.version, ...extra });
+
+test('SDK use is checked against sdk.json and app.json', () => {
+  const ok = check(app({
+    'app.json': withSdk({ permissions: { location: '打卡时记下位置' } }),
+    'App.jsx': "export default function App() { fishpocket.storage.get('a'); fishpocket.location.getCurrent(); return null; }\n",
+  }));
+  assert.equal(ok.code, 0, ok.out);
+
+  const { code, out } = check(app({
+    'app.json': withSdk({ permissions: { camera: '扫码', compass: 'x', calendar: '' } }),
+    'App.jsx': "export default function App() { fishpocket.agent.nope(); fishpocket.location.getCurrent(); navigator.geolocation.getCurrentPosition(() => {}); return null; }\n",
+  }));
+  assert.equal(code, 1);
+  assert.match(out, /fishpocket\.agent\.nope does not exist/);
+  assert.match(out, /needs "location" under "permissions"/);
+  assert.match(out, /unknown permission "compass"/);
+  assert.match(out, /permission "calendar" needs a reason/);
+  assert.match(out, /warning: app\.json: "camera" is declared but nothing here uses it/);
+});
+
+test('SDK calls through another name still need their permission', () => {
+  const aliased = "const fp = window.fishpocket;\nconst { calendar } = fp;\nexport default function App() { fp.location.getCurrent(); calendar.getEvents({ from: 0, to: 1 }); return null; }\n";
+  const ok = check(app({
+    'app.json': withSdk({ permissions: { location: '打卡时记下位置', calendar: '显示当天的日程' } }),
+    'App.jsx': aliased,
+  }));
+  assert.equal(ok.code, 0, ok.out);
+  assert.doesNotMatch(ok.out, /declared but nothing here uses it/);
+
+  const { code, out } = check(app({ 'app.json': withSdk(), 'App.jsx': aliased }));
+  assert.equal(code, 1);
+  assert.match(out, /fishpocket\.location\.getCurrent needs "location"/);
+  assert.match(out, /fishpocket\.calendar\.getEvents needs "calendar"/);
+});
+
+test('the SDK version an app asks for is checked', () => {
+  const missing = check(app({ 'app.json': manifest, 'App.jsx': "export default function App() { fishpocket.storage.keys(); return null; }\n" }));
+  assert.equal(missing.code, 1);
+  assert.match(missing.out, /has no "sdk": add "sdk"/);
+
+  const [major] = sdk.version.split('.').map(Number);
+  const newer = check(app({ 'app.json': withSdk({ sdk: `${major}.${99}` }), 'App.jsx': 'export default function App() { return null; }\n' }));
+  assert.equal(newer.code, 1);
+  assert.match(newer.out, /is newer than this Fish Pocket/);
+
+  const broken = check(app({ 'app.json': withSdk({ sdk: 'latest' }), 'App.jsx': 'export default function App() { return null; }\n' }));
+  assert.match(broken.out, /"sdk" should be a version like/);
+});
+
+// The script the app puts into every page, run against a stand-in for the app's message handler.
+function loadSdk({ preview = false, reply } = {}) {
+  const source = fs.readFileSync(new URL('../../app/DshIOS/MiniApps/SDK/miniapp-sdk.js', import.meta.url), 'utf8');
+  const calls = [];
+  const methods = Object.fromEntries(Object.entries(sdk.methods).map(([name, entry]) => [name, { available: entry.kind === undefined || !preview }]));
+  const window = {
+    __fishpocketBoot: { version: sdk.version, methods, geolocation: true },
+    webkit: { messageHandlers: { fishpocket: { postMessage(message) {
+      calls.push({ method: message.method, args: JSON.parse(message.args) });
+      return Promise.resolve(JSON.stringify(reply ? reply(message.method, JSON.parse(message.args)) : { value: null }));
+    } } } },
+  };
+  const navigator = { geolocation: { getCurrentPosition() { throw new Error('the real one'); } } };
+  const context = vm.createContext({ window, navigator, setTimeout, Date, Math, JSON, Promise, Object, Error, TypeError, String, isFinite });
+  vm.runInContext(source, context);
+  return { fishpocket: window.fishpocket, window, navigator, calls };
+}
+
+test('the injected SDK offers exactly the methods sdk.json lists', () => {
+  const { fishpocket } = loadSdk();
+  const offered = [];
+  for (const [module, value] of Object.entries(fishpocket)) {
+    if (value && typeof value === 'object') for (const [name, fn] of Object.entries(value)) if (typeof fn === 'function') offered.push(`${module}.${name}`);
+  }
+  assert.deepEqual(offered.sort(), Object.keys(sdk.methods).sort());
+  assert.equal(fishpocket.version, sdk.version);
+  assert.equal(fishpocket.canUse('storage.get'), true);
+  assert.equal(fishpocket.canUse('nothing.here'), false);
+  assert.ok(Object.isFrozen(fishpocket));
+});
+
+test('SDK calls cross as JSON text and errors keep their code', async () => {
+  const stored = {};
+  const { fishpocket, calls, navigator } = loadSdk({
+    reply(method, args) {
+      if (method === 'storage.set') { stored[args.key] = args.json; return { value: null }; }
+      if (method === 'storage.get') return { value: JSON.parse(stored[args.key] ?? 'null') };
+      if (method === 'location.getCurrent') return { error: { code: 'denied', message: 'no' } };
+      return { value: { session: 's1', reply: 'done' } };
+    },
+  });
+  await fishpocket.storage.set('notes', { list: [1, 2.5, 'x'], ok: true });
+  assert.equal(stored.notes, '{"list":[1,2.5,"x"],"ok":true}');
+  assert.deepEqual(await fishpocket.storage.get('notes'), { list: [1, 2.5, 'x'], ok: true });
+  await assert.rejects(fishpocket.storage.set('', 1), (error) => error.code === 'invalid-argument');
+  await assert.rejects(fishpocket.storage.set('a', undefined), (error) => error.code === 'invalid-argument');
+  await assert.rejects(fishpocket.location.getCurrent(), (error) => error.name === 'FishPocketError' && error.code === 'denied' && error instanceof fishpocket.FishPocketError);
+  await fishpocket.calendar.addEvent({ title: 'x', start: new Date(Date.UTC(2026, 0, 1)) });
+  assert.equal(calls.at(-1).args.start, Date.UTC(2026, 0, 1) / 1000);
+  assert.deepEqual(await fishpocket.agent.run('hi', { session: 's1' }), { session: 's1', reply: 'done' });
+  assert.equal(calls.at(-1).args.session, 's1');
+
+  // The web's own position goes through the SDK, and so through the app's card.
+  const failure = await new Promise((resolve) => navigator.geolocation.getCurrentPosition(() => resolve(null), resolve));
+  assert.equal(failure.code, 1);
+  assert.equal(calls.at(-1).method, 'location.getCurrent');
+});
+
+test('storage.onChange hears what the app pushes, until unsubscribed', () => {
+  const { fishpocket, window } = loadSdk();
+  const heard = [];
+  const stop = fishpocket.storage.onChange((change) => heard.push(change));
+  window.__fishpocketEmit('storage.change', { key: 'a', value: 1 });
+  stop();
+  window.__fishpocketEmit('storage.change', { key: 'a', value: 2 });
+  assert.deepEqual(heard, [{ key: 'a', value: 1 }]);
+});
+
+test('references/sdk.md describes every method and permission in sdk.json', () => {
+  const skill = fs.readFileSync(new URL('../skills/mini-apps/SKILL.md', import.meta.url), 'utf8');
+  const reference = fs.readFileSync(new URL('../skills/mini-apps/references/sdk.md', import.meta.url), 'utf8');
+  assert.match(skill, /references\/sdk\.md/);
+  for (const name of Object.keys(sdk.methods)) assert.ok(reference.includes(`${name}(`), `${name} is not in references/sdk.md`);
+  for (const permission of sdk.permissions) assert.ok(reference.includes(`\`${permission}\``), `${permission} is not in references/sdk.md`);
+  assert.ok(reference.includes(`"sdk": "${sdk.version}"`));
+});
+
+test('the bundled examples pass the checker', () => {
+  const examples = new URL('../../app/DshIOS/MiniApps/MiniAppExamples/', import.meta.url).pathname;
+  for (const id of fs.readdirSync(examples)) {
+    const output = execFileSync(process.execPath, [script, path.join(examples, id)], { encoding: 'utf8' });
+    assert.match(output, new RegExp(`^${id}: OK`, 'm'));
+  }
+});
+
+// The capabilities example has a card for every method, so each can be tried on its own on a phone.
+// A method added to sdk.json needs its card there too (and the example's revision bumped).
+test('the capabilities example tries every method', () => {
+  const folder = new URL('../../app/DshIOS/MiniApps/MiniAppExamples/capabilities/', import.meta.url).pathname;
+  const page = fs.readFileSync(path.join(folder, 'App.jsx'), 'utf8');
+  const manifest = JSON.parse(fs.readFileSync(path.join(folder, 'app.json'), 'utf8'));
+  for (const name of Object.keys(sdk.methods)) {
+    assert.ok(page.includes(`method="${name}"`), `no card for ${name}`);
+    assert.ok(page.includes(`fp.${name}(`), `the ${name} card does not call it`);
+  }
+  for (const name of Object.keys(sdk.web)) assert.ok(page.includes(`method="${name}"`), `no card for ${name}`);
+  assert.deepEqual(Object.keys(manifest.permissions).sort(), [...sdk.permissions].sort());
+  assert.equal(manifest.sdk, sdk.version);
 });

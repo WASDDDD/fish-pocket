@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import './style.css';
 import { locale, t, weekStart } from './i18n.js';
 import { play, sound } from './sound.js';
+import { useSaved } from './saved.js';
 
 const KEY = 'habits.v1';
 const COLORS = ['#34C759', '#3FA9F5', '#7A5AF8', '#FF9F0A', '#FF6B4A', '#FF4F8B', '#14B8A6', '#A2845E'];
@@ -51,9 +52,9 @@ function seed() {
   };
 }
 
-function load() {
+/// What was saved, made safe to show: the agent may have written it.
+function read(saved) {
   try {
-    const saved = JSON.parse(localStorage.getItem(KEY));
     if (saved && Array.isArray(saved.habits)) {
       return {
         habits: saved.habits.filter((habit) => habit && habit.id).map((habit) => ({
@@ -120,7 +121,11 @@ function useToday() {
 }
 
 export default function App() {
-  const [data, setData] = useState(load);
+  const [data, setData, ready] = useSaved(KEY, read);
+  return ready ? <Tracker data={data} setData={setData} /> : null;
+}
+
+function Tracker({ data, setData }) {
   const today = useToday();
   const [picked, setPicked] = useState(today);
   const [detail, setDetail] = useState(null);
@@ -129,10 +134,6 @@ export default function App() {
   const [party, setParty] = useState(0);
   const [pops, setPops] = useState({});
   const lastToday = useRef(today);
-
-  useEffect(() => {
-    localStorage.setItem(KEY, JSON.stringify(data));
-  }, [data]);
 
   // A new day: whoever was looking at today goes on looking at today.
   useEffect(() => {

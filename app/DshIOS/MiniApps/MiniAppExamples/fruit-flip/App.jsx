@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import './style.css';
 import { t } from './i18n.js';
 import { play, sound } from './sound.js';
+import { useSaved } from './saved.js';
 
 const FRUIT = ['🍎', '🍊', '🍋', '🍉', '🍇', '🍓', '🍑', '🍍', '🥝', '🍌', '🍒', '🫐'];
 const PAIRS = 6;
@@ -18,14 +19,10 @@ function deal() {
 }
 
 /// The fewest moves so far. An earlier version kept one per level: its first level was this board.
-function loadBest() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(BEST_KEY));
-    if (typeof saved === 'number') return saved;
-    return saved?.[0]?.moves ?? null;
-  } catch {
-    return null;
-  }
+function readBest(saved) {
+  if (typeof saved === 'number') return saved;
+  const moves = saved && typeof saved === 'object' ? saved[0]?.moves : null;
+  return typeof moves === 'number' ? moves : null;
 }
 
 /// Three stars for close to perfect play, fewer as moves pile up.
@@ -44,7 +41,7 @@ export default function App() {
   };
   const [miss, setMiss] = useState([]);
   const [moves, setMoves] = useState(0);
-  const [best, setBest] = useState(loadBest);
+  const [best, setBest] = useSaved(BEST_KEY, readBest);
   const [result, setResult] = useState(null);
   const busy = useRef(false);
   const timers = useRef([]);
@@ -104,7 +101,6 @@ export default function App() {
     const record = best == null || total < best;
     if (record) {
       setBest(total);
-      localStorage.setItem(BEST_KEY, JSON.stringify(total));
     }
     setResult({ moves: total, record });
     play('win', stars(total), record);
