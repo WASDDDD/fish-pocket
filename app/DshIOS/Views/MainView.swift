@@ -91,6 +91,7 @@ struct MainView: View {
     @State private var recovered: [RecoveryState.Action]?
     /// It was shown: no update toast on top of it this time.
     @State private var newsShown = false
+    @State private var globalEdition = false
     /// 「在电脑上新建会话」, once whatever sheet asked for it has gone.
     @State private var remoteTarget: RemoteSessionTarget?
     /// The launch has gone back to the page the app was last on (`place`); from then on the page
@@ -211,7 +212,7 @@ struct MainView: View {
 
     /// Announcements are made once, so never under a sheet.
     private var canAnnounce: Bool {
-        scenePhase == .active && onboarding == nil && sheet == nil && whatsNew == nil
+        scenePhase == .active && onboarding == nil && sheet == nil && whatsNew == nil && !globalEdition
     }
 
     /// The width's own layout, with the way into the plugin store.
@@ -378,6 +379,8 @@ struct MainView: View {
             app.shortcutsRequest = nil
             sheet = .shortcuts
         }
+        // The App Store's country, for the 国际版 row, even on a launch that announces something else.
+        .task { await GlobalEditionOffer.shared.refresh() }
         .task(id: canAnnounce) {
             guard canAnnounce else { return }
             if let actions = NodeEngine.shared.takeRecoveryReport() {
@@ -387,6 +390,12 @@ struct MainView: View {
             if let release = WhatsNew.take() {
                 newsShown = true
                 whatsNew = release
+                return
+            }
+            // The mainland edition with an App Store outside mainland China: once, Fish Pocket Global.
+            await GlobalEditionOffer.shared.refresh()
+            if GlobalEditionOffer.shared.takeAnnouncement() {
+                globalEdition = true
                 return
             }
             await UpdateChecker.shared.checkIfDue()
@@ -596,7 +605,7 @@ struct MainView: View {
     }
 
     #if DEBUG
-    /// Screenshots and UI checks: `simctl launch … -dshOpen drawer|workbench|approval|question|timeline|settings|modelsettings|imagegen|plugins|store|schedules|signin|support|share|watch|connectors|whatsnew|capabilities|phonecontrol|shortcuts|remote|start|fishpocket|credits|topup|miniapps|miniapp|export|todo|deskpet|deskpetworkshop`.
+    /// Screenshots and UI checks: `simctl launch … -dshOpen drawer|workbench|approval|question|timeline|settings|modelsettings|imagegen|plugins|store|schedules|signin|support|share|watch|connectors|whatsnew|globaledition|capabilities|phonecontrol|shortcuts|remote|remotenew|start|fishpocket|credits|topup|miniapps|miniapp|export|todo|deskpet|deskpetworkshop`.
     /// `miniapp` opens the tool `-dshApp <id>` names.
     /// The conversation takes `workbench|filesearch|approval|question|timeline` itself; `filesearch` is the workbench's
     /// file search, with `-dshQuery <text>` to start it on a search.
@@ -615,12 +624,21 @@ struct MainView: View {
         case "connectors": sheet = .connectors
         case "imagegen": sheet = .imageGen
         case "whatsnew": whatsNew = WhatsNew.current
+        case "globaledition": globalEdition = AppStoreApp.globalPage != nil
         case "capabilities": sheet = .capabilities
         case "phonecontrol": sheet = .phoneControl
         case "shortcuts": if usesTabs { tab = .explore; explorePath = [.shortcuts] } else { sheet = .shortcuts }
         // 探索 → 桌宠, and its 从工坊添加 page (`deskpetworkshop`), on the tabs only.
         case "deskpet", "deskpetworkshop": if usesTabs { tab = .explore; explorePath = [.deskPet] }
         case "remote": sheet = .remote
+        // 「在电脑上新建会话」; without a remote sign-in its pickers are empty. Only once the conversation
+        // the app reopens has been pushed: a sheet asked for during that does not come up (iOS 17, and
+        // a slow launch on later systems).
+        case "remotenew":
+            Task {
+                try? await Task.sleep(for: .seconds(5))
+                remoteTarget = RemoteSessionTarget()
+            }
         case "start": Task { await openCredentials(.start) }
         // `credits` goes on to 积分明细 (FishPocketPage pushes it when it sees the argument).
         case "fishpocket", "credits": sheet = .fishPocket
@@ -726,6 +744,9 @@ struct MainView: View {
         .sheet(isPresented: Binding(get: { app.fishPocket.quotaPrompt }, set: { app.fishPocket.quotaPrompt = $0 })) {
             FishPocketTopUpSheet().sheetNotices()
         }
+        .sheet(isPresented: $globalEdition) {
+            if let page = AppStoreApp.globalPage { GlobalEditionSheet(page: page) }
+        }
         .alert("引擎起来了", isPresented: Binding(get: { recovered != nil }, set: { if !$0 { recovered = nil } })) {
             if recovered?.contains(where: { $0.action == "safe-mode" && !($0.disabled ?? []).isEmpty }) == true {
                 Button("去插件页") { sheet = .plugins }
@@ -733,6 +754,10 @@ struct MainView: View {
             Button("好", role: .cancel) {}
         } message: {
             Text((recovered ?? []).map(EngineRepair.report).filter { !$0.isEmpty }.joined(separator: "\n\n"))
+        }
+        // The mainland edition: an unset default image service is Seedream, not the plugin's Google.
+        .task(id: app.settings.namespace(ImageGenModel.namespace)?["revision"].int) {
+            await Edition.settleImageDefault(app.settings)
         }
         .onChange(of: app.lastError) { _, error in if error != nil { Haptics.error() } }
         .alert("出错了", isPresented: Binding(get: { app.lastError != nil }, set: { if !$0 { app.lastError = nil } })) {

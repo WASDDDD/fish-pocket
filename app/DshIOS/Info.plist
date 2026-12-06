@@ -67,6 +67,10 @@
 	<string>$(DSH_APP_GROUP)</string>
 	<key>DshAppStoreID</key>
 	<string>$(DSH_APP_STORE_ID)</string>
+	<key>DshGlobalAppStoreID</key>
+	<string>$(DSH_GLOBAL_APP_STORE_ID)</string>
+	<key>DshEdition</key>
+	<string>$(DSH_EDITION)</string>
 	<key>DshLegacyURLScheme</key>
 	<string>$(DSH_LEGACY_URL_SCHEME)</string>
 	<key>DshURLScheme</key>
