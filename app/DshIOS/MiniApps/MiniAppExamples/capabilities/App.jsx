@@ -19,6 +19,8 @@ export default function App() {
           <Location />
           <Calendar />
           <Camera />
+          <Microphone />
+          <Device />
           <Methods />
         </>
       ) : (
@@ -372,9 +374,31 @@ function usePictures() {
   return [photos, setPhotos, fromFiles];
 }
 
+/// A picture drawn on the spot, for `photos.save`: the demo's colours and the time it was made.
+const drawPicture = () => {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 720;
+  const context = canvas.getContext('2d');
+  const fill = context.createLinearGradient(0, 0, 720, 720);
+  fill.addColorStop(0, '#13A39A');
+  fill.addColorStop(1, '#0B5F7A');
+  context.fillStyle = fill;
+  context.fillRect(0, 0, 720, 720);
+  context.textAlign = 'center';
+  // A gradient fill would also paint the emoji's glyph, hiding it in the background.
+  context.fillStyle = '#fff';
+  context.font = '260px system-ui';
+  context.fillText('🧰', 360, 400);
+  context.font = '600 40px system-ui';
+  context.fillText(new Date().toLocaleString(), 360, 580);
+  return canvas;
+};
+
 function Camera() {
   const [scanned, scan] = useCall();
   const [opened, open] = useCall();
+  const [saved, save] = useCall();
+  const [drawn, setDrawn] = usePictures();
   const [stream, setStream] = useState(null);
   const [snapshot, setSnapshot] = usePictures();
   const [taken, , fromCamera] = usePictures();
@@ -411,13 +435,21 @@ function Camera() {
     }, 'image/jpeg', 0.9);
   };
 
+  const savePicture = () =>
+    save(async () => {
+      const canvas = drawPicture();
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+      setDrawn([{ name: 'picture.png', type: blob.type, size: blob.size, url: URL.createObjectURL(blob) }]);
+      return fp.photos.save(blob);
+    });
+
   return (
     <Section title={t.sections.camera}>
       <Card method="camera.scanCode" note={t.scanNote}>
         <Button result={scanned} onClick={() => scan(() => fp.camera.scanCode())}>{t.scan}</Button>
         <Output result={scanned} />
       </Card>
-      <Card method="getUserMedia" web note={t.cameraNote}>
+      <Card method="getUserMedia({video})" web note={t.cameraNote}>
         {stream ? (
           <div className="row">
             <button className="action" onClick={snap}>{t.snap}</button>
@@ -443,6 +475,140 @@ function Camera() {
           <input type="file" accept="image/*" multiple hidden onChange={fromPicker} />
         </label>
         <Pictures photos={picked} />
+      </Card>
+      <Card method="photos.save" note={t.saveNote}>
+        <Button result={saved} onClick={savePicture}>{t.save}</Button>
+        <Output result={saved} />
+        <Pictures photos={drawn} />
+      </Card>
+    </Section>
+  );
+}
+
+// MARK: microphone
+
+function Microphone() {
+  const [recorded, record] = useCall();
+  const [clip, setClip] = useState(null);
+  useEffect(() => () => clip && URL.revokeObjectURL(clip), [clip]);
+
+  // Three seconds through MediaRecorder, then the microphone is let go and the clip can be played.
+  const recordClip = () =>
+    record(async (partial) => {
+      const media = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+      try {
+        const recorder = new MediaRecorder(media);
+        const chunks = [];
+        recorder.ondataavailable = (event) => event.data.size && chunks.push(event.data);
+        const stopped = new Promise((resolve) => (recorder.onstop = resolve));
+        const started = Date.now();
+        recorder.start();
+        partial(t.recording);
+        await new Promise((resolve) => setTimeout(resolve, 3000));
+        recorder.stop();
+        await stopped;
+        const blob = new Blob(chunks, { type: recorder.mimeType });
+        setClip(URL.createObjectURL(blob));
+        return { track: media.getAudioTracks()[0]?.label, mimeType: recorder.mimeType, size: blob.size, seconds: (Date.now() - started) / 1000 };
+      } finally {
+        media.getTracks().forEach((track) => track.stop());
+      }
+    });
+
+  return (
+    <Section title={t.sections.microphone}>
+      <Card method="getUserMedia({audio})" web note={t.micNote}>
+        <Button result={recorded} onClick={recordClip}>{t.record}</Button>
+        <Output result={recorded} />
+        {clip && !recorded?.waiting && <audio className="clip" src={clip} controls />}
+      </Card>
+    </Section>
+  );
+}
+
+// MARK: device
+
+const fixed = (value) => (typeof value === 'number' ? value.toFixed(1).padStart(7) : '      —');
+
+function Device() {
+  const [tapped, tap] = useCall();
+  const [buzzed, buzz] = useCall();
+  const [kept, keep] = useCall();
+  const [on, setOn] = useState(false);
+  const [asked, ask] = useCall();
+  const [listening, setListening] = useState(false);
+  const [motion, setMotion] = useState(null);
+
+  // Ten readings a second are plenty to watch; the sensor sends far more.
+  useEffect(() => {
+    if (!listening) return;
+    let last = 0;
+    const onMotion = (event) => {
+      if (event.timeStamp - last < 100) return;
+      last = event.timeStamp;
+      setMotion({ rotation: event.rotationRate || {}, gravity: event.accelerationIncludingGravity || {} });
+    };
+    window.addEventListener('devicemotion', onMotion);
+    return () => window.removeEventListener('devicemotion', onMotion);
+  }, [listening]);
+
+  // iOS wants `requestPermission` from a tap before it sends any motion; the answer is "granted" or "denied".
+  const startMotion = () =>
+    ask(async () => {
+      const request = window.DeviceMotionEvent?.requestPermission;
+      const state = typeof request === 'function' ? await request.call(DeviceMotionEvent) : 'granted';
+      if (state === 'granted') setListening(true);
+      return state;
+    });
+
+  const stopMotion = () => {
+    setListening(false);
+    setMotion(null);
+  };
+
+  return (
+    <Section title={t.sections.device}>
+      <Card method="vibrate.short" note={t.shortNote}>
+        <div className="row">
+          {['light', 'medium', 'heavy'].map((style) => (
+            <Button key={style} result={tapped} onClick={() => tap(() => fp.vibrate.short(style))}>{t[style]}</Button>
+          ))}
+        </div>
+        <Output result={tapped} />
+      </Card>
+      <Card method="vibrate.long" note={t.longNote}>
+        <Button result={buzzed} onClick={() => buzz(() => fp.vibrate.long())}>{t.vibrate}</Button>
+        <Output result={buzzed} />
+      </Card>
+      <Card method="screen.keepOn" note={t.keepOnNote}>
+        <Button
+          result={kept}
+          onClick={() =>
+            keep(async () => {
+              await fp.screen.keepOn(!on);
+              setOn(!on);
+            })
+          }
+        >
+          {on ? t.keepOff : t.keepOn}
+        </Button>
+        <Output result={kept} />
+      </Card>
+      <Card method="DeviceMotionEvent" web note={t.motionNote}>
+        {listening ? (
+          <button className="action quiet" onClick={stopMotion}>{t.stop}</button>
+        ) : (
+          <Button result={asked} onClick={startMotion}>{t.start}</Button>
+        )}
+        <Output result={asked} />
+        {listening &&
+          (motion ? (
+            <div className="out">
+              <pre>{`${t.rotation}\nα${fixed(motion.rotation.alpha)}  β${fixed(motion.rotation.beta)}  γ${fixed(motion.rotation.gamma)}\n\n${t.gravity}\nx${fixed(motion.gravity.x)}  y${fixed(motion.gravity.y)}  z${fixed(motion.gravity.z)}`}</pre>
+            </div>
+          ) : (
+            <div className="out waiting">{t.noMotion}</div>
+          ))}
       </Card>
     </Section>
   );

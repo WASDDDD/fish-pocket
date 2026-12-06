@@ -79,6 +79,35 @@
     };
   }
 
+  // What `photos.save` takes, as a Blob: a Blob or File, a canvas, or a URL (`data:`, `blob:`, a
+  // file of the app, or the network).
+  function blobOf(source) {
+    if (source instanceof Blob) return Promise.resolve(source);
+    if (typeof HTMLCanvasElement !== 'undefined' && source instanceof HTMLCanvasElement) {
+      return new Promise(function (resolve, reject) {
+        source.toBlob(function (blob) { blob ? resolve(blob) : reject(FishPocketError('invalid-argument', 'the canvas has nothing to save')); }, 'image/png');
+      });
+    }
+    if (typeof source === 'string' && source) {
+      return fetch(source).then(function (response) {
+        if (!response.ok) throw FishPocketError('invalid-argument', 'could not read ' + source + ' (' + response.status + ')');
+        return response.blob();
+      }, function (e) {
+        throw FishPocketError('invalid-argument', 'could not read ' + source + ': ' + String((e && e.message) || e));
+      });
+    }
+    return Promise.reject(FishPocketError('invalid-argument', 'save takes a Blob, a File, a canvas or a URL'));
+  }
+
+  function base64Of(blob) {
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onload = function () { resolve(String(reader.result).replace(/^data:[^,]*,/, '')); };
+      reader.onerror = function () { reject(FishPocketError('failed', 'could not read the file')); };
+      reader.readAsDataURL(blob);
+    });
+  }
+
   var requests = 0;
   function requestId() { return Date.now().toString(36) + '-' + (++requests).toString(36) + '-' + Math.random().toString(36).slice(2, 8); }
 
@@ -167,6 +196,25 @@
       // The app's scanner over the page: `{text, format}`, or null when the user closes it.
       scanCode: function () { return call('camera.scanCode', {}); },
     },
+    photos: {
+      // Save a picture or a video into the user's photo library: a Blob or File, a canvas, or a
+      // URL. `{saved: true}`. Needs `permissions.photos` in app.json.
+      save: function (source) {
+        return blobOf(source).then(function (blob) {
+          return base64Of(blob).then(function (data) { return call('photos.save', { data: data, type: blob.type || '' }); });
+        });
+      },
+    },
+    vibrate: {
+      // A tap felt in the hand: 'light', 'medium' (the default) or 'heavy'.
+      short: function (style) { return call('vibrate.short', { style: typeof style === 'string' ? style : 'medium' }).then(function () {}); },
+      // The phone's long buzz, under half a second.
+      long: function () { return call('vibrate.long', {}).then(function () {}); },
+    },
+    screen: {
+      // Keep the screen on while the app is open (true), or let it sleep again (false).
+      keepOn: function (on) { return call('screen.keepOn', { on: on !== false }).then(function () {}); },
+    },
   };
 
   // The web's own way to ask for the position goes through the same card as location.getCurrent.
@@ -200,5 +248,8 @@
   Object.freeze(fishpocket.location);
   Object.freeze(fishpocket.calendar);
   Object.freeze(fishpocket.camera);
+  Object.freeze(fishpocket.photos);
+  Object.freeze(fishpocket.vibrate);
+  Object.freeze(fishpocket.screen);
   Object.defineProperty(window, 'fishpocket', { value: Object.freeze(fishpocket), enumerable: true });
 })();

@@ -88,7 +88,11 @@ struct NativeAuditEntry: Identifiable {
 
     /// 「日历 · 读取事件」。文案查不到就退回原始 id，这样新能力不会显示成空白。
     var title: String {
-        let name = capability == "camera" ? String(localized: "相机") : NativeCapability.all.first { $0.id == capability }?.title ?? capability
+        let name = switch capability {
+        case "camera": String(localized: "相机")
+        case "microphone": String(localized: "麦克风")
+        default: NativeCapability.all.first { $0.id == capability }?.title ?? capability
+        }
         return "\(name) · \(operationName)"
     }
 
@@ -108,6 +112,8 @@ struct NativeAuditEntry: Identifiable {
         case ("notify", "pending"): return String(localized: "查看待发提醒")
         case ("location", "current"): return String(localized: "读取当前位置")
         case ("camera", "feed"): return String(localized: "打开相机画面")
+        case ("microphone", "feed"): return String(localized: "打开麦克风")
+        case ("photos", "save"): return String(localized: "存到相册")
         default: return op
         }
     }

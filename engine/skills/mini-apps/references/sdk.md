@@ -18,7 +18,7 @@
 ```
 
 - `sdk`: the version the app was written for. Always `"1.0"` for now. A Fish Pocket older than that shows an update screen instead of the app.
-- `permissions`: each capability the app uses, with one sentence the user reads on the card that asks them (in the user's language; or `{"zh-Hans": …, "en": …}` by language). `location` for `location.getCurrent` and `navigator.geolocation`; `calendar` for `calendar.getEvents`; `camera` for `getUserMedia` video. `calendar.addEvent` and `camera.scanCode` need none: the user sees the system's editor or the scanner and decides there.
+- `permissions`: each capability the app uses, with one sentence the user reads on the card that asks them (in the user's language; or `{"zh-Hans": …, "en": …}` by language). `location` for `location.getCurrent` and `navigator.geolocation`; `calendar` for `calendar.getEvents`; `camera` for `getUserMedia` video; `microphone` for `getUserMedia` audio; `photos` for `photos.save`. `calendar.addEvent` and `camera.scanCode` need none: the user sees the system's editor or the scanner and decides there. Vibration, keeping the screen on and the motion sensors need none either.
 
 ## Calling
 
@@ -76,9 +76,25 @@ The messages go to you, in conversations of the app's own, kept apart from the u
 ## camera
 
 - `camera.scanCode()`: the scanner over the app: `{text, format}` for the first QR code or barcode it reads, `null` when the user closes it. `format` is like `qr`, `ean13`. It only reads codes; it does not take photos. The first time, iOS asks whether Fish Pocket may use the camera; a no throws `denied`.
-- `navigator.mediaDevices.getUserMedia({video: true})` works after the card. Audio is not available. To take a picture from it, draw the `<video>` onto a `<canvas>` and use `canvas.toBlob`.
+- `navigator.mediaDevices.getUserMedia({video: true})` works after the card. To take a picture from it, draw the `<video>` onto a `<canvas>` and use `canvas.toBlob`.
+
+## microphone
+
+- `navigator.mediaDevices.getUserMedia({audio: true})` works after the card. Asking for `{video: true, audio: true}` needs both `camera` and `microphone`, and both cards come first. Record with `MediaRecorder` (on iOS it records `audio/mp4`), or measure the level with Web Audio's `AnalyserNode`. During a Fish Pocket voice call it is refused (`NotAllowedError`). Stop the tracks when done, so the microphone is let go.
+
+## photos
+
+- `photos.save(source)`: saves one picture or video into the user's photo library. `source` is a `Blob` or `File`, a `<canvas>` (saved as PNG), or a URL the page can fetch (`data:`, `blob:`, a file of the app). `{saved: true}`, or `null` when the user turns it down at Fish Pocket's confirmation (shown only if they set photo writes to ask first). Pictures are any format iOS opens (JPEG, PNG, HEIC, GIF, WebP); SVG is not one, so draw it onto a canvas first. Videos are `video/*` blobs (MP4, MOV). At most 50 MB. The app cannot read the library: to let the user pick photos, use `<input type="file">` (below).
+
+## device
+
+- `vibrate.short(style)`: one tap of haptic feedback: `'light'`, `'medium'` (the default) or `'heavy'`. For a press, a hit in a game, a step done.
+- `vibrate.long()`: one long vibration, about 0.4 s, like a call coming in. Keep it for what the user must notice.
+- Neither throws on a device without a vibration motor (iPad); nothing happens.
+- `screen.keepOn(on)`: `true` keeps the screen from dimming and locking while the app is open (a timer, a recipe, a game watched without touching); `false` lets it sleep again. It ends by itself when the app closes or reloads.
+- Motion sensors: `DeviceMotionEvent` and `DeviceOrientationEvent`, nothing to declare. On iOS, call `DeviceMotionEvent.requestPermission()` from a tap first; in Fish Pocket it resolves `'granted'` without asking. Then listen for `devicemotion` (`rotationRate` from the gyroscope in degrees per second, `acceleration` and `accelerationIncludingGravity` in m/s²) or `deviceorientation` (`alpha`, `beta`, `gamma` in degrees).
 
 ## Not in the SDK
 
 - Photos and files: `<input type="file" accept="image/*">` opens the system's picker, no permission needed. Add `capture="environment"` (or `"user"`) to open the system camera directly and take one photo; also no permission, the app gets only the photo the user keeps.
-- Notifications, the microphone, contacts, health and the rest of the phone: not available to an app. Ask the user to have you do it instead.
+- Notifications, contacts, health and the rest of the phone: not available to an app. Ask the user to have you do it instead.

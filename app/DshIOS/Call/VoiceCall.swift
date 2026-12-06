@@ -259,7 +259,6 @@ final class VoiceCall {
     @ObservationIgnored private var idleWatch: Task<Void, Never>?
     /// The last time the user was heard, or did something, or she was busy.
     @ObservationIgnored private var lastActivity = Date()
-    @ObservationIgnored private var idleTimerWas = false
     /// The system has the audio (a phone call, Siri, an alarm): nothing is heard or played.
     @ObservationIgnored private var pausedBySystem = false
     /// What the user is saying, or said last (for the diagnostics).
@@ -303,8 +302,7 @@ final class VoiceCall {
         }
         ReadAloud.shared.stop()
         BackgroundKeeper.shared.setCallActive(true)
-        idleTimerWas = UIApplication.shared.isIdleTimerDisabled
-        UIApplication.shared.isIdleTimerDisabled = true
+        ScreenAwake.hold("call")
 
         let session = app.localSessions.acquire(sessionId) { [app, sessionId] in
             let model = SessionModel(sessionId: sessionId, app: app)
@@ -438,7 +436,7 @@ final class VoiceCall {
         }
         levels.input = 0
         levels.output = 0
-        UIApplication.shared.isIdleTimerDisabled = idleTimerWas
+        ScreenAwake.release("call")
         BackgroundKeeper.shared.setCallActive(false)
         endActivity()
     }

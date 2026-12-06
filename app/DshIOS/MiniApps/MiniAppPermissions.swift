@@ -1,7 +1,11 @@
+import AudioToolbox
 import AVFoundation
 import CoreLocation
 import EventKit
+import ImageIO
+import Photos
 import SwiftUI
+import UniformTypeIdentifiers
 import VisionKit
 import WebKit
 
@@ -9,7 +13,7 @@ import WebKit
 /// (`permissions`, with its reason); the first time it uses one, the app's own card asks the user,
 /// and the answer is kept for that app. Whoever wrote the app, the user's own agent included.
 enum MiniAppPermission: String, CaseIterable, Identifiable {
-    case location, calendar, camera
+    case location, calendar, camera, microphone, photos
 
     var id: String { rawValue }
 
@@ -18,6 +22,8 @@ enum MiniAppPermission: String, CaseIterable, Identifiable {
         case .location: String(localized: "位置")
         case .calendar: String(localized: "日历")
         case .camera: String(localized: "相机")
+        case .microphone: String(localized: "麦克风")
+        case .photos: String(localized: "存到相册")
         }
     }
 
@@ -26,6 +32,8 @@ enum MiniAppPermission: String, CaseIterable, Identifiable {
         case .location: "location.fill"
         case .calendar: "calendar"
         case .camera: "camera.fill"
+        case .microphone: "mic.fill"
+        case .photos: "photo.badge.plus"
         }
     }
 
@@ -35,6 +43,8 @@ enum MiniAppPermission: String, CaseIterable, Identifiable {
         case .location: String(localized: "「\(app.name)」想知道你的位置")
         case .calendar: String(localized: "「\(app.name)」想读取你的日程")
         case .camera: String(localized: "「\(app.name)」想使用相机")
+        case .microphone: String(localized: "「\(app.name)」想使用麦克风")
+        case .photos: String(localized: "「\(app.name)」想把图片存到你的相册")
         }
     }
 
@@ -44,6 +54,8 @@ enum MiniAppPermission: String, CaseIterable, Identifiable {
         case .location: String(localized: "允许后，它每次用到时可以取一次你现在的位置，不会持续跟踪。")
         case .calendar: String(localized: "允许后，它可以读取你日历里的日程，包括标题、时间、地点和备注。")
         case .camera: String(localized: "允许后，它可以在页面里打开相机，看到相机拍到的画面。")
+        case .microphone: String(localized: "允许后，它可以在页面里打开麦克风，听到并录下你说的话。")
+        case .photos: String(localized: "允许后，它可以把图片和视频存进你的相册，但看不到相册里原有的照片。")
         }
     }
 }
@@ -145,6 +157,25 @@ enum MiniAppNative {
             }
             guard let found = try await MiniAppScanner.scan(from: page?.webView) else { return .null }
             return ["text": .string(found.text), "format": .string(found.format)]
+        case "photos.save":
+            return try await save(args, app: app, page: page)
+        case "vibrate.short":
+            let style: UIImpactFeedbackGenerator.FeedbackStyle
+            switch args["style"].string ?? "medium" {
+            case "light": style = .light
+            case "medium": style = .medium
+            case "heavy": style = .heavy
+            default: throw MiniAppSDKError("invalid-argument", "The style is 'light', 'medium' or 'heavy'.")
+            }
+            UIImpactFeedbackGenerator(style: style).impactOccurred()
+            return .null
+        case "vibrate.long":
+            AudioServicesPlaySystemSound(kSystemSoundID_Vibrate)
+            return .null
+        case "screen.keepOn":
+            guard let page else { throw MiniAppSDKError("unavailable", "The app is not on screen.") }
+            page.keepScreenOn(args["on"].bool ?? true)
+            return .null
         default:
             throw MiniAppSDKError("unsupported", "fishpocket.\(method) is not in this version of Fish Pocket.")
         }
@@ -193,6 +224,19 @@ enum MiniAppNative {
             case .notDetermined: guard await AVCaptureDevice.requestAccess(for: .video) else { throw refused }
             default: throw refused
             }
+        case .microphone:
+            switch AVAudioApplication.shared.recordPermission {
+            case .granted: return
+            case .undetermined: guard await AVAudioApplication.requestRecordPermission() else { throw refused }
+            default: throw refused
+            }
+        case .photos:
+            // Add-only: saving needs no look at the photos already there.
+            switch PHPhotoLibrary.authorizationStatus(for: .addOnly) {
+            case .authorized, .limited: return
+            case .notDetermined: guard await PHPhotoLibrary.requestAuthorization(for: .addOnly) == .authorized else { throw refused }
+            default: throw refused
+            }
         }
     }
 
@@ -238,15 +282,71 @@ enum MiniAppNative {
         }
     }
 
-    /// The page's own camera (`getUserMedia`), video only, after the card. Recorded as a use.
-    static func allowCamera(app: MiniApp, page: MiniAppPage?) async -> Bool {
+    /// The page's own camera or microphone (`getUserMedia`), after the card for each. Recorded as
+    /// a use. Not the microphone during a voice call: the call is listening, and its echo canceller
+    /// works on the microphone as it alone set it up.
+    static func allowCapture(_ permissions: [MiniAppPermission], app: MiniApp, page: MiniAppPage?) async -> Bool {
+        if permissions.contains(.microphone), CallCenter.shared.active { return false }
         do {
-            try await authorize(.camera, app: app, page: page)
-            DshNativeAuditRecordFromApp("camera", "feed", source(app), "")
+            for permission in permissions {
+                try await authorize(permission, app: app, page: page)
+            }
+            for permission in permissions {
+                DshNativeAuditRecordFromApp(permission.rawValue, "feed", source(app), "")
+            }
             return true
         } catch {
             return false
         }
+    }
+
+    /// The most `photos.save` takes at once: it crosses from the page as text.
+    private static let saveLimit = 50 * 1024 * 1024
+
+    /// A picture or a video into the photo library, after the card and iOS's add-only question,
+    /// and the user's write policy for photos under 本机能力, as the agent's saves are.
+    private static func save(_ args: JSON, app: MiniApp, page: MiniAppPage?) async throws -> JSON {
+        guard let encoded = args["data"].string, let data = Data(base64Encoded: encoded), !data.isEmpty else {
+            throw MiniAppSDKError("invalid-argument", "There is nothing to save.")
+        }
+        guard data.count <= saveLimit else {
+            throw MiniAppSDKError("too-large", "At most 50 MB can be saved at a time.")
+        }
+        let type = args["type"].string ?? ""
+        let video = type.hasPrefix("video/")
+        if !video {
+            guard let source = CGImageSourceCreateWithData(data as CFData, nil), CGImageSourceGetCount(source) > 0 else {
+                throw MiniAppSDKError("invalid-argument", "Only pictures and videos can be saved; draw an SVG onto a canvas first.")
+            }
+        }
+        try await authorize(.photos, app: app, page: page)
+        let summary = "\(type.isEmpty ? "image" : type) · \(ByteCountFormatter.string(fromByteCount: Int64(data.count), countStyle: .file))"
+        let go: Bool = try await withCheckedThrowingContinuation { continuation in
+            DshNativeConfirmWrite("photos", "save", summary, false) { ok, error in
+                if let error { continuation.resume(throwing: MiniAppSDKError("denied", error)) }
+                else { continuation.resume(returning: ok) }
+            }
+        }
+        guard go else { return .null }
+        var file: URL?
+        if video {
+            let ext = UTType(mimeType: type)?.preferredFilenameExtension ?? "mp4"
+            let url = FileManager.default.temporaryDirectory.appendingPathComponent("miniapp-\(UUID().uuidString).\(ext)")
+            try data.write(to: url)
+            file = url
+        }
+        defer { if let file { try? FileManager.default.removeItem(at: file) } }
+        do {
+            try await PHPhotoLibrary.shared().performChanges {
+                let request = PHAssetCreationRequest.forAsset()
+                if let file { request.addResource(with: .video, fileURL: file, options: nil) }
+                else { request.addResource(with: .photo, data: data, options: nil) }
+            }
+        } catch {
+            throw MiniAppSDKError("failed", "The photo library did not take it: \(error.localizedDescription)")
+        }
+        DshNativeAuditRecordFromApp("photos", "save", source(app), summary)
+        return ["saved": true]
     }
 }
 

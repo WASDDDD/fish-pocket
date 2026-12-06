@@ -226,8 +226,16 @@ final class MiniAppPage {
     func reload() {
         errors = []
         error = nil
+        keepScreenOn(false)
         webView?.reload()
     }
+
+    /// `screen.keepOn`, until the page asks otherwise, reloads or closes.
+    func keepScreenOn(_ on: Bool) {
+        if on { ScreenAwake.hold(screenHolder) } else { ScreenAwake.release(screenHolder) }
+    }
+
+    @ObservationIgnored private let screenHolder = "miniapp-\(UUID().uuidString)"
 }
 
 /// The app's page in a web view of its own: its own storage, nothing of the user's sign-ins,
@@ -277,6 +285,7 @@ private struct MiniAppWebView: UIViewRepresentable {
         view.configuration.userContentController.removeScriptMessageHandler(forName: MiniAppServer.messageName)
         view.configuration.userContentController.removeScriptMessageHandler(forName: MiniAppBridge.name, contentWorld: .page)
         coordinator.bridge.stopWatching()
+        coordinator.messages.page?.keepScreenOn(false)
     }
 
     /// In a frame inside the page, `navigator.geolocation` that always says no.
@@ -343,17 +352,33 @@ private struct MiniAppWebView: UIViewRepresentable {
             MainActor.assumeIsolated { messages.page?.report(error.localizedDescription) }
         }
 
-        /// The camera, for the page itself and an app that declared it, after the app's card; never
-        /// the microphone, and nothing for a frame inside the page.
+        /// The camera and the microphone, for the page itself and an app that declared them, after
+        /// the app's card for each; nothing for a frame inside the page.
         func webView(_ webView: WKWebView, requestMediaCapturePermissionFor origin: WKSecurityOrigin, initiatedByFrame frame: WKFrameInfo, type: WKMediaCaptureType, decisionHandler: @escaping @MainActor (WKPermissionDecision) -> Void) {
-            guard type == .camera, frame.isMainFrame, origin.protocol == MiniAppServer.scheme, origin.host == appId,
-                  app.permissions[MiniAppPermission.camera.rawValue] != nil else {
+            let needs: [MiniAppPermission]
+            switch type {
+            case .camera: needs = [.camera]
+            case .microphone: needs = [.microphone]
+            case .cameraAndMicrophone: needs = [.camera, .microphone]
+            @unknown default: needs = []
+            }
+            guard !needs.isEmpty, frame.isMainFrame, origin.protocol == MiniAppServer.scheme, origin.host == appId,
+                  needs.allSatisfy({ app.permissions[$0.rawValue] != nil }) else {
                 return decisionHandler(.deny)
             }
             let page = messages.page
             Task { @MainActor [app] in
-                decisionHandler(await MiniAppNative.allowCamera(app: app, page: page) ? .grant : .deny)
+                decisionHandler(await MiniAppNative.allowCapture(needs, app: app, page: page) ? .grant : .deny)
             }
+        }
+
+        /// Motion and orientation (`DeviceMotionEvent`), for the page itself, without a card: iOS
+        /// asks nothing of an app for the gyroscope either, and WebKit's own question would name
+        /// the page's address, not the app.
+        func webView(_ webView: WKWebView, requestDeviceOrientationAndMotionPermissionFor origin: WKSecurityOrigin, initiatedByFrame frame: WKFrameInfo, decisionHandler: @escaping @MainActor (WKPermissionDecision) -> Void) {
+            // WebKit passes an empty `origin` here for the app's own scheme; the frame's own origin is right.
+            let own = frame.isMainFrame && frame.securityOrigin.protocol == MiniAppServer.scheme && frame.securityOrigin.host == appId
+            decisionHandler(own ? .grant : .deny)
         }
 
         func webView(_ webView: WKWebView, runJavaScriptAlertPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping @MainActor () -> Void) {

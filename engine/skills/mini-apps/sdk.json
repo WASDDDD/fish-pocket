@@ -14,11 +14,17 @@
     "location.getCurrent": { "since": "1.0", "kind": "native", "permission": "location" },
     "calendar.getEvents": { "since": "1.0", "kind": "native", "permission": "calendar" },
     "calendar.addEvent": { "since": "1.0", "kind": "native" },
-    "camera.scanCode": { "since": "1.0", "kind": "native" }
+    "camera.scanCode": { "since": "1.0", "kind": "native" },
+    "photos.save": { "since": "1.0", "kind": "native", "permission": "photos" },
+    "vibrate.short": { "since": "1.0", "kind": "native" },
+    "vibrate.long": { "since": "1.0", "kind": "native" },
+    "screen.keepOn": { "since": "1.0", "kind": "native" }
   },
   "web": {
     "navigator.geolocation": { "permission": "location" },
-    "getUserMedia": { "permission": "camera" }
+    "getUserMedia({video})": { "permission": "camera" },
+    "getUserMedia({audio})": { "permission": "microphone" },
+    "DeviceMotionEvent": {}
   },
-  "permissions": ["location", "calendar", "camera"]
+  "permissions": ["location", "calendar", "camera", "microphone", "photos"]
 }

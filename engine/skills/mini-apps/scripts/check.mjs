@@ -177,7 +177,13 @@ function checkSdk() {
       if (new RegExp(`\\b${space}\\s*\\.\\s*${call}\\b`).test(text)) need(method.permission, `fishpocket.${name}`, file);
     }
     if (/\bnavigator\s*\.\s*geolocation\b/.test(text)) need(sdk.web['navigator.geolocation'].permission, 'navigator.geolocation', file);
-    if (/\bgetUserMedia\b/.test(text)) need(sdk.web.getUserMedia.permission, 'getUserMedia', file);
+    // getUserMedia: `audio:` asks for the microphone, `video:` (or neither, seen here) the camera.
+    if (/\bgetUserMedia\b/.test(text)) {
+      const audio = /\baudio\s*:\s*(true|\{)/.test(text);
+      const video = /\bvideo\s*:\s*(true|\{)/.test(text);
+      if (audio) need(sdk.web['getUserMedia({audio})'].permission, 'getUserMedia with audio', file);
+      if (video || !audio) need(sdk.web['getUserMedia({video})'].permission, 'getUserMedia with video', file);
+    }
   }
   for (const [name, file] of used) {
     const method = sdk.methods[name];
