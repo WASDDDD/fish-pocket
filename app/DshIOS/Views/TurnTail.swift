@@ -95,8 +95,6 @@ struct SelectTextSheet: View {
     var markdown = false
     /// Offered on the selection's menu (the web's 「引用文本」); nil where nothing can be sent.
     var quote: ((String) -> Void)?
-    /// 「批注」, in a Bot's chat (ds-bot's text annotation): its own sheet takes this one's place.
-    var annotate: ((String) -> Void)?
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
 
@@ -105,8 +103,7 @@ struct SelectTextSheet: View {
             SelectableTextView(
                 text: markdown ? RenderedText.document(text, dark: colorScheme == .dark)
                     : RenderedText.plain(text, .init(font: RenderedText.font(.body), color: UIColor(Palette.ink), lineSpacing: 4, dark: colorScheme == .dark)),
-                quote: quote.map { quote in { quote($0); dismiss() } },
-                annotate: annotate
+                quote: quote.map { quote in { quote($0); dismiss() } }
             )
             .background(Palette.background)
             .navigationTitle("选择文本")
@@ -120,7 +117,6 @@ struct SelectTextSheet: View {
 private struct SelectableTextView: UIViewRepresentable {
     let text: NSAttributedString
     var quote: ((String) -> Void)?
-    var annotate: ((String) -> Void)?
 
     func makeCoordinator() -> Coordinator { Coordinator() }
 
@@ -137,82 +133,16 @@ private struct SelectableTextView: UIViewRepresentable {
 
     func updateUIView(_ view: PickingTextView, context: Context) {
         context.coordinator.quote = quote
-        context.coordinator.annotate = annotate
         if !view.attributedText.isEqual(to: text) { view.attributedText = text }
     }
 
     final class Coordinator: NSObject, UITextViewDelegate {
         var quote: ((String) -> Void)?
-        var annotate: ((String) -> Void)?
 
         func textView(_ textView: UITextView, editMenuForTextIn range: NSRange, suggestedActions: [UIMenuElement]) -> UIMenu? {
             guard let view = textView as? PickingTextView, range.length > 0 else { return nil }
-            return UIMenu(children: view.quoteActions(quote: quote, annotate: annotate) + suggestedActions)
+            return UIMenu(children: view.quoteActions(quote: quote) + suggestedActions)
         }
-    }
-}
-
-/// 「批注」 (ds-bot's text annotation, in a Bot's chat and a group): the quote with a note of the
-/// user's under it, put in the input or sent at once.
-struct AnnotateSheet: View {
-    let quote: String
-    /// Into the input: the quote above it, the note in its text.
-    let add: (String) -> Void
-    let send: (String) -> Void
-    @State private var note = ""
-    @FocusState private var focused: Bool
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        NavigationStack {
-            VStack(alignment: .leading, spacing: 14) {
-                HStack(alignment: .top, spacing: 8) {
-                    RoundedRectangle(cornerRadius: 1.5).fill(Palette.stroke).frame(width: 3)
-                    ViewThatFits(in: .vertical) {
-                        quoted
-                        ScrollView { quoted }
-                    }
-                }
-                .frame(maxHeight: 110, alignment: .top)
-                .fixedSize(horizontal: false, vertical: true)
-                TextField("写下批注…", text: $note, axis: .vertical)
-                    .lineLimit(3...8)
-                    .focused($focused)
-                    .padding(12)
-                    .background(Palette.field, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                HStack(spacing: 10) {
-                    Button("添加") {
-                        add(note)
-                        dismiss()
-                    }
-                    .buttonStyle(.capsule(.secondary, height: 44))
-                    Button("发送") {
-                        send(note)
-                        dismiss()
-                    }
-                    .buttonStyle(.capsule(.primary, height: 44))
-                }
-            }
-            .padding(EdgeInsets(top: 8, leading: 20, bottom: 20, trailing: 20))
-            .frame(maxHeight: .infinity, alignment: .top)
-            .navigationTitle("批注引用")
-            .navigationBarTitleDisplayMode(.inline)
-            .closeButton(dismiss)
-            .onAppear { focused = true }
-        }
-        // One height: with the keyboard up, a medium sheet is lifted to large and back as it settles.
-        .presentationDetents([.large])
-        .presentationDragIndicator(.visible)
-        .presentationCornerRadius(36)
-        .presentationBackground(Palette.background)
-    }
-
-    private var quoted: some View {
-        Text(quote)
-            .font(.callout)
-            .foregroundStyle(Palette.secondary)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .fixedSize(horizontal: false, vertical: true)
     }
 }
 

@@ -349,9 +349,6 @@ struct RemoteConversationView: View {
             TurnUsageSheet(usage: usage)
         case .detail(.text(let text, let markdown)):
             SelectTextSheet(text: text, markdown: markdown, quote: quoteAction(model))
-        case .detail(.annotate):
-            // 「批注」 is a Bot's: not offered here.
-            EmptyView()
         }
     }
 }

@@ -194,7 +194,9 @@ struct ConversationView: View {
                 TimelineRows {
                     TimelineList(model: model)
                         .modifier(LinkOpening())
-                        .environment(\.inlineSelection, inlineSelection)
+                        // Picking text from a message in place is an ordinary conversation's: in a
+                        // Bot's chat or a group a message is answered whole, from its long press.
+                        .environment(\.inlineSelection, bot == nil ? inlineSelection : nil)
                     TimelineFoot(sessionId: sessionId, roomId: roomId, showsJobs: hasTools, jobs: jobs, browserShown: browserBeside, chips: !blank && (hasTools || roomId != nil)).id(Self.bottomId)
                 }
             }
@@ -436,7 +438,6 @@ struct ConversationView: View {
                 Task { await app.fork(session: sessionId, atSeq: model.forkBoundary(turn: turn), from: .turn) }
             },
             quote: quoteAction(model),
-            annotate: annotateAction(model),
             revealQuestion: { deferred.remove("q-\($0)") },
             present: { present($0, model) }
         )))
@@ -612,12 +613,6 @@ struct ConversationView: View {
     private func present(_ item: TimelineDetail, _ model: SessionModel) {
         deferred.formUnion(interactions(model).map(\.id))
         detail = item
-    }
-
-    /// 「批注」 in a Bot's chat and a group, as ds-bot's own window offers it beside 「引用」.
-    private func annotateAction(_ model: SessionModel) -> ((String) -> Void)? {
-        guard bot != nil, quoteAction(model) != nil else { return nil }
-        return { text in present(.annotate(text), model) }
     }
 
     /// Quoting puts text in the draft (`MessageQuotes`): not offered where there is no input.
@@ -798,19 +793,7 @@ struct ConversationView: View {
         case .detail(.usage(let usage)):
             TurnUsageSheet(usage: usage)
         case .detail(.text(let text, let markdown)):
-            SelectTextSheet(text: text, markdown: markdown, quote: quoteAction(model), annotate: annotateAction(model))
-        case .detail(.annotate(let text)):
-            AnnotateSheet(quote: text) { note in
-                model.composer.addQuote(text)
-                let note = note.trimmingCharacters(in: .whitespacesAndNewlines)
-                if !note.isEmpty {
-                    let draft = model.composer.text.trimmingCharacters(in: .whitespacesAndNewlines)
-                    model.composer.text = draft.isEmpty ? note : draft + "\n\n" + note
-                }
-            } send: { note in
-                model.composer.send(prompt: MessageQuotes.compose(quotes: [text], text: note))
-                Haptics.tap()
-            }
+            SelectTextSheet(text: text, markdown: markdown, quote: quoteAction(model))
         }
     }
 
@@ -1031,8 +1014,6 @@ struct ConversationActions: Equatable {
         var fork: (Int) -> Void = { _ in }
         /// Quote text into the composer (`MessageQuotes`); nil where nothing can be sent (a read-only child).
         var quote: ((String) -> Void)?
-        /// 「批注」 on picked text: a Bot's chat and a group only, as in ds-bot's window.
-        var annotate: ((String) -> Void)?
         /// Bring a question swiped away back up, from its tool row.
         var revealQuestion: (String) -> Void = { _ in }
         /// Open what a row holds in the conversation's sheet.
@@ -1084,8 +1065,6 @@ enum TimelineDetail: Identifiable {
     case usage(TurnUsage)
     /// 「选择文本」: a reply's Markdown is shown laid out, a user's message as written.
     case text(String, markdown: Bool = false)
-    /// 「批注」 on a quote.
-    case annotate(String)
 
     var id: String {
         switch self {
@@ -1093,7 +1072,6 @@ enum TimelineDetail: Identifiable {
         case .reasoning(let id, _): "reasoning-\(id)"
         case .usage: "usage"
         case .text: "text"
-        case .annotate: "annotate"
         }
     }
 }

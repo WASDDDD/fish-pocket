@@ -3,7 +3,8 @@ import UIKit
 
 /// Text picked out in place (#366): a double tap on a message turns its text into text views,
 /// the word under the finger selected, as a double tap does in any text on the phone; the
-/// selection's menu offers 「引用」 (and in a Bot's chat 「批注」, as ds-bot's own window does).
+/// selection's menu offers 「引用」. Not in a Bot's chat or a group: a member's word is answered
+/// whole there, from its long press (`ConversationView` gives them no `InlineSelection`).
 /// One message at a time: every other one stays drawn as `Text`, so a long conversation costs
 /// what it did before. A tap outside, or a tap that leaves nothing selected, turns it back.
 ///
@@ -370,7 +371,7 @@ struct PickableText: UIViewRepresentable {
 
         func textView(_ textView: UITextView, editMenuForTextIn range: NSRange, suggestedActions: [UIMenuElement]) -> UIMenu? {
             guard let view = textView as? PickingTextView else { return nil }
-            return UIMenu(children: view.quoteActions(quote: actions.quote, annotate: actions.annotate) + suggestedActions)
+            return UIMenu(children: view.quoteActions(quote: actions.quote) + suggestedActions)
         }
 
         func textViewDidChangeSelection(_ textView: UITextView) {
@@ -608,20 +609,14 @@ final class PickingTextView: UITextView, UIEditMenuInteractionDelegate, NSLayout
         UIPasteboard.general.string = writtenSelection
     }
 
-    /// 「引用」 and 「批注」 for what is selected; each lets the message go back to drawn text.
-    func quoteActions(quote: ((String) -> Void)?, annotate: ((String) -> Void)?) -> [UIMenuElement] {
+    /// 「引用」 for what is selected; it lets the message go back to drawn text.
+    func quoteActions(quote: ((String) -> Void)?) -> [UIMenuElement] {
         let text = writtenSelection
         guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return [] }
         var items: [UIMenuElement] = []
         if let quote {
             items.append(UIAction(title: String(localized: "引用"), image: UIImage(systemName: "quote.opening")) { [weak self] _ in
                 quote(text)
-                self?.selection?.clear()
-            })
-        }
-        if let annotate {
-            items.append(UIAction(title: String(localized: "批注"), image: UIImage(systemName: "square.and.pencil")) { [weak self] _ in
-                annotate(text)
                 self?.selection?.clear()
             })
         }
@@ -669,7 +664,7 @@ final class PickingTextView: UITextView, UIEditMenuInteractionDelegate, NSLayout
 
     func editMenuInteraction(_ interaction: UIEditMenuInteraction, menuFor configuration: UIEditMenuConfiguration, suggestedActions: [UIMenuElement]) -> UIMenu? {
         let actions = (delegate as? PickableText.Coordinator)?.actions
-        return UIMenu(children: quoteActions(quote: actions?.quote, annotate: actions?.annotate) + suggestedActions)
+        return UIMenu(children: quoteActions(quote: actions?.quote) + suggestedActions)
     }
 
     func editMenuInteraction(_ interaction: UIEditMenuInteraction, targetRectFor configuration: UIEditMenuConfiguration) -> CGRect {
