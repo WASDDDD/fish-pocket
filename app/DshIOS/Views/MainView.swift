@@ -207,6 +207,7 @@ struct MainView: View {
     /// Announcements are made once, so never under a sheet.
     private var canAnnounce: Bool {
         scenePhase == .active && onboarding == nil && sheet == nil && whatsNew == nil && !globalEdition
+            && !app.fishPocket.phonePrompt
     }
 
     /// The width's own layout, with the way into the plugin store.
@@ -362,7 +363,8 @@ struct MainView: View {
         }
         // The App Store's country, for the 国际版 row, even on a launch that announces something else.
         .task { await GlobalEditionOffer.shared.refresh() }
-        .task(id: canAnnounce) {
+        // Again once the account is read: whether it is asked for a phone number comes with it.
+        .task(id: [canAnnounce, app.fishPocket.phoneRequired]) {
             guard canAnnounce else { return }
             if let actions = NodeEngine.shared.takeRecoveryReport() {
                 recovered = actions
@@ -371,6 +373,11 @@ struct MainView: View {
             if let release = WhatsNew.take() {
                 newsShown = true
                 whatsNew = release
+                return
+            }
+            // Signed in from before, in a version that asks for a phone number: once per version.
+            if app.fishPocket.takePhonePrompt() {
+                app.fishPocket.phonePrompt = true
                 return
             }
             // The mainland edition with an App Store outside mainland China: once, Fish Pocket Global.
@@ -614,6 +621,7 @@ struct MainView: View {
         case "export": sheet = .dataExport
         case "wellbeing": sheet = .wellbeing
         case "topup": app.fishPocket.quotaPrompt = true
+        case "bindphone": app.fishPocket.phonePrompt = true
         case "miniapps": openMiniApps()
         case "todo": if usesTabs { tab = .todo } else { sheet = .todo }
         case "miniapp": MiniAppPresenter.open(UserDefaults.standard.string(forKey: "dshApp") ?? "")
@@ -711,6 +719,10 @@ struct MainView: View {
         // The Fish Pocket packs, opened from a conversation's out-of-balance card (QuotaNotice).
         .sheet(isPresented: Binding(get: { app.fishPocket.quotaPrompt }, set: { app.fishPocket.quotaPrompt = $0 })) {
             FishPocketTopUpSheet().sheetNotices()
+        }
+        // Binding a phone number: a conversation's card (PhoneRequiredNotice), or once after an update.
+        .sheet(isPresented: Binding(get: { app.fishPocket.phonePrompt }, set: { app.fishPocket.phonePrompt = $0 })) {
+            PhoneBindingSheet().sheetNotices()
         }
         .sheet(isPresented: $globalEdition) {
             if let page = AppStoreApp.globalPage { GlobalEditionSheet(page: page) }

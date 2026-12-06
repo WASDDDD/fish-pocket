@@ -97,6 +97,11 @@ final class FishPocketAccount {
         static let runtimeKey = "runtime-key"
     }
 
+    /// The app version this device's runtime key was issued to: a new version gets a new key once.
+    private static let runtimeKeyVersionKey = "fishPocketRuntimeKeyVersion"
+    /// The app version the binding page last came up by itself in.
+    private static let phonePromptVersionKey = "fishPocketPhonePromptVersion"
+
     struct User: Equatable {
         let uid: String
         let provider: String
@@ -112,10 +117,11 @@ final class FishPocketAccount {
             phoneMasked = json["phoneMasked"].string
         }
 
-        /// What identifies the account on screen.
+        /// What identifies the account on screen. A number bound to an Apple account
+        /// has its own row, so it names only accounts that signed in with it.
         var label: String {
             if let name, !name.isEmpty { return name }
-            if let phoneMasked { return phoneMasked }
+            if provider == "phone", let phoneMasked { return phoneMasked }
             if let email { return email }
             return provider == "apple" ? String(localized: "Apple 账号") : String(localized: "已登录")
         }
@@ -160,6 +166,12 @@ final class FishPocketAccount {
     private(set) var purchasing: String?
     /// The packs, about buying more: opened from a conversation's out-of-balance card.
     var quotaPrompt = false
+    /// The service wants a phone number on this account before it spends credits in this app
+    /// (`phoneRequired` of `GET /v1/me` and the sign-in replies). Buying, signing out and deleting
+    /// the account are never held up by it.
+    private(set) var phoneRequired = false
+    /// The binding page over the app: a conversation's card, or once after an update.
+    var phonePrompt = false
     var toast: String?
     /// The App Store's subscription page covers the app: a toast waits for it to close.
     var toastHeld = false
@@ -208,6 +220,10 @@ final class FishPocketAccount {
         }
         guard signedIn else { return }
         await ensureRuntimeKey()
+        // A key issued to an earlier version is replaced once: the service reads the version off the key.
+        if UserDefaults.standard.string(forKey: Self.runtimeKeyVersionKey) != FishPocketAPI.clientVersion {
+            try? await issueRuntimeKey()
+        }
         await refresh()
         for await unfinished in Transaction.unfinished { await handle(unfinished) }
     }
@@ -270,6 +286,9 @@ final class FishPocketAccount {
             throw error
         }
         user = User(reply["user"])
+        phoneRequired = reply["phoneRequired"].bool ?? false
+        // The page signed in on asks for the number right away (FishPocketPage): not again on the next launch.
+        if phoneRequired { UserDefaults.standard.set(FishPocketAPI.clientVersion, forKey: Self.phonePromptVersionKey) }
         signedIn = true
         await refresh()
         // A code typed while signing in goes in now, beside the sign-in: whatever comes of it, the
@@ -290,6 +309,7 @@ final class FishPocketAccount {
         }
         let previous = FishPocketKeychain.read(Stored.runtimeKey)
         FishPocketKeychain.write(Stored.runtimeKey, key)
+        UserDefaults.standard.set(FishPocketAPI.clientVersion, forKey: Self.runtimeKeyVersionKey)
         VolcSpeech.shared.reloadFishPocketKey()
         onRuntimeKeyChange?()
         _ = try? await engine.call("credentials/set", ["ref": .string(FishPocketAPI.runtimeKeyRef), "value": .string(key)])
@@ -328,11 +348,42 @@ final class FishPocketAccount {
     func refresh() async {
         guard signedIn, let reply = try? await authorized("GET", "v1/me") else { return }
         user = User(reply["user"])
+        phoneRequired = reply["phoneRequired"].bool ?? false
         balance = reply["balance"]["total"].int
         expiring = Self.soonestExpiring(reply["balance"]["buckets"].array)
         sandboxPurchases = reply["sandboxPurchases"].bool ?? false
         subscription = FishPocketSubscription(reply["subscription"])
         appAccountToken = reply["appAccountToken"].string.flatMap(UUID.init(uuidString:))
+    }
+
+    // MARK: Phone number
+
+    /// Whether this account shows its phone number with a way to bind or change it: the mainland
+    /// edition, for accounts signed in some other way than with a number.
+    var bindsPhone: Bool { Edition.isMainland && user.map { $0.provider != "phone" } ?? false }
+
+    /// The binding page by itself, once per app version: after signing in it comes from the page
+    /// signed in on, after an update from here.
+    func takePhonePrompt() -> Bool {
+        guard signedIn, phoneRequired,
+              UserDefaults.standard.string(forKey: Self.phonePromptVersionKey) != FishPocketAPI.clientVersion else { return false }
+        UserDefaults.standard.set(FishPocketAPI.clientVersion, forKey: Self.phonePromptVersionKey)
+        return true
+    }
+
+    /// Ask for a code to bind `phone` (E.164) to this account; returns when another may be requested.
+    func sendBindCode(_ phone: String) async throws -> Date {
+        let reply = try await authorized("POST", "v1/me/phone/code", body: ["phone": .string(phone)])
+        return reply["resendAt"].double.map { Date(timeIntervalSince1970: $0 / 1000) } ?? Date().addingTimeInterval(60)
+    }
+
+    /// Bind `phone` with the code sent to it, in place of the account's previous number.
+    func bindPhone(_ phone: String, code: String) async throws {
+        let reply = try await authorized("POST", "v1/me/phone", body: ["phone": .string(phone), "code": .string(code)])
+        if reply["user"]["uid"].string != nil { user = User(reply["user"]) }
+        phoneRequired = reply["phoneRequired"].bool ?? false
+        phonePrompt = false
+        toast = String(localized: "已绑定手机号")
     }
 
     /// Packs last for decades; what runs out within a year is a reward or a subscription month.
@@ -475,6 +526,9 @@ final class FishPocketAccount {
         subscription = nil
         appAccountToken = nil
         quotaPrompt = false
+        phoneRequired = false
+        phonePrompt = false
+        UserDefaults.standard.removeObject(forKey: Self.runtimeKeyVersionKey)
         _ = try? await engine.call("credentials/unset", ["ref": .string(FishPocketAPI.runtimeKeyRef)])
     }
 
