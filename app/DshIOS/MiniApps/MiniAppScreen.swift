@@ -147,7 +147,7 @@ struct MiniAppScreen: View {
             }
         }
         // The app's own question before it uses one of the phone's capabilities.
-        .sheet(item: Bindable(page).ask) { ask in
+        .cardSheet(item: Bindable(page).ask) { ask in
             MiniAppPermissionCard(ask: ask) { page.ask = nil }
         }
     }

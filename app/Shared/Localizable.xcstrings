@@ -117395,36 +117395,36 @@
         }
       }
     },
-    "这个 Mini App 没有声明要用位置、日历或相机。" : {
+    "这个 Mini App 没有声明需要你允许的能力。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This mini app hasn’t declared that it uses location, the calendar or the camera."
+            "value" : "This mini app hasn’t declared anything that needs your permission."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esta miniapp no ha declarado que use la ubicación, el calendario ni la cámara."
+            "value" : "Esta miniapp no ha declarado nada que necesite tu permiso."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このミニアプリは位置情報、カレンダー、カメラを使うと宣言していません。"
+            "value" : "このミニアプリは、許可が必要な機能を宣言していません。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 미니 앱은 위치, 캘린더, 카메라를 쓴다고 밝히지 않았어요."
+            "value" : "이 미니 앱은 허용이 필요한 기능을 선언하지 않았어요."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "這個 Mini App 沒有宣告要用位置、行事曆或相機。"
+            "value" : "這個 Mini App 沒有宣告需要你允許的能力。"
           }
         }
       }

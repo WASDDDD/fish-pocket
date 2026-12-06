@@ -425,7 +425,7 @@ struct MiniAppPermissionsView: View {
         List {
             if declared.isEmpty {
                 Section {
-                    Text("这个 Mini App 没有声明要用位置、日历或相机。")
+                    Text("这个 Mini App 没有声明需要你允许的能力。")
                         .foregroundStyle(Palette.secondary)
                 }
                 .groupedRow()
