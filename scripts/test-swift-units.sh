@@ -29,4 +29,5 @@ run BareLinksTests app/DshIOS/Core/BareLinks.swift
 run BottomDocksTests app/DshIOS/Core/BottomDocks.swift
 run CallFarewellTests app/DshIOS/Call/CallFarewell.swift
 run ThinkingLevelTests app/DshIOS/Models/ThinkingLevel.swift
+run DeviceOutcomeTests app/DshIOS/Core/JSON.swift app/DshIOS/Models/DeviceOutcome.swift
 TZ=America/New_York run_objc AlarmDateTests native/ios-native/caps_alarm.m

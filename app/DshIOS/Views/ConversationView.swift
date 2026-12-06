@@ -431,6 +431,7 @@ struct ConversationView: View {
                 Task { await app.fork(session: sessionId, atSeq: model.forkBoundary(turn: turn), from: .turn) }
             },
             quote: quoteAction(model),
+            send: quoteAction(model) == nil ? nil : { text in model.composer.send(prompt: text) },
             revealQuestion: { deferred.remove("q-\($0)") },
             present: { item in
                 // The timeline stays usable behind an approval: what is waiting steps aside, one tap away.
@@ -1005,6 +1006,8 @@ struct ConversationActions: Equatable {
         var fork: (Int) -> Void = { _ in }
         /// Quote text into the composer (`MessageQuotes`); nil where nothing can be sent (a read-only child).
         var quote: ((String) -> Void)?
+        /// Send a message as the user, as the composer does (a card's 「继续」); nil where nothing can be sent.
+        var send: ((String) -> Void)?
         /// Bring a question swiped away back up, from its tool row.
         var revealQuestion: (String) -> Void = { _ in }
         /// Open what a row holds in the conversation's sheet.
@@ -1686,6 +1689,10 @@ struct AssistantTurnView: View {
         // a tool call too, in order with what it did between, and never only inside the step line.
         // A group's own turns are left as they are: its members' replies are drawn from its rounds.
         let botWords = bot != nil && bot?.room != true && !inProgress
+        // What native commands did (`DeviceCards`): under their call while the work shows, else on
+        // their own like the pictures, or in order with a Bot's words. None in a group chat.
+        let cardsInline = !botReply && !quiet && showWork
+        let cardsApart = bot?.room != true && !cardsInline && !quiet
         if tailShown {
             VStack(alignment: .leading, spacing: 8) {
                 if botReply {
@@ -1725,7 +1732,7 @@ struct AssistantTurnView: View {
                         VStack(alignment: .leading, spacing: 0) {
                             ForEach(Array(blocks.prefix(finalStart).enumerated()), id: \.element.id) { index, block in
                                 if bot?.hides(block) != true, !(botWords && Self.isText(block)) {
-                                    BlockView(block: block, live: isLive(index)).equatable()
+                                    BlockView(block: block, live: isLive(index), deviceCards: bot?.room != true).equatable()
                                 }
                             }
                             if let bot, bot.showsThinking, let turn, finished { BotThinkingTime(turn: turn) }
@@ -1737,6 +1744,9 @@ struct AssistantTurnView: View {
                 // Pictures the turn made are what it was for: they stay out when its work folds away.
                 if !botReply, !quiet, !showWork {
                     ForEach(madePictures, id: \.id) { call in ImageGenCard(call: call, live: false) }
+                }
+                if cardsApart, !botWords {
+                    ForEach(deviceCalls, id: \.id) { call in DeviceCards(call: call) }
                 }
                 // In a Bot's chat: what it did while working, above its words; a card it ended on, below them.
                 if bot != nil && !quiet && !botWords { BotTurnEvents(blocks: Array(blocks.prefix(finalStart))) }
@@ -1750,7 +1760,9 @@ struct AssistantTurnView: View {
                                 switch block {
                                 case .text: BlockView(block: block, live: false).equatable()
                                 case .tool(let call) where pictures.contains(call.id): ImageGenCard(call: call, live: false)
-                                case .tool: BotTurnEvents(blocks: [block])
+                                case .tool(let call):
+                                    BotTurnEvents(blocks: [block])
+                                    if cardsApart, !call.device.isEmpty { DeviceCards(call: call) }
                                 default: EmptyView()
                                 }
                             }
@@ -1789,6 +1801,15 @@ struct AssistantTurnView: View {
                 }
             }
             .modifier(TurnMenu(enabled: finished, turn: turn, info: info, fallbackText: answerText, regeneratePrompt: regeneratePrompt))
+            .environment(\.hiddenDeviceCards, deviceCalls.isEmpty ? [] : DeviceCards.hidden(in: deviceCalls))
+        }
+    }
+
+    /// The calls of the work that ran native commands with something to show.
+    private var deviceCalls: [ToolCall] {
+        blocks.prefix(finalAnswerStart).compactMap { block in
+            if case .tool(let call) = block, !call.device.isEmpty { return call }
+            return nil
         }
     }
 
@@ -1932,6 +1953,8 @@ private struct BlockView: View, Equatable {
     let live: Bool
     /// In the closing message of a finished turn, which links file names (C-24).
     var closing = false
+    /// What native commands did shows under their call (`DeviceCards`); not in a group chat.
+    var deviceCards = true
 
     var body: some View {
         switch block {
@@ -1944,6 +1967,11 @@ private struct BlockView: View, Equatable {
                 VStack(alignment: .leading, spacing: 4) {
                     ToolCallView(call: call, live: live)
                     ImageGenCard(call: call, live: live)
+                }
+            } else if deviceCards, !call.device.isEmpty {
+                VStack(alignment: .leading, spacing: 4) {
+                    ToolCallView(call: call, live: live)
+                    DeviceCards(call: call).padding(.bottom, 6)
                 }
             } else {
                 ToolCallView(call: call, live: live)
