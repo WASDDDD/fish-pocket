@@ -158,6 +158,7 @@ input:focus, textarea:focus { box-shadow: 0 0 0 2px color-mix(in srgb, var(--acc
 
 .photos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .photos img { width: 100%; aspect-ratio: 1; border-radius: 8px; object-fit: cover; }
+.photos.one { grid-template-columns: 1fr 1fr; }
 
 .methods { display: flex; flex-direction: column; margin-top: 10px; padding: 4px 14px; border-radius: 18px; background: var(--surface); }
 .methods li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 0; border-top: 1px solid var(--hairline); }

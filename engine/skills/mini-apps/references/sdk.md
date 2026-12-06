@@ -56,7 +56,7 @@ Keep one key per thing the user keeps (`entries`, `settings`), not one per item:
 
 ## agent
 
-The messages go to you, in conversations of the app's own, kept apart from the user's session list and listed under the app's ··· menu. Each message starts with a line naming the app and its folder, so the agent knows where it came from.
+The messages go to you, in conversations of the app's own, kept apart from the user's session list and listed under the app's ··· menu. Each message ends with a line naming the app and its folder, so the agent knows where it came from.
 
 - `agent.run(prompt, {session, onProgress})`: sends the message and waits for the turn to end: `{session, reply}`, `reply` being the text of the answer's last part. Without `session` it starts a new conversation; with one this app started, it continues it. `onProgress(text, session)` gets the answer so far as it streams. A turn can take minutes; the page should show that it is waiting.
 - `agent.start(prompt, {session})`: sends it and returns `{session}` once the agent has it. The work goes on after the page closes. Use it for work whose result is written into the app's data (`.data`), which the page reads the next time it opens or through `onChange`.
@@ -75,10 +75,10 @@ The messages go to you, in conversations of the app's own, kept apart from the u
 
 ## camera
 
-- `camera.scanCode()`: the scanner over the app: `{text, format}` for the first QR code or barcode it reads, `null` when the user closes it. `format` is like `QR`, `EAN13`.
-- `navigator.mediaDevices.getUserMedia({video: true})` works after the card. Audio is not available.
+- `camera.scanCode()`: the scanner over the app: `{text, format}` for the first QR code or barcode it reads, `null` when the user closes it. `format` is like `qr`, `ean13`. It only reads codes; it does not take photos. The first time, iOS asks whether Fish Pocket may use the camera; a no throws `denied`.
+- `navigator.mediaDevices.getUserMedia({video: true})` works after the card. Audio is not available. To take a picture from it, draw the `<video>` onto a `<canvas>` and use `canvas.toBlob`.
 
 ## Not in the SDK
 
-- Photos and files: `<input type="file" accept="image/*">` opens the system's picker, no permission needed.
+- Photos and files: `<input type="file" accept="image/*">` opens the system's picker, no permission needed. Add `capture="environment"` (or `"user"`) to open the system camera directly and take one photo; also no permission, the app gets only the photo the user keeps.
 - Notifications, the microphone, contacts, health and the rest of the phone: not available to an app. Ask the user to have you do it instead.

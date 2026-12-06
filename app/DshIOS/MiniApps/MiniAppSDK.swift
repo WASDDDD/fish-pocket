@@ -65,11 +65,12 @@ enum MiniAppSDK {
     }
 
     /// Whether this device has a scanner (`camera.scanCode`): read once on the main thread, where
-    /// VisionKit answers, for the server's queue to use.
+    /// VisionKit answers, for the server's queue to use. Only what the device can do: whether the
+    /// camera may be used is asked at the call, so a no given later is a `denied`, not a missing method.
     nonisolated(unsafe) private(set) static var scannerAvailable = false
 
     @MainActor static func prepare() {
-        scannerAvailable = DataScannerViewController.isSupported && DataScannerViewController.isAvailable
+        scannerAvailable = DataScannerViewController.isSupported
     }
 
     /// What the page learns before its own scripts run: the version, and which methods it can call

@@ -345,20 +345,46 @@ function Calendar() {
 
 // MARK: camera and photos
 
+/// Pictures a card got: thumbnails, then what the page knows about each.
+function Pictures({ photos }) {
+  if (photos.length === 0) return null;
+  return (
+    <div className="out">
+      <div className={photos.length === 1 ? 'photos one' : 'photos'}>
+        {photos.map((photo) => (
+          <img key={photo.url} src={photo.url} alt={photo.name} />
+        ))}
+      </div>
+      <pre>{shown(photos.map(({ url, ...about }) => about))}</pre>
+    </div>
+  );
+}
+
+/// Pictures for `<img>`, let go when new ones come and when the page goes.
+function usePictures() {
+  const [photos, setPhotos] = useState([]);
+  useEffect(() => () => photos.forEach((photo) => URL.revokeObjectURL(photo.url)), [photos]);
+  const fromFiles = (event) => {
+    const files = [...event.target.files];
+    setPhotos(files.map((file) => ({ name: file.name, type: file.type, size: file.size, url: URL.createObjectURL(file) })));
+    event.target.value = '';
+  };
+  return [photos, setPhotos, fromFiles];
+}
+
 function Camera() {
   const [scanned, scan] = useCall();
   const [opened, open] = useCall();
   const [stream, setStream] = useState(null);
-  const [photos, setPhotos] = useState([]);
+  const [snapshot, setSnapshot] = usePictures();
+  const [taken, , fromCamera] = usePictures();
+  const [picked, , fromPicker] = usePictures();
   const video = useRef(null);
 
   useEffect(() => {
     if (video.current) video.current.srcObject = stream;
     return () => stream?.getTracks().forEach((track) => track.stop());
   }, [stream]);
-
-  // Pictures picked earlier are let go when new ones come, and when the page goes.
-  useEffect(() => () => photos.forEach((photo) => URL.revokeObjectURL(photo.url)), [photos]);
 
   const startCamera = () =>
     open(async () => {
@@ -370,10 +396,19 @@ function Camera() {
       });
     });
 
-  const pick = (event) => {
-    const files = [...event.target.files];
-    setPhotos(files.map((file) => ({ name: file.name, type: file.type, size: file.size, url: URL.createObjectURL(file) })));
-    event.target.value = '';
+  // The frame on screen, drawn onto a canvas and kept as a JPEG: how a page takes a picture itself.
+  const snap = () => {
+    const frame = video.current;
+    if (!frame?.videoWidth) return;
+    const canvas = document.createElement('canvas');
+    canvas.width = frame.videoWidth;
+    canvas.height = frame.videoHeight;
+    canvas.getContext('2d').drawImage(frame, 0, 0);
+    canvas.toBlob((blob) => {
+      if (!blob) return;
+      const { width, height } = canvas;
+      setSnapshot([{ name: 'snapshot.jpg', type: blob.type, size: blob.size, width, height, url: URL.createObjectURL(blob) }]);
+    }, 'image/jpeg', 0.9);
   };
 
   return (
@@ -384,28 +419,30 @@ function Camera() {
       </Card>
       <Card method="getUserMedia" web note={t.cameraNote}>
         {stream ? (
-          <button className="action quiet" onClick={() => setStream(null)}>{t.cameraOff}</button>
+          <div className="row">
+            <button className="action" onClick={snap}>{t.snap}</button>
+            <button className="action quiet" onClick={() => setStream(null)}>{t.cameraOff}</button>
+          </div>
         ) : (
           <Button result={opened} onClick={startCamera}>{t.cameraOn}</Button>
         )}
         {stream && <video ref={video} className="preview" autoPlay playsInline muted />}
         <Output result={opened} />
+        <Pictures photos={snapshot} />
+      </Card>
+      <Card method={'<input type="file" capture>'} web note={t.captureNote}>
+        <label className="action">
+          {t.capture}
+          <input type="file" accept="image/*" capture="environment" hidden onChange={fromCamera} />
+        </label>
+        <Pictures photos={taken} />
       </Card>
       <Card method={'<input type="file">'} web note={t.photosNote}>
         <label className="action">
           {t.photos}
-          <input type="file" accept="image/*" multiple hidden onChange={pick} />
+          <input type="file" accept="image/*" multiple hidden onChange={fromPicker} />
         </label>
-        {photos.length > 0 && (
-          <div className="out">
-            <div className="photos">
-              {photos.map((photo) => (
-                <img key={photo.url} src={photo.url} alt={photo.name} />
-              ))}
-            </div>
-            <pre>{shown(photos.map(({ name, type, size }) => ({ name, type, size })))}</pre>
-          </div>
-        )}
+        <Pictures photos={picked} />
       </Card>
     </Section>
   );

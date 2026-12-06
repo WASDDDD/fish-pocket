@@ -137,7 +137,13 @@ enum MiniAppNative {
             return try await addEvent(args, app: app)
         case "camera.scanCode":
             guard MiniAppSDK.scannerAvailable else { throw MiniAppSDKError("unavailable", "This device cannot scan codes.") }
-            guard let found = await MiniAppScanner.scan(from: page?.webView) else { return .null }
+            // No card: the user sees the scanner and decides there. iOS's own camera question
+            // still comes first, or the scanner opens on a camera it may not use and shows nothing.
+            try await systemPermission(.camera)
+            guard DataScannerViewController.isAvailable else {
+                throw MiniAppSDKError("unavailable", "The camera is restricted on this device.")
+            }
+            guard let found = try await MiniAppScanner.scan(from: page?.webView) else { return .null }
             return ["text": .string(found.text), "format": .string(found.format)]
         default:
             throw MiniAppSDKError("unsupported", "fishpocket.\(method) is not in this version of Fish Pocket.")
@@ -416,10 +422,12 @@ enum MiniAppScanner {
         let format: String
     }
 
-    static func scan(from view: UIView?) async -> Found? {
+    /// The code read, `nil` when the user closes the scanner; it throws when the camera does not
+    /// start or stops on its own, rather than leaving the user an empty page.
+    static func scan(from view: UIView?) async throws -> Found? {
         guard let presenter = topController(from: view) else { return nil }
-        return await withCheckedContinuation { continuation in
-            let controller = ScannerController { continuation.resume(returning: $0) }
+        return try await withCheckedThrowingContinuation { continuation in
+            let controller = ScannerController { continuation.resume(with: $0) }
             let navigation = UINavigationController(rootViewController: controller)
             navigation.modalPresentationStyle = .fullScreen
             presenter.present(navigation, animated: true)
@@ -433,11 +441,11 @@ enum MiniAppScanner {
     }
 
     private final class ScannerController: UIViewController, DataScannerViewControllerDelegate {
-        private var finish: ((Found?) -> Void)?
+        private var finish: ((Result<Found?, Error>) -> Void)?
         private let scanner = DataScannerViewController(recognizedDataTypes: [.barcode()], qualityLevel: .balanced,
                                                         isHighlightingEnabled: true)
 
-        init(finish: @escaping (Found?) -> Void) {
+        init(finish: @escaping (Result<Found?, Error>) -> Void) {
             self.finish = finish
             super.init(nibName: nil, bundle: nil)
         }
@@ -447,7 +455,7 @@ enum MiniAppScanner {
         override func viewDidLoad() {
             super.viewDidLoad()
             title = String(localized: "扫码")
-            navigationItem.leftBarButtonItem = UIBarButtonItem(systemItem: .close, primaryAction: UIAction { [weak self] _ in self?.end(nil) })
+            navigationItem.leftBarButtonItem = UIBarButtonItem(systemItem: .close, primaryAction: UIAction { [weak self] _ in self?.end(.success(nil)) })
             addChild(scanner)
             scanner.view.frame = view.bounds
             scanner.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
@@ -458,7 +466,16 @@ enum MiniAppScanner {
 
         override func viewDidAppear(_ animated: Bool) {
             super.viewDidAppear(animated)
-            try? scanner.startScanning()
+            do {
+                try scanner.startScanning()
+            } catch {
+                end(.failure(MiniAppSDKError("unavailable", "The camera did not start: \(error.localizedDescription)")))
+            }
+        }
+
+        /// The camera went away mid-scan (another app took it, or access was turned off).
+        func dataScanner(_ dataScanner: DataScannerViewController, becameUnavailableWithError error: DataScannerViewController.ScanningUnavailable) {
+            end(.failure(MiniAppSDKError("unavailable", "The camera stopped: \(error.localizedDescription)")))
         }
 
         func dataScanner(_ dataScanner: DataScannerViewController, didAdd addedItems: [RecognizedItem], allItems: [RecognizedItem]) {
@@ -467,17 +484,17 @@ enum MiniAppScanner {
                     Haptics.success()
                     let symbology = code.observation.symbology.rawValue
                     let format = symbology.hasPrefix("VNBarcodeSymbology") ? String(symbology.dropFirst("VNBarcodeSymbology".count)) : symbology
-                    end(Found(text: text, format: format.lowercased()))
+                    end(.success(Found(text: text, format: format.lowercased())))
                     return
                 }
             }
         }
 
-        private func end(_ found: Found?) {
+        private func end(_ result: Result<Found?, Error>) {
             guard let finish else { return }
             self.finish = nil
             scanner.stopScanning()
-            dismiss(animated: true) { finish(found) }
+            dismiss(animated: true) { finish(result) }
         }
     }
 }
