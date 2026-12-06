@@ -16,6 +16,11 @@ export function actionCaller() {
   return owner;
 }
 
+/** The command line this code runs under, or undefined outside one. Never throws. */
+export function currentActionCaller() {
+  return owners.getStore();
+}
+
 /** Only the selected agent's CLI may supply the shell-side destination writer. */
 export function browserFileWriter(agent) {
   const owner = owners.getStore();

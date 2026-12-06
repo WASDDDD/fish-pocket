@@ -555,9 +555,13 @@ const maps = defineTool({
     render: (args, value) => {
       if (args.action === 'search') {
         if (!value.places?.length) return text('No places found for that.');
+        // The coordinates too, as `location geocode` prints them: `eta` and `route` take nothing else,
+        // and without them a route to a place just found meant geocoding its address all over again.
         const lines = value.places.map((place) => {
           const where = place.address ? `  ${place.address}` : '';
-          return `${place.name}${where}`;
+          const at = typeof place.latitude === 'number' && typeof place.longitude === 'number'
+            ? `  (${place.latitude.toFixed(5)}, ${place.longitude.toFixed(5)})` : '';
+          return `${place.name}${where}${at}`;
         });
         if (value.truncated) lines.push(`… showing the first ${value.places.length} of ${value.total}`);
         return text(lines.join('\n'));
