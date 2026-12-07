@@ -575,14 +575,16 @@ final class SessionModel {
 
     // MARK: Actions
 
-    /// Send a message; while a turn runs it is queued (or steers it when `steer`).
-    /// Failures land in `error`; the composer sends through `prompt` instead.
+    /// Send a message for the user (继续, regenerating, a resend); while a turn runs it is
+    /// queued (or steers it when `steer`). Failures land in `error`; the composer sends
+    /// through `prompt` instead.
     func send(text: String, images: [(mediaType: String, data: String, name: String)] = [], steer: Bool = false) async {
         var content: [JSON] = images.map { ["type": "image", "mediaType": .string($0.mediaType), "data": .string($0.data), "name": .string($0.name)] }
         if !text.isEmpty { content.append(["type": "text", "text": .string(text)]) }
         guard !content.isEmpty else { return }
         do {
-            try await prompt(content: content, steer: steer, requestId: UUID().uuidString.lowercased())
+            let requestId = PromptRequest.id(chat: PromptRequest.chat(of: self, app: app), form: .app, origins: images.map { _ in .unknown })
+            try await prompt(content: content, steer: steer, requestId: requestId)
         } catch let error as EngineError where error.code == "session/writer-held" {
             app.showToast(String(localized: "当前会话已被占用，可能是其他正在运行的 DSH 导致的（如其他 dsh web、桌面端），请退出其他正在运行的 DSH 后重试。"), duration: 6)
         } catch {
@@ -631,7 +633,7 @@ final class SessionModel {
     /// 继续生成: a prompt with no content, which the Host records as a retry of that turn.
     func continueGeneration() async {
         do {
-            try await prompt(content: [], steer: false, requestId: UUID().uuidString.lowercased())
+            try await prompt(content: [], steer: false, requestId: PromptRequest.id(chat: PromptRequest.chat(of: self, app: app), form: .app))
         } catch {
             self.error = error.localizedDescription
         }

@@ -747,7 +747,7 @@ final class VoiceCall {
         lastUserText = text
         // Sent like a message typed into the conversation (its bubble shows at once); while the
         // stopped turn winds down it waits in the queue.
-        session.composer.send(prompt: text)
+        session.composer.send(prompt: text, form: .call)
         expectAnswer()
     }
 

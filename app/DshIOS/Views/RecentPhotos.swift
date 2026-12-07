@@ -191,12 +191,12 @@ extension ComposerModel {
 
     private func addLibraryItem(_ item: PhotosPickerItem, asset: String) async -> String? {
         if item.isMovie {
-            readMovie { started in try await item.loadMovie(started: started) }
+            readMovie(origin: .library) { started in try await item.loadMovie(started: started) }
             noteLibraryAsset(asset)
             return nil
         }
         guard let data = try? await item.loadTransferable(type: Data.self) else { return nil }
-        if let refusal = addImage(data: data) { return refusal }
+        if let refusal = addImage(data: data, origin: .library) { return refusal }
         noteLibraryAsset(asset)
         return nil
     }
