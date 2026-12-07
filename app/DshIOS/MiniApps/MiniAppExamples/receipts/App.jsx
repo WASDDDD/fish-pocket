@@ -5,7 +5,7 @@ import {
   CATEGORIES, categoryOf, digitsOf, newId, parseDay, readEntries, readEntry, readSettings, round,
   shiftDay, shiftMonth, toAmount, todayKey,
 } from './ledger.js';
-import { askAboutReceipt, readReply, receiptBlocker } from './receipt.js';
+import { answerOf, readPending, readReply, receiptBlocker, sendReceipt, thumbnailOf } from './receipt.js';
 import { useSaved } from './saved.js';
 
 const monthTitle = new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'long' });
@@ -18,7 +18,11 @@ const readSettingsHere = (saved) => readSettings(saved, defaultCurrency);
 export default function App() {
   const [entries, setEntries, entriesReady] = useSaved('entries', readEntries);
   const [settings, setSettings, settingsReady] = useSaved('settings', readSettingsHere);
-  return entriesReady && settingsReady ? <Ledger raw={entries} setRaw={setEntries} settings={settings} setSettings={setSettings} /> : null;
+  // A receipt the agent is reading, kept so a page opened again picks the answer up.
+  const [pending, setPending, pendingReady] = useSaved('reading', readPending);
+  return entriesReady && settingsReady && pendingReady ? (
+    <Ledger raw={entries} setRaw={setEntries} settings={settings} setSettings={setSettings} pending={pending} setPending={setPending} />
+  ) : null;
 }
 
 /// The date rolls over at midnight and when the app comes back the next morning.
@@ -49,7 +53,7 @@ function vibrate() {
   if (fp && fp.canUse('vibrate.short')) window.fishpocket.vibrate.short('light').catch(() => {});
 }
 
-function Ledger({ raw, setRaw, settings, setSettings }) {
+function Ledger({ raw, setRaw, settings, setSettings, pending, setPending }) {
   const today = useToday();
   const main = settings.currency;
   const [month, setMonth] = useState(() => today.slice(0, 7));
@@ -106,15 +110,31 @@ function Ledger({ raw, setRaw, settings, setSettings }) {
     if (photoUrl.current) URL.revokeObjectURL(photoUrl.current);
     photoUrl.current = URL.createObjectURL(photo);
     const url = photoUrl.current;
-    setReading({ token, photo, url, started: Date.now(), answering: false });
+    const started = Date.now();
+    setReading({ token, photo, url, started, answering: false });
     const mine = () => asking.current === token;
     try {
-      const { session, reply } = await askAboutReceipt(photo, {
-        today,
-        currency: main,
+      const thumb = await thumbnailOf(photo).catch(() => null);
+      const { session } = await sendReceipt(photo, { today, currency: main });
+      if (!mine()) return;
+      setPending({ session, started, thumb });
+      setReading((now) => (now && now.token === token ? { ...now, session } : now));
+      await follow(token, session, url, photo);
+    } catch (error) {
+      failedWith(token, error, { photo, url });
+    }
+  };
+
+  /// Waits for the answer in `session` and opens it to check, or says what went wrong.
+  const follow = async (token, session, url, photo) => {
+    const mine = () => asking.current === token;
+    try {
+      const { reply } = await answerOf(session, {
         onProgress: () => mine() && setReading((now) => (now && now.token === token && !now.answering ? { ...now, answering: true } : now)),
       });
       if (!mine()) return;
+      // The saved reading stays until the answer is dealt with (kept, dropped or filled in by
+      // hand): a page closed before then opens on the same answer again.
       const result = readReply(reply, { today, currency: main });
       if (result.complete) {
         asking.current = null;
@@ -130,20 +150,40 @@ function Ledger({ raw, setRaw, settings, setSettings }) {
         });
       }
     } catch (error) {
-      if (!mine()) return;
-      console.error(error);
-      const code = error && error.code;
-      const failed = code === 'engine-unavailable' ? t.engine : code === 'invalid-argument' ? t.badPhoto : code === 'unavailable' ? t.notHere : t.failed;
-      setReading({ token, photo, url, failed, draft: null, source: 'manual' });
+      setPending(null);
+      failedWith(token, error, { photo, url, session });
     }
   };
+  const failedWith = (token, error, { photo, url, session }) => {
+    if (asking.current !== token) return;
+    console.error(error);
+    const code = error && error.code;
+    const failed = code === 'engine-unavailable' ? t.engine : code === 'invalid-argument' ? t.badPhoto : code === 'unavailable' ? t.notHere : t.failed;
+    setReading({ token, photo, url, session, failed, draft: null, source: 'manual' });
+  };
+
+  // A reading the page was closed during: wait for its answer again (an hour at most).
+  useEffect(() => {
+    if (!pending || blocker || asking.current) return;
+    if (Date.now() - pending.started > 3600000) {
+      setPending(null);
+      return;
+    }
+    const token = {};
+    asking.current = token;
+    setReading({ token, photo: null, url: pending.thumb, session: pending.session, started: pending.started, answering: false });
+    follow(token, pending.session, pending.thumb, null);
+  }, []);
+
   const stopReading = () => {
     asking.current = null;
     setReading(null);
+    setPending(null);
   };
   const fillIn = () => {
     const { draft, url, source } = reading;
-    stopReading();
+    asking.current = null;
+    setReading(null);
     setEditing({ mode: 'receipt', draft: draft || blankDraft(today, main), photo: url, source });
   };
   const pick = (event) => {
@@ -218,7 +258,7 @@ function Ledger({ raw, setRaw, settings, setSettings }) {
         </div>
       )}
 
-      {reading && <ReadingSheet reading={reading} onStop={stopReading} onRetry={() => read(reading.photo)} onFillIn={fillIn} />}
+      {reading && <ReadingSheet reading={reading} onStop={stopReading} onRetry={reading.photo ? () => read(reading.photo) : null} onFillIn={fillIn} />}
 
       {editing && (
         <Editor
@@ -227,7 +267,10 @@ function Ledger({ raw, setRaw, settings, setSettings }) {
           main={main}
           onSave={(entry) => save(entry, editing.entry)}
           onRemove={() => remove(editing.entry)}
-          onClose={() => setEditing(null)}
+          onClose={() => {
+            if (editing.mode === 'receipt') setPending(null);
+            setEditing(null);
+          }}
         />
       )}
 
@@ -426,7 +469,7 @@ function ReadingSheet({ reading, onStop, onRetry, onFillIn }) {
       {({ leave }) => (
         <div className="reading">
           <div className={`reading-photo${reading.failed ? ' failed' : ''}`}>
-            <img src={reading.url} alt="" />
+            {reading.url && <img src={reading.url} alt="" />}
             {!reading.failed && <i className="reading-scan" />}
           </div>
           {reading.failed ? (
@@ -435,7 +478,7 @@ function ReadingSheet({ reading, onStop, onRetry, onFillIn }) {
               {reading.reason && <p className="reading-note">{reading.reason}</p>}
               <div className="reading-actions">
                 <button className="button strong" onClick={() => leave(onFillIn)}>{t.fillIn}</button>
-                <button className="button" onClick={onRetry}>{t.retry}</button>
+                {onRetry && <button className="button" onClick={onRetry}>{t.retry}</button>}
                 {reading.session && window.fishpocket && (
                   <button className="button quiet" onClick={() => window.fishpocket.agent.open(reading.session).catch(() => {})}>{t.seeReply}</button>
                 )}

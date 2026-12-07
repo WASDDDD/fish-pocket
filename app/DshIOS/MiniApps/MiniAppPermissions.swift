@@ -48,6 +48,18 @@ enum MiniAppPermission: String, CaseIterable, Identifiable {
         }
     }
 
+    /// iOS says no for the whole app (Settings, or Screen Time): allowing it here is not enough.
+    /// Not asked yet is not a no: the first call asks.
+    var refusedByIOS: Bool {
+        switch self {
+        case .location: [.denied, .restricted].contains(CLLocationManager().authorizationStatus)
+        case .calendar: [.denied, .restricted].contains(EKEventStore.authorizationStatus(for: .event))
+        case .camera: [.denied, .restricted].contains(AVCaptureDevice.authorizationStatus(for: .video))
+        case .microphone: AVAudioApplication.shared.recordPermission == .denied
+        case .photos: [.denied, .restricted].contains(PHPhotoLibrary.authorizationStatus(for: .addOnly))
+        }
+    }
+
     /// What allowing it lets the app do, said by the app, not by the app's author.
     var effect: String {
         switch self {
@@ -418,6 +430,9 @@ struct MiniAppPermissionCard: View {
 struct MiniAppPermissionsView: View {
     let app: MiniApp
     private var grants: MiniAppGrants { .shared }
+    @Environment(\.scenePhase) private var scenePhase
+    /// Read again on coming back from Settings: iOS says nothing when its answer changes there.
+    @State private var refused: Set<MiniAppPermission> = []
 
     private var declared: [MiniAppPermission] { MiniAppPermission.allCases.filter { app.permissions[$0.rawValue] != nil } }
 
@@ -451,6 +466,17 @@ struct MiniAppPermissionsView: View {
                                 }
                                 if answer == nil {
                                     Text("还没问过").font(.footnote).foregroundStyle(Palette.secondary)
+                                } else if answer == .allowed, refused.contains(permission) {
+                                    // Allowed here, but iOS has the last word: the app still gets a no.
+                                    Button {
+                                        if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+                                    } label: {
+                                        Text("iOS「设置」里没有打开，应用还用不了。去设置 ›")
+                                            .font(.footnote)
+                                            .foregroundStyle(Palette.spot)
+                                            .multilineTextAlignment(.leading)
+                                    }
+                                    .buttonStyle(.plain)
                                 }
                             }
                             Spacer(minLength: 8)
@@ -477,6 +503,12 @@ struct MiniAppPermissionsView: View {
         }
         .navigationTitle("miniapp.permissions")
         .toolbarTitleDisplayMode(.inline)
+        .onAppear(perform: readIOS)
+        .onChange(of: scenePhase) { _, phase in if phase == .active { readIOS() } }
+    }
+
+    private func readIOS() {
+        refused = Set(declared.filter(\.refusedByIOS))
     }
 }
 

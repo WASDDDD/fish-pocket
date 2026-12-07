@@ -129,7 +129,7 @@ export default function App() {
 function CameraApp() {
   const [data, setData, ready] = useSaved(KEY, read);
   // Why the AI cannot be asked here, or null when it can.
-  const blocked = !atLeast(fp.version, 1, 1) ? t.oldVersion : !fp.canUse('agent.run') ? t.agentBrowser : null;
+  const blocked = !atLeast(fp.version, 1, 1) ? t.oldVersion : !fp.canUse('agent.start') || !fp.canUse('agent.reply') ? t.agentBrowser : null;
   // Questions being answered, by shot: `{state: 'looking' | 'answering' | 'failed', text, error}`.
   const [live, setLive] = useState({});
   // The full photos taken while the page is open, by shot: only the thumbnail is kept.
@@ -162,26 +162,45 @@ function CameraApp() {
       update(id, (shot) => ({ ...shot, session: next }));
     };
     try {
-      const result = await fp.agent.run(promptFor(ask, question), {
-        session: session || undefined,
-        images,
-        onProgress: (text, next) => {
-          remember(next);
-          setLive((all) => (all[id] ? { ...all, [id]: { state: text ? 'answering' : 'looking', text } } : all));
-        },
-      });
-      remember(result.session);
-      update(id, (shot) => {
-        const turns = shot.turns.slice();
-        if (turns.length) turns[turns.length - 1] = { ...turns[turns.length - 1], answer: (result.reply || '').trim() };
-        return { ...shot, turns };
-      });
-      setLive((all) => without(all, id));
+      // Sent first and the conversation kept: a page closed while the AI looks picks the answer
+      // up when it opens again (`resume` below).
+      const sent = await fp.agent.start(promptFor(ask, question), { session: session || undefined, images });
+      remember(sent.session);
+      await answer(id, sent.session);
     } catch (error) {
       console.error(error);
       setLive((all) => (all[id] ? { ...all, [id]: { state: 'failed', error: explain(error) } } : all));
     }
   };
+
+  /// Waits for the answer in `session` and writes it into the shot's last question.
+  const answer = async (id, session) => {
+    const result = await fp.agent.reply(session, {
+      onProgress: (text) => setLive((all) => (all[id] ? { ...all, [id]: { state: text ? 'answering' : 'looking', text } } : all)),
+    });
+    update(id, (shot) => {
+      const turns = shot.turns.slice();
+      if (turns.length) turns[turns.length - 1] = { ...turns[turns.length - 1], answer: (result.reply || '').trim() };
+      return { ...shot, turns };
+    });
+    setLive((all) => without(all, id));
+  };
+
+  // Questions still waiting when the page was closed (asked within the hour): their answers.
+  const resumed = useRef(false);
+  useEffect(() => {
+    if (!ready || resumed.current || blocked) return;
+    resumed.current = true;
+    for (const shot of shots) {
+      const last = shot.turns.at(-1);
+      if (!shot.session || !last || last.answer !== null || Date.now() - last.at > 3600000) continue;
+      setLive((all) => ({ ...all, [shot.id]: { state: 'looking', text: '' } }));
+      answer(shot.id, shot.session).catch((error) => {
+        console.error(error);
+        setLive((all) => (all[shot.id] ? { ...all, [shot.id]: { state: 'failed', error: explain(error) } } : all));
+      });
+    }
+  }, [ready]);
 
   const ask = (draft, kind, question) => {
     const id = newId();

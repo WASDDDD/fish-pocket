@@ -142,7 +142,9 @@ const mapLink = (item, where) =>
   `https://maps.apple.com/?q=${encodeURIComponent(item.name)}${where ? `&sll=${where.latitude},${where.longitude}` : ''}`;
 
 /// Shakes of the phone. iOS sends motion only after `requestPermission`, asked from a tap; in Fish
-/// Pocket it is granted without a question. It is asked once at the start too, where that works.
+/// Pocket it is granted without a question. A touch counts as a tap when it ends (`touchend`,
+/// `click`), not when it starts: asked on `pointerdown`, iOS refuses on a real phone. It is asked
+/// at the start too, where that works, and on each tap until it is granted.
 function useShake(onShake) {
   const latest = useRef(onShake);
   latest.current = onShake;
@@ -172,15 +174,22 @@ function useShake(onShake) {
         latest.current();
       }
     };
+    let granted = false;
     const ask = () => {
       const request = window.DeviceMotionEvent?.requestPermission;
-      if (typeof request === 'function') request.call(window.DeviceMotionEvent).catch(() => {});
+      if (granted || typeof request !== 'function') return;
+      request
+        .call(window.DeviceMotionEvent)
+        .then((answer) => {
+          if (answer === 'granted') granted = true;
+        })
+        .catch(() => {});
     };
     ask();
-    addEventListener('pointerdown', ask, { capture: true, once: true });
+    for (const type of ['touchend', 'click']) addEventListener(type, ask, { capture: true });
     addEventListener('devicemotion', onMotion);
     return () => {
-      removeEventListener('pointerdown', ask, { capture: true });
+      for (const type of ['touchend', 'click']) removeEventListener(type, ask, { capture: true });
       removeEventListener('devicemotion', onMotion);
     };
   }, []);

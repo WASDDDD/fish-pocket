@@ -4,8 +4,8 @@ import UIKit
 /// A Mini App calling the agent (`fishpocket.agent`): a new session, or one of the app's own
 /// sessions again, with the message labelled with the app it came from. No limits: every app is
 /// one the user's own agent wrote. The sessions live in a workspace of their own, the Mini Apps
-/// workspace at `~/apps`, which the session lists leave out as they leave out the Bot team's
-/// (`AppModel.workspaces`); an app's ··· menu lists its sessions. Which session belongs to which
+/// workspace at `~/apps`, listed as「Mini Apps」with the user's own; an app's ··· menu lists
+/// its sessions too. Which session belongs to which
 /// app is kept here, in the app's own data folder.
 @MainActor
 final class MiniAppAgent {
@@ -141,6 +141,20 @@ final class MiniAppAgent {
     func run(_ prompt: String, from miniApp: MiniApp, session: String?, images: [JSON] = [], progress: ((String, String) -> Void)?) async throws -> (session: String, reply: String) {
         let app = try await engine()
         let id = try await self.session(for: miniApp.id, continuing: session, in: app)
+        return try await follow(id, in: app, sending: content(prompt, from: miniApp, images: images), progress: progress)
+    }
+
+    /// `agent.reply` (SDK 1.1): the answer in one of this app's sessions, waiting for the turn when
+    /// one is going or the last message has not been answered yet. A page that closed while its
+    /// `agent.run` or `agent.start` was working picks the answer up again here.
+    func reply(in session: String, of miniApp: MiniApp, progress: ((String, String) -> Void)?) async throws -> (session: String, reply: String) {
+        let app = try await engine()
+        let id = try await self.session(for: miniApp.id, continuing: session, in: app)
+        return try await follow(id, in: app, sending: nil, progress: progress)
+    }
+
+    /// Waits for a turn in `id` to end, after sending `message` when there is one, and gives its answer.
+    private func follow(_ id: String, in app: AppModel, sending message: [JSON]?, progress: ((String, String) -> Void)?) async throws -> (session: String, reply: String) {
         let model = app.localSessions.acquire(id) { SessionModel(sessionId: id, app: app) }
         defer { app.localSessions.release(id) }
         // Followed live before the message goes: a turn that starts and ends while the stream is
@@ -151,7 +165,20 @@ final class MiniAppAgent {
 
         let key = UUID()
         defer { model.turnObservers[key] = nil }
-        let turn = Turn(skipping: model.running ? 1 : 0)
+        let turn: Turn
+        if message != nil {
+            turn = Turn(skipping: model.running ? 1 : 0)
+        } else {
+            // Nothing to send: the turn going now is the one, or the next when the last message
+            // has nothing after it yet (or has not shown up yet, just after `agent.start`). A turn
+            // that failed left a notice after it.
+            var waiting = model.items.isEmpty
+            if case .user? = model.items.last { waiting = true }
+            let running = model.running || (app.sessions[id]?.running ?? false)
+            guard running || waiting else { return (id, Self.finalText(of: model.items)) }
+            turn = Turn(skipping: 0)
+            turn.started = running
+        }
         let failed: Bool = try await withCheckedThrowingContinuation { continuation in
             turn.continuation = continuation
             model.turnObservers[key] = { signal in
@@ -177,11 +204,13 @@ final class MiniAppAgent {
                 }
             }
             Task {
-                do {
-                    try await model.prompt(content: content(prompt, from: miniApp, images: images), steer: false, requestId: UUID().uuidString.lowercased())
-                } catch {
-                    turn.settle(.failure(error))
-                    return
+                if let message {
+                    do {
+                        try await model.prompt(content: message, steer: false, requestId: UUID().uuidString.lowercased())
+                    } catch {
+                        turn.settle(.failure(error))
+                        return
+                    }
                 }
                 // A dropped stream loses the events in between: the list's running flag still says
                 // when the turn is over. Without having seen it start, only after a long quiet.
@@ -224,8 +253,10 @@ final class MiniAppAgent {
     }
 
     /// The answer of the last turn: its text after its last tool call (what it said once done).
+    /// Nothing when the last message has no answer: not the one to the message before.
     private static func finalText(of items: [TimelineItem]) -> String {
         for item in items.reversed() {
+            if case .user = item { return "" }
             guard case .assistant(_, let blocks, _, _) = item else { continue }
             let lastTool = blocks.lastIndex { if case .tool = $0 { true } else { false } } ?? -1
             // Models often open with a line break (after thinking): the page gets the words alone.

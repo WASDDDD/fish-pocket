@@ -268,6 +268,18 @@ final class MiniAppBridge: NSObject, WKScriptMessageHandlerWithReply {
 
     // MARK: agent
 
+    /// `onProgress` for `agent.run` and `agent.reply`: the answer so far, as `agent.progress` events
+    /// tagged with the page's request.
+    @MainActor private func progress(_ args: JSON) -> ((String, String) -> Void)? {
+        guard args["progress"].bool == true else { return nil }
+        let request = args["request"].string ?? ""
+        return { [weak self] session, text in
+            let payload: JSON = ["request": .string(request), "session": .string(session), "text": .string(text)]
+            let json = String(decoding: (try? JSONEncoder().encode(payload)) ?? Data("{}".utf8), as: UTF8.self)
+            self?.emit("agent.progress", json)
+        }
+    }
+
     @MainActor private func agent(_ method: String, _ args: JSON, app: MiniApp) async throws -> JSON {
         let agent = MiniAppAgent.shared
         switch method {
@@ -287,13 +299,11 @@ final class MiniAppBridge: NSObject, WKScriptMessageHandlerWithReply {
             if method == "agent.start" {
                 return ["session": .string(try await agent.start(prompt, from: app, session: session, images: images))]
             }
-            let request = args["request"].string ?? ""
-            let progress: ((String, String) -> Void)? = args["progress"].bool == true ? { [weak self] session, text in
-                let payload: JSON = ["request": .string(request), "session": .string(session), "text": .string(text)]
-                let json = String(decoding: (try? JSONEncoder().encode(payload)) ?? Data("{}".utf8), as: UTF8.self)
-                self?.emit("agent.progress", json)
-            } : nil
-            let result = try await agent.run(prompt, from: app, session: session, images: images, progress: progress)
+            let result = try await agent.run(prompt, from: app, session: session, images: images, progress: progress(args))
+            return ["session": .string(result.session), "reply": .string(result.reply)]
+        case "agent.reply":
+            guard let session = args["session"].string, !session.isEmpty else { throw MiniAppSDKError("invalid-argument", "reply needs a session id.") }
+            let result = try await agent.reply(in: session, of: app, progress: progress(args))
             return ["session": .string(result.session), "reply": .string(result.reply)]
         case "agent.sessions":
             return try await agent.sessionList(of: app.id)

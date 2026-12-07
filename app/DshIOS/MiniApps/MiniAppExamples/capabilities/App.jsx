@@ -200,6 +200,7 @@ function Agent() {
   const [asked, ask] = useCall();
   const [picture, setPicture] = useState(null);
   const [started, start] = useCall();
+  const [replied, reply] = useCall();
   const [listed, list] = useCall();
   const [opened, open] = useCall();
 
@@ -257,6 +258,13 @@ function Agent() {
         <textarea rows={3} aria-label={t.prompt} value={startPrompt} onChange={(event) => setStartPrompt(event.target.value)} />
         <Button result={started} onClick={() => start(async () => remember(await fp.agent.start(startPrompt)))}>{t.send}</Button>
         <Output result={started} />
+      </Card>
+      <Card method="agent.reply" note={t.replyNote}>
+        <input aria-label={t.sessionId} placeholder={t.sessionId} value={session} onChange={(event) => setSession(event.target.value)} autoCapitalize="off" autoCorrect="off" spellCheck={false} />
+        <Button result={replied} disabled={!session} onClick={() => reply(async (partial) => fp.agent.reply(session, { onProgress: (text) => partial(text) }))}>
+          {t.waitReply}
+        </Button>
+        <Output result={replied} />
       </Card>
       <Card method="agent.sessions" note={t.sessionsNote}>
         <Button result={listed} onClick={() => list(() => fp.agent.sessions())}>{t.keys}</Button>

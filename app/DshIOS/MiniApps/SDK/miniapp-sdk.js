@@ -176,6 +176,23 @@
           return call('agent.start', { prompt: prompt, session: options.session || null, images: images });
         });
       }),
+      // The answer in one of this app's sessions: `{session, reply}`, waiting while its turn goes on
+      // (SDK 1.1). A page that closed during `run` or after `start` gets the answer here when it opens again.
+      reply: rejecting(function (session, options) {
+        options = options || {};
+        if (typeof session !== 'string' || !session) throw FishPocketError('invalid-argument', 'reply needs a session id');
+        var id = requestId();
+        var stop = typeof options.onProgress === 'function'
+          ? listen('agent.progress', function (data) { if (data && data.request === id) options.onProgress(data.text, data.session); })
+          : null;
+        return call('agent.reply', { session: session, request: id, progress: !!stop }).then(function (value) {
+          if (stop) stop();
+          return value;
+        }, function (error) {
+          if (stop) stop();
+          throw error;
+        });
+      }),
       // This app's sessions, newest first: `[{session, title, updatedAt, running}]`.
       sessions: function () { return call('agent.sessions', {}); },
       // Close the app and show one of its sessions.

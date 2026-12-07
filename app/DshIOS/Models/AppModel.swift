@@ -16,7 +16,11 @@ struct Workspace: Identifiable, Hashable {
     }
 
     /// The first-use workspace keeps its fixed directory name as title; show it in the reader's language.
-    var displayTitle: String { title == "default-workspace" ? String(localized: "默认工作区") : title }
+    /// The one Mini Apps' conversations go to (`MiniAppAgent`) is named for them.
+    var displayTitle: String {
+        if path == MiniAppStore.enginePath { return String(localized: "Mini Apps") }
+        return title == "default-workspace" ? String(localized: "默认工作区") : title
+    }
 }
 
 struct SessionSummary: Identifiable, Hashable {
@@ -120,14 +124,10 @@ final class AppModel {
     /// between visits as remote ones are. A new engine generation starts with none.
     @ObservationIgnored private(set) lazy var localSessions = SessionKeeper<SessionModel>()
 
-    /// Every workspace the engine has, the Mini Apps one included.
+    /// Every workspace the engine has, the one Mini Apps' conversations go to (`MiniAppAgent`)
+    /// included: those are listed like any other, and also in each app's ··· menu.
     private(set) var allWorkspaces: [Workspace] = []
-    /// The workspaces the user works in: all but the one Mini Apps' sessions go to (`MiniAppAgent`),
-    /// which an app's ··· menu lists instead.
-    var workspaces: [Workspace] {
-        guard let hidden = MiniAppAgent.shared.workspaceId else { return allWorkspaces }
-        return allWorkspaces.filter { $0.id != hidden }
-    }
+    var workspaces: [Workspace] { allWorkspaces }
     private(set) var pinned: [String] = []
     private(set) var archived: Set<String> = []
     private(set) var sessions: [String: SessionSummary] = [:]

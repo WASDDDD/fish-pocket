@@ -9,6 +9,7 @@
     "storage.onChange": { "since": "1.0" },
     "agent.run": { "since": "1.0", "kind": "agent" },
     "agent.start": { "since": "1.0", "kind": "agent" },
+    "agent.reply": { "since": "1.1", "kind": "agent" },
     "agent.sessions": { "since": "1.0", "kind": "agent" },
     "agent.open": { "since": "1.0", "kind": "agent" },
     "location.getCurrent": { "since": "1.0", "kind": "native", "permission": "location" },

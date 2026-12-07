@@ -9,14 +9,42 @@ export function receiptBlocker() {
   if (!fp) return 'outside';
   const [major, minor] = String(fp.version || '1.0').split('.').map(Number);
   if (major < 1 || (major === 1 && (minor || 0) < 1)) return 'tooOld';
-  if (!fp.canUse('agent.run')) return 'notHere';
+  if (!fp.canUse('agent.start') || !fp.canUse('agent.reply')) return 'notHere';
   return null;
 }
 
-/// Sends the photo: `{session, reply}`. `onProgress` is told when the answer starts coming.
-export function askAboutReceipt(photo, { today, currency, onProgress }) {
+/// Sends the photo: `{session}` once the agent has it. The answer comes from `answerOf`, which
+/// a page opened again later can call too: reading a receipt can take a minute.
+export function sendReceipt(photo, { today, currency }) {
   const prompt = t.prompt({ today, currency, ids: categoryIds, names: t.categories });
-  return window.fishpocket.agent.run(prompt, { images: [photo], onProgress });
+  return window.fishpocket.agent.start(prompt, { images: [photo] });
+}
+
+/// The answer in `session`: `{session, reply}`. `onProgress` is told when it starts coming.
+export function answerOf(session, { onProgress }) {
+  return window.fishpocket.agent.reply(session, { onProgress });
+}
+
+/// A small copy of the photo to keep while the agent reads it, for a page opened again meanwhile.
+export async function thumbnailOf(photo) {
+  const bitmap = await createImageBitmap(photo);
+  const scale = Math.min(1, 480 / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close?.();
+  return canvas.toDataURL('image/jpeg', 0.7);
+}
+
+/// What was saved of a reading still going: `{session, started, thumb}`, or null.
+export function readPending(saved) {
+  if (!saved || typeof saved !== 'object' || typeof saved.session !== 'string' || !saved.session) return null;
+  return {
+    session: saved.session,
+    started: Number.isFinite(saved.started) ? saved.started : Date.now(),
+    thumb: typeof saved.thumb === 'string' && saved.thumb.startsWith('data:image/') ? saved.thumb : null,
+  };
 }
 
 /// What the reply says:
