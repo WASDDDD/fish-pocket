@@ -39,7 +39,9 @@ extension MiniAppNative {
         case "music.control":
             let action = args["action"].string ?? ""
             switch action {
-            case "pause", "next", "previous": return try await answer("music", action, [:], app: app)
+            case "pause", "next": return try await answer("music", action, [:], app: app)
+            // Like the Music app's own button: back to the start a few seconds in, or on the first song.
+            case "previous": return try await answer("music", action, ["restart": true], app: app)
             case "resume": return try await answer("music", "play", [:], app: app)
             default: throw MiniAppSDKError("invalid-argument", "The action is 'pause', 'resume', 'next' or 'previous'.")
             }
@@ -60,6 +62,7 @@ extension MiniAppNative {
             var call: [String: Any] = [:]
             if let shuffle = args["shuffle"].bool { call["shuffle"] = shuffle }
             if !args["songs"].array.isEmpty { call["songs"] = args["songs"].array.compactMap(\.string) }
+            if let start = args["start"].string { call["start"] = start }
             for kind in ["album", "playlist"] {
                 if let id = args[kind].string { call[kind] = id }
             }

@@ -127,10 +127,61 @@ final class MiniAppAgent {
         return ["type": "image", "mediaType": "image/jpeg", "data": .string(jpeg.base64EncodedString()), "name": .string("image-\(index + 1).jpg")]
     }
 
+    /// The model and thinking level a Mini App asked for (`model`, `effort`, SDK 1.1), for this
+    /// session only: the engine's `session/selectModel` would save it as the default new sessions
+    /// start on, so it goes through `ios-host`'s route, which records it in the session alone.
+    struct ModelPick {
+        var model: String?
+        var effort: String?
+        var isEmpty: Bool { model == nil && effort == nil }
+    }
+
+    private func choose(_ choice: ModelPick, for session: String, in app: AppModel) async throws {
+        guard !choice.isEmpty else { return }
+        var body: [String: Any] = ["sessionId": session]
+        if let model = choice.model { body["model"] = model }
+        if let effort = choice.effort { body["effort"] = effort }
+        let client = app.client
+        var request = client.request(client.origin.appendingPathComponent("api/ios-host/session-model"))
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "content-type")
+        request.httpBody = try JSONSerialization.data(withJSONObject: body)
+        request.timeoutInterval = 30
+        let (data, response) = try await client.session.data(for: request)
+        guard let status = (response as? HTTPURLResponse)?.statusCode, status != 200 else { return }
+        let error = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
+        let detail = error?["error"] as? [String: Any]
+        throw MiniAppSDKError(detail?["kind"] as? String ?? "failed", detail?["message"] as? String ?? "The model could not be set (HTTP \(status)).")
+    }
+
+    /// `agent.models` (SDK 1.1): the models the user's connections offer, in the app's order, and
+    /// the default new sessions start on.
+    func models() async throws -> JSON {
+        let app = try await engine()
+        let value = try await app.client.call("session/modelCatalog")
+        var current: JSON = .null
+        if let provider = value["default"]["provider"].string, let model = value["default"]["model"].string {
+            current = ["model": .string("\(provider)/\(model)"), "effort": value["default"]["reasoningEffort"].string.map(JSON.string) ?? .null]
+        }
+        let models: [JSON] = ModelCatalog.groups(of: value).flatMap { group in
+            group.models.map { model -> JSON in
+                [
+                    "model": .string(model.id),
+                    "name": .string(model.name),
+                    "provider": .string(group.name),
+                    "efforts": .array(model.reasoningEfforts.map { ["id": .string($0.id), "name": .string($0.name)] }),
+                    "defaultEffort": model.defaultEffort.map(JSON.string) ?? .null,
+                ]
+            }
+        }
+        return ["default": current, "models": .array(models)]
+    }
+
     /// `agent.start`: the message is with the agent; the page does not wait for the answer.
-    func start(_ prompt: String, from miniApp: MiniApp, session: String?, images: [JSON] = []) async throws -> String {
+    func start(_ prompt: String, from miniApp: MiniApp, session: String?, images: [JSON] = [], choice: ModelPick = ModelPick()) async throws -> String {
         let app = try await engine()
         let id = try await self.session(for: miniApp.id, continuing: session, in: app)
+        try await choose(choice, for: id, in: app)
         let model = SessionModel(sessionId: id, app: app)
         try await model.prompt(content: content(prompt, from: miniApp, images: images), steer: false, requestId: UUID().uuidString.lowercased())
         return id
@@ -138,9 +189,10 @@ final class MiniAppAgent {
 
     /// `agent.run`: the message, then the answer once the turn is over. `progress` hears the
     /// answer's text so far as it streams.
-    func run(_ prompt: String, from miniApp: MiniApp, session: String?, images: [JSON] = [], progress: ((String, String) -> Void)?) async throws -> (session: String, reply: String) {
+    func run(_ prompt: String, from miniApp: MiniApp, session: String?, images: [JSON] = [], choice: ModelPick = ModelPick(), progress: ((String, String) -> Void)?) async throws -> (session: String, reply: String) {
         let app = try await engine()
         let id = try await self.session(for: miniApp.id, continuing: session, in: app)
+        try await choose(choice, for: id, in: app)
         return try await follow(id, in: app, sending: content(prompt, from: miniApp, images: images), progress: progress)
     }
 

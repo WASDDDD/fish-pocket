@@ -18,7 +18,7 @@ One folder per app: `~/apps/<id>/`. The id is the folder's name and the app's ad
   - `index.html`: a page of your own, for apps that do not use React. `<script type="module" src="./main.js">` and relative paths work.
 - Any other files beside them: more `.jsx`/`.tsx`/`.ts`/`.js` modules, `.css`, `.json`, images, audio.
 
-The app ships these examples, unless the user deleted them: `~/apps/days`, `~/apps/pomodoro`, `~/apps/diary` and `~/apps/habits` (tools), `~/apps/fruit-flip` (a game), `~/apps/ai-camera`, `~/apps/receipts` and `~/apps/what-to-eat` (apps built on the SDK), and `~/apps/capabilities` (a page that calls every SDK method once, to try them; not a model for a real app's layout). Read one before writing your first app: they show the format, text in the phone's language, and a layout made for a phone. All but `capabilities` keep their data with `fishpocket.storage` in their `saved.js`. `fruit-flip`, `habits`, `days` and `what-to-eat` also show sound effects (their `sound.js`). For the SDK in a real app: `ai-camera` asks the agent about a photo, `receipts` gets JSON back from the agent and saves it, `what-to-eat` uses location and shaking, `habits` and `diary` ask for a short review, `days` and `pomodoro` use the calendar, `fruit-flip` saves a picture to Photos.
+The app ships these examples, unless the user deleted them: `~/apps/days`, `~/apps/pomodoro`, `~/apps/diary` and `~/apps/habits` (tools), `~/apps/fruit-flip` (a game), `~/apps/ai-camera`, `~/apps/receipts`, `~/apps/what-to-eat`, `~/apps/mood-mix` and `~/apps/out-the-door` (apps built on the SDK). Read one before writing your first app: they show the format, text in the phone's language, and a layout made for a phone. They keep their data with `fishpocket.storage` in their `saved.js`. `fruit-flip`, `habits`, `days` and `what-to-eat` also show sound effects (their `sound.js`). For the SDK in a real app: `ai-camera` asks the agent about a photo, `receipts` gets JSON back from the agent and saves it, `what-to-eat` uses location and shaking, `mood-mix` turns the agent's picks into Apple Music songs (previews, playing in the Music app, the subscription offer, what is playing now), `out-the-door` shows the weather with Apple's mark and asks the agent what to wear, `habits` and `diary` ask for a short review, `days` and `pomodoro` use the calendar, `fruit-flip` saves a picture to Photos. Those that call the agent run on DeepSeek Flash with thinking off when the user has it, for quick short answers (their `flash.js`).
 
 ## Working copy and published copy
 
@@ -26,7 +26,7 @@ Your files are the working copy. The user opens the published copy, which the ap
 
 ## How code runs
 
-- An app runs only while it is open.
+- An app's page runs only while it is open and Fish Pocket is on screen. Work that must go on with it closed goes in a background script (below).
 - **No build step and no `npm install`.** Do not create `package.json`, Vite or webpack configs. JSX and TypeScript are compiled when the file is loaded. Write ES modules.
 - `react`, `react-dom`, `react-dom/client` and `react/jsx-runtime` are React 18.3, built in and offline: `import { useState } from 'react'`.
 - Relative imports work: `import { score } from './score.js'`, `import './style.css'` (adds the stylesheet), `import levels from './levels.json'`. Write the extension. No `with { type: 'json' }`.
@@ -36,19 +36,23 @@ Your files are the working copy. The user opens the published copy, which the ap
 ## What an app can do
 
 - **Keep data** with `fishpocket.storage`: JSON values by key, kept in the app's folder (`.data/`), where you can read and change them too. Use it for everything the user keeps. It survives changes to the app's code; deleting the app deletes it. Save as the user goes: they may leave at any moment. `localStorage` and IndexedDB also work, but only the page sees them: keep only throwaway things there (a sound switch, the last tab open).
-- **Send you a message**: `fishpocket.agent.run(prompt)` waits for your answer, `fishpocket.agent.start(prompt)` returns once you have it, so you can go on after the page closes, and `fishpocket.agent.reply(session)` gets the answer later (SDK 1.1): for an answer the page waits on that can take long, `start`, keep the session in storage, then `reply`, so it survives the page being closed. `{images: [photo]}` sends pictures with it (a photo from `<input type="file" accept="image/*" capture="environment">`), for an app that asks you about what the camera sees. Each app's conversations are listed with the user's, under Mini Apps, and in the app's ··· menu. Any prompt can go, and you do the work as in any conversation: an app is the place for a button that does what the user would otherwise ask you in words.
+- **Send you a message**: `fishpocket.agent.run(prompt)` waits for your answer, `fishpocket.agent.start(prompt)` returns once you have it, so you can go on after the page closes, and `fishpocket.agent.reply(session)` gets the answer later (SDK 1.1): for an answer the page waits on that can take long, `start`, keep the session in storage, then `reply`, so it survives the page being closed. `{images: [photo]}` sends pictures with it (a photo from `<input type="file" accept="image/*" capture="environment">`), for an app that asks you about what the camera sees. `{model, effort}` runs that conversation on a model and thinking level from `fishpocket.agent.models()` (a quick, cheap model for a small job; leave them out for the user's default). Each app's conversations are listed with the user's, under Mini Apps, and in the app's ··· menu. Any prompt can go, and you do the work as in any conversation: an app is the place for a button that does what the user would otherwise ask you in words.
 - **Use the phone**, after the user allows it for this app: the current location, the calendar (read events, or open the system's editor with an event filled in), the camera (scan a code with `fishpocket.camera.scanCode`, or the page's own `getUserMedia` video), the microphone (`getUserMedia` audio), saving a picture or video into the photo library (`fishpocket.photos.save`), and music (`fishpocket.music`: the user's library, the Apple Music catalogue with 30-second previews, playing in the Music app, Apple's own subscription offer). Vibration (`fishpocket.vibrate`), keeping the screen on (`fishpocket.screen.keepOn`), the motion sensors (`DeviceMotionEvent`) and Apple Weather for any coordinates (`fishpocket.weather`) need no permission. Picking photos needs none either: `<input type="file" accept="image/*">` opens the system's picker and the app gets only what the user picks; with `capture="environment"` it opens the camera to take one.
 - **Use the network**: `fetch` to public HTTPS APIs works when the server allows cross-origin requests (`Access-Control-Allow-Origin`). The app's origin is `fishapp://<id>`. It has no cookies or sign-ins of the user's, and cannot reach `localhost` or anything on this phone.
 - **Play sound** with the Web Audio API. Give a game sound effects. WebKit starts a page's audio only inside a tap, so create or resume the `AudioContext` in a tap handler before the first sound. Set `navigator.audioSession.type = 'ambient'` where it exists, so the sounds mix with the user's music and follow the silent switch, and give the user a way to turn them off.
 - `alert`, `confirm` and `prompt` work. A link to a web page opens in a browser sheet over the app.
 - **It cannot** reach the user's files, workspaces or conversations except by asking you, browse the photo library, or send notifications. Do not offer apps that need these. Say what is missing, and build what is possible.
 
+## Work in the background
+
+For an app that must do something with its page closed (check a site every hour and keep what changed, watch a price), give it a background script: `"background": "background.js"` in `app.json` and `"background"` under `permissions`. The page starts it with `fishpocket.background.start()` once the user turns that on (the user allows it on the app's card); then it runs whenever Fish Pocket runs, across relaunches, until the page, the script or the user stops it (the user sees it under 活动, the Activity tab). Fish Pocket stays running off screen while one runs, which costs battery: use one only when the app needs it, and work at long intervals. It is one plain script with timers, `fetch`, `console` and part of the SDK, no imports and no page: read the "background" part of `references/sdk.md` before writing one. Its log and errors are in `~/apps/<id>/.background.log`; your browser does not run it.
+
 ## The SDK
 
 `window.fishpocket` is in every page before the app's own scripts. Read `references/sdk.md` before using it: every method, what it returns, and its errors. What you must know without it:
 
 - Add `"sdk": "1.1"` to `app.json`. A Fish Pocket too old for the version shows the user an update screen instead of a broken app.
-- The phone's capabilities need declaring, each with the reason the user reads before allowing: `"permissions": {"location": "显示你所在城市的天气"}`. Names: `location`, `calendar`, `camera`, `microphone`, `photos`, `music`. Declare only what the app uses. The user is asked the first time and can say no, now or later in the app's ··· menu: the app must still work then (type the city in, show the list without the calendar).
+- The phone's capabilities need declaring, each with the reason the user reads before allowing: `"permissions": {"location": "显示你所在城市的天气"}`. Names: `location`, `calendar`, `camera`, `microphone`, `photos`, `music`, `background`. Declare only what the app uses. The user is asked the first time and can say no, now or later in the app's ··· menu: the app must still work then (type the city in, show the list without the calendar).
 - Every call returns a promise and can fail with an error that has a `code`. Catch it and tell the user in the app's own words.
 - In your browser, storage works on a copy of the user's data; `agent` and the phone's capabilities fail with `unavailable`.
 
@@ -71,7 +75,7 @@ What an app keeps with `fishpocket.storage` is in `~/apps/<id>/.data/`, one file
 Run the checker, and fix what it reports until it passes:
 
 ```
-node /opt/dsh/nodejs-project/skills/mini-apps/scripts/check.mjs <id>
+mini-app check <id>
 ```
 
 It reads `app.json`, compiles every module with the same compiler the app uses, and resolves every import. Do not install React, esbuild, Sucrase or a bundler, and do not write a preview page or start a server: the app itself can be opened.
@@ -89,6 +93,10 @@ When the app is written, end your reply with a link to it **on a line of its own
 ```
 
 Mention once that it is under Mini Apps at the top of the app's Explore tab and can go on the home screen from the app's ··· menu. Do not explain the folder layout unless asked.
+
+## Pin it to the tab bar
+
+`mini-app pin <id>` puts the app on the app's tab bar, a tap away from anywhere (on an iPad before iOS 18, a row of the sidebar). One is pinned at a time. Pin when the user asks for it; after making an app they will open every day, offer it in one sentence and pin it once they agree. When another app is pinned, the command changes nothing and names it: ask the user before `mini-app pin <id> --replace`. `mini-app pinned` says which one is, `mini-app unpin` takes it off. The user can do the same from the pin at the top left of an open app, or its ··· menu.
 
 ## Changing an app
 

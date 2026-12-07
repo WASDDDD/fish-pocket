@@ -1,5 +1,6 @@
 // Reading a receipt: the photo goes to the agent with a request for one JSON object, and the
 // answer is read leniently, since a model may wrap it in a code block or add a sentence.
+import { flash } from './flash.js';
 import { t } from './i18n.js';
 import { categoryIds, toAmount, toCategory, toCurrency, toDay } from './ledger.js';
 
@@ -15,9 +16,9 @@ export function receiptBlocker() {
 
 /// Sends the photo: `{session}` once the agent has it. The answer comes from `answerOf`, which
 /// a page opened again later can call too: reading a receipt can take a minute.
-export function sendReceipt(photo, { today, currency }) {
+export async function sendReceipt(photo, { today, currency }) {
   const prompt = t.prompt({ today, currency, ids: categoryIds, names: t.categories });
-  return window.fishpocket.agent.start(prompt, { images: [photo] });
+  return window.fishpocket.agent.start(prompt, { images: [photo], ...(await flash()) });
 }
 
 /// The answer in `session`: `{session, reply}`. `onProgress` is told when it starts coming.

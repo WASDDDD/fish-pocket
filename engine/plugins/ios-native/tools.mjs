@@ -731,7 +731,7 @@ const location = defineTool({
       // the caller's job, and the numbering is how they say which one they meant.
       if (!value.places?.length) return text('Nothing was found for that.');
       const lines = value.places.map((place, i) => {
-        const where = [place.name, place.thoroughfare, place.locality, place.administrativeArea,
+        const where = [place.name, place.thoroughfare, place.subLocality, place.locality, place.administrativeArea,
                        place.postalCode, place.country].filter(Boolean).join(', ');
         return `${i + 1}. ${where}  (${place.latitude.toFixed(5)}, ${place.longitude.toFixed(5)})`;
       });

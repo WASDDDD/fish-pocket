@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import './style.css';
 import { locale, t, weekStart } from './i18n.js';
+import { flash } from './flash.js';
 import { useSaved } from './saved.js';
 
 const KEY = 'diary.v1';
@@ -402,7 +403,7 @@ function Recap({ entries, today }) {
         return `${key} ${weekday.format(parse(key))}${mood}\n${entry.text.trim()}`;
       })
       .join('\n\n');
-    fp.agent.run(t.recapPrompt + week, { onProgress: (partial) => setText(partial) }).then((answer) => {
+    flash().then((model) => fp.agent.run(t.recapPrompt + week, { ...model, onProgress: (partial) => setText(partial) })).then((answer) => {
       setText(answer.reply);
       setSession(answer.session);
       setState('done');

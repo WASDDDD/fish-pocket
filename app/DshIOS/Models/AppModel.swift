@@ -285,6 +285,7 @@ final class AppModel {
             botTeam.start()
             MiniAppAgent.shared.attach(self)
             followChatApps()
+            followMiniAppBackground()
             VoiceMessageSync.shared.attach(self)
             ConnectorsSync.shared.attach(self)
             // Off screen the list keeps following the engine's events; the keeper only needs to
@@ -727,6 +728,16 @@ final class AppModel {
         guard ids != chatAppIds else { return }
         chatAppIds = ids
         reportRunning()
+    }
+
+    /// A Mini App's background script started or stopped changes what keeps the app alive.
+    private func followMiniAppBackground() {
+        withObservationTracking { _ = MiniAppBackground.shared.active } onChange: { [weak self] in
+            Task { @MainActor in
+                self?.followMiniAppBackground()
+                self?.reportRunning()
+            }
+        }
     }
 
     /// The work the 活动 tab lists changed: the background keeper hears it (BackgroundWork.swift).

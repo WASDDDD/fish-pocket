@@ -27,6 +27,7 @@ Anything not listed here should be assumed missing.
 - **Connectors:** `connectors` lists the outside services (GitHub, Notion…) the user can connect in the app and shows them a card that connects one (the `connectors` skill says how)
 - **Workbench browser:** `browser` (load the browser-cli skill for usage)
 - **Desk pet:** `desk-pet` adds a KuroCat skin or keyboard you wrote to the app's desk pet and switches between them, and the workbench browser previews them (load the desk-pet skill first)
+- **Mini Apps:** `mini-app` checks one of the Mini Apps the way the app loads it, and pins one to the app's tab bar or takes it off (the mini-apps skill says when)
 - **Links:** `open xdg-open` hand a URL to the phone, so code that opens the system browser (a plugin's sign-in, a CLI's docs link) works. URLs only, the same schemes as device open_url; a file path fails.
 - **Shell:** `bash sh env printenv which type command date sleep timeout time xargs yes true false expr whoami hostname pwd history alias unalias clear help`
 

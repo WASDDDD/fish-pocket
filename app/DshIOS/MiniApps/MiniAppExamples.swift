@@ -17,6 +17,30 @@ enum MiniAppExamples {
         return Set(defaults.stringArray(forKey: installedKey) ?? defaults.stringArray(forKey: offeredKey) ?? [])
     }
 
+    /// The groups 示例 is set out in on Mini Apps, in this order. An example not listed here (one a
+    /// later version dropped, still on the phone) goes under the last.
+    enum Kind: CaseIterable {
+        case agent, everyday, games, other
+
+        var title: String {
+            switch self {
+            case .agent: String(localized: "AI 帮手")
+            case .everyday: String(localized: "日常工具")
+            case .games: String(localized: "小游戏")
+            case .other: String(localized: "其他")
+            }
+        }
+    }
+
+    static func kind(of id: String) -> Kind {
+        switch id {
+        case "ai-camera", "receipts", "what-to-eat", "mood-mix", "out-the-door": .agent
+        case "diary", "habits", "days", "pomodoro": .everyday
+        case "fruit-flip": .games
+        default: .other
+        }
+    }
+
     @MainActor
     static func install() {
         guard !done else { return }
@@ -49,8 +73,6 @@ enum MiniAppExamples {
     /// these is replaced by the bundle's; one the user had changed is theirs and stays. What the
     /// example stored is kept either way, so a redone example must still read it.
     private static let shipped: [String: Set<String>] = [
-        // Before it had a card for images (SDK 1.1).
-        "capabilities": ["119b5810da490697ae1b5ed5e0158b97dc849aee9d60abf8cbacd1e8a1550412"],
         "days": ["3f54f6ad6835d2b6ac046cb67ccd96b968d8dc32d39331529c14a9d5de15f8a1", "481a122d6f5596d6019031eacb23b8c785e61fe7cf7e0c4dc378779f7ecb8af7",
                  // Before it had sounds.
                  "f9213fccd8d93c1f5854e6ec419a7110f12694774f3085ac4d054eca69215753",

@@ -73,6 +73,8 @@ struct DrawerView: View {
     @State private var searching = false
     @State private var phoneControl = PhoneControlService()
     @State private var miniApps = MiniAppStore.shared
+    @State private var pin = MiniAppPin.shared
+    @State private var nowPlaying = NowPlaying.shared
     @Environment(\.scenePhase) private var scenePhase
     @State private var removingWorkspace: Workspace?
     @State private var showNewWorkspace = false
@@ -132,6 +134,7 @@ struct DrawerView: View {
                 deskPetRow
                 pluginsRow
                 miniAppsRow
+                if let pinned = pin.app { pinnedAppRow(pinned) }
                 phoneControlRow
                 connectorsRow
                 webRow
@@ -442,7 +445,9 @@ struct DrawerView: View {
         let count = app.runningWork.count + app.liveJobs.count + app.armedSchedules.count + app.chatAppLinks.count + app.openBrowsers.count
         return Button { Haptics.tap(); app.todoRequest = UUID() } label: {
             HStack(spacing: 12) {
-                Image("fp.todo").font(.callout).foregroundStyle(Palette.ink).frame(width: 22)
+                // Level bars while music Fish Pocket put on plays, as the tab bar's 活动 shows them.
+                Image(nowPlaying.shown && nowPlaying.playing ? "fp.todo.playing" : "fp.todo")
+                    .font(.callout).foregroundStyle(Palette.ink).frame(width: 22)
                 Text(ActivityPage.title).font(.subheadline).foregroundStyle(Palette.ink)
                 Spacer()
                 Text(count == 0 ? String(localized: "后台运行的事") : String(localized: "\(count) 项")).font(.footnote).foregroundStyle(Palette.secondary)
@@ -473,6 +478,25 @@ struct DrawerView: View {
         .padding(.bottom, 2)
         .plainRow()
         .task { miniApps.refresh() }
+    }
+
+    /// The Mini App pinned to the tab bar (`MiniAppPin`). This sidebar is an iPad's before iOS 18,
+    /// which has no tab bar: the app is a row here, under Mini Apps, and opens full screen.
+    private func pinnedAppRow(_ pinned: MiniApp) -> some View {
+        Button { Haptics.tap(); MiniAppPresenter.open(pinned.id) } label: {
+            HStack(spacing: 12) {
+                MiniAppIcon(pinned, size: 22)
+                Text(pinned.name).font(.subheadline).foregroundStyle(Palette.ink).lineLimit(1)
+                Spacer()
+            }
+            .padding(.horizontal, 12)
+            .frame(minHeight: 46)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .padding(.bottom, 2)
+        .plainRow()
+        .contextMenu { MiniAppPinButton(app: pinned) }
     }
 
     private var deskPetRow: some View {

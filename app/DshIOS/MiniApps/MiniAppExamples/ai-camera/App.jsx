@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import './style.css';
 import { locale, t } from './i18n.js';
+import { flash } from './flash.js';
 import { useSaved } from './saved.js';
 
 /// Take a photo, or pick one, and ask the AI about it: what it is, what the text in it says, how
@@ -164,7 +165,7 @@ function CameraApp() {
     try {
       // Sent first and the conversation kept: a page closed while the AI looks picks the answer
       // up when it opens again (`resume` below).
-      const sent = await fp.agent.start(promptFor(ask, question), { session: session || undefined, images });
+      const sent = await fp.agent.start(promptFor(ask, question), { ...(session ? { session } : await flash()), images });
       remember(sent.session);
       await answer(id, sent.session);
     } catch (error) {

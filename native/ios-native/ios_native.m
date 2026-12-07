@@ -17,15 +17,16 @@
 #import "DshNativeCapabilities.h"
 #import "DshNativeAudit.h"
 #import "eventkit_shared.h"
-// alarm, weather, browser, call and deskpet are the capabilities implemented in Swift (AlarmKit
-// and WeatherKit have no ObjC surface; the browser, the voice call and the desk pets are the
-// app's), so their declarations live with their bridges, not in the shared header the other
+// alarm, weather, browser, call, deskpet and miniapp are the capabilities implemented in Swift
+// (AlarmKit and WeatherKit have no ObjC surface; the browser, the voice call, the desk pets and
+// the Mini Apps' tab are the app's), so their declarations live with their bridges, not in the shared header the other
 // capabilities use.
 #import "DshAlarmBridge.h"
 #import "DshWeatherBridge.h"
 #import "DshBrowserBridge.h"
 #import "DshCallBridge.h"
 #import "DshDeskPetBridge.h"
+#import "DshMiniAppBridge.h"
 #import <node_api.h>
 
 /// A capability may put a one-line account of what it did under this key. The
@@ -162,6 +163,9 @@ static const dsh_capability CAPABILITIES[] = {
   // the agent wrote, switch to one. Only this app's own pet list, which the user
   // manages in the desk pet settings. Swift behind DshDeskPetBridge.h.
   {"deskpet",  dsh_native_deskpet, {"list", "add", "use", "keyboard", NULL}, NULL, {NULL}, false},
+  // The Mini App pinned to the tab bar (the `mini-app` command): which, pin one, take it off. Only
+  // the app's own tab, which the user changes from any Mini App's menu. Swift behind DshMiniAppBridge.h.
+  {"miniapp",  dsh_native_miniapp, {"pinned", "pin", "unpin", NULL}, NULL, {NULL}, false},
 };
 static const size_t CAPABILITY_COUNT = sizeof(CAPABILITIES) / sizeof(CAPABILITIES[0]);
 

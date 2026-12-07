@@ -17,6 +17,10 @@ struct DshIOSApp: App {
         WatchLink.shared.activate()
         // 我的应用: the compiler is ready before the first app opens.
         MiniAppCompiler.shared.warmUp()
+        // 正在播放: what an agent or a Mini App put on in the Music app.
+        NowPlaying.shared.start()
+        // Mini Apps' background scripts that ran before go on.
+        MiniAppBackground.shared.resume()
     }
 
     var body: some Scene {

@@ -593,6 +593,8 @@ static void start_queue(DshMusicQueue *queue, NSNumber *shuffle, DshNativeReply 
             return;
           }
           [player play];
+          // The app's 正在播放 (NowPlaying.swift) shows what Fish Pocket put on, not the Music app's own.
+          [NSNotificationCenter.defaultCenter postNotificationName:@"DshMusicStarted" object:nil];
           NSMutableDictionary *result = [@{
             @"action": DshNativeActionSaved,
             @"played": @YES,
@@ -692,6 +694,7 @@ static void play(NSDictionary *args, DshNativeReply reply) {
         reply(result, error);
         return;
       }
+      [NSNotificationCenter.defaultCenter postNotificationName:@"DshMusicStarted" object:nil];
       NSMutableDictionary *resumed = [result mutableCopy];
       resumed[@"kind"] = @"resume";
       reply(resumed, nil);
@@ -716,7 +719,20 @@ static void play(NSDictionary *args, DshNativeReply reply) {
   });
 }
 
-static void transport(NSString *op, DshNativeReply reply) {
+/// What "previous" does with `restart` set, as the Music app's own back button:
+/// a few seconds into a song, or on the first in the queue, back to its start;
+/// otherwise the song before. Reads the player as the button is pressed.
+static void step_back(MPMusicPlayerController *player) {
+  NSTimeInterval at = player.currentPlaybackTime;
+  BOOL first = player.indexOfNowPlayingItem == 0;
+  if ((isfinite(at) && at > 3) || first) {
+    [player skipToBeginning];
+  } else {
+    [player skipToPreviousItem];
+  }
+}
+
+static void transport(NSString *op, NSDictionary *args, DshNativeReply reply) {
   NSString *refusal = authorization_refusal();
   if (refusal != nil) {
     reply(nil, refusal);
@@ -727,10 +743,15 @@ static void transport(NSString *op, DshNativeReply reply) {
   } else if ([op isEqualToString:@"next"]) {
     send_command(op, @"skipped", @"from", reply, ^(MPMusicPlayerController *player) { [player skipToNextItem]; });
   } else {
-    // Not `skipToBeginning`: "previous" asked for the song before this one, and
-    // restarting the current one is a different request with the same sound for
-    // the first second.
-    send_command(op, @"skipped", @"from", reply, ^(MPMusicPlayerController *player) { [player skipToPreviousItem]; });
+    // Not `skipToBeginning` by default: the agent's "previous" asked for the song
+    // before this one, and restarting the current one is a different request
+    // with the same sound for the first second. A page's back button asks for
+    // `restart` instead: there, a press that leaves the song where it is (the
+    // first in the queue) reads as a broken button.
+    BOOL restart = [args[@"restart"] isKindOfClass:NSNumber.class] && [args[@"restart"] boolValue];
+    send_command(op, @"skipped", @"from", reply, ^(MPMusicPlayerController *player) {
+      if (restart) step_back(player); else [player skipToPreviousItem];
+    });
   }
 }
 
@@ -993,10 +1014,18 @@ static void play_catalog(NSDictionary *args, DshNativeReply reply) {
       return;
     }
   }
+  // Where in `songs` to begin. Only a page sends it (a Mini App playing a list
+  // from one song on); it must be one of the ids, or nothing is played.
+  id start = args[@"start"];
+  if (start == NSNull.null) start = nil;
+  if (start != nil && (![kind isEqualToString:@"songs"] || ![ids containsObject:start])) {
+    reply(nil, @"'start' is the id of one of the 'songs' to begin with, so nothing was played");
+    return;
+  }
   id<DshMusicCatalogProviding> provider = catalog_provider(reply);
   if (provider == nil) return;
   __block NSString *summary = @"";
-  [provider playCatalogKind:kind ids:ids shuffle:shuffle
+  [provider playCatalogKind:kind ids:ids start:start shuffle:shuffle
                     confirm:^(NSString *described, void (^decided)(BOOL, NSString *)) {
     summary = described;
     DshNativeConfirmWrite(@"music", @"play-catalog", described, NO, ^(BOOL confirmed, NSString *refusal) {
@@ -1030,7 +1059,7 @@ void dsh_native_music(NSString *op, NSDictionary *args, DshNativeReply reply) {
   if ([op isEqualToString:@"now"]) { now_playing(args, reply); return; }
   if ([op isEqualToString:@"play"]) { play(args, reply); return; }
   if ([op isEqualToString:@"pause"] || [op isEqualToString:@"next"] || [op isEqualToString:@"previous"]) {
-    transport(op, reply);
+    transport(op, args, reply);
     return;
   }
   // Unreachable: the dispatcher checked `op` against the table first.

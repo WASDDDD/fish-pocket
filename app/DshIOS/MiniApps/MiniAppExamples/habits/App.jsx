@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import './style.css';
 import { locale, t, weekStart } from './i18n.js';
 import { play, sound } from './sound.js';
+import { flash } from './flash.js';
 import { useSaved } from './saved.js';
 
 const KEY = 'habits.v1';
@@ -466,8 +467,8 @@ function Review({ data, today, onClose }) {
   const [session, setSession] = useState(null);
   useEffect(() => {
     let live = true;
-    fp.agent
-      .run(t.reviewPrompt(weekText(data, today)), { onProgress: (partial) => live && setText(partial) })
+    flash()
+      .then((model) => fp.agent.run(t.reviewPrompt(weekText(data, today)), { ...model, onProgress: (partial) => live && setText(partial) }))
       .then((answer) => {
         if (!live) return;
         setText(answer.reply);

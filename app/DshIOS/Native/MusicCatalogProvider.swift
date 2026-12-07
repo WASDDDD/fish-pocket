@@ -173,14 +173,14 @@ extension MusicCatalogProvider: DshMusicCatalogProviding {
         }
     }
 
-    @objc(playCatalogKind:ids:shuffle:confirm:completion:)
-    func playCatalogKind(_ kind: String, ids: [String], shuffle: NSNumber?,
+    @objc(playCatalogKind:ids:start:shuffle:confirm:completion:)
+    func playCatalogKind(_ kind: String, ids: [String], start: String?, shuffle: NSNumber?,
                      confirm: @escaping DshMusicCatalogConfirm,
                      completion done: @escaping ([String: Any]?, Error?) -> Void) {
-        Task { await Self.play(kind: kind, ids: ids, shuffle: shuffle, confirm: confirm, done: done) }
+        Task { await Self.play(kind: kind, ids: ids, start: start, shuffle: shuffle, confirm: confirm, done: done) }
     }
 
-    @MainActor private static func play(kind: String, ids: [String], shuffle: NSNumber?,
+    @MainActor private static func play(kind: String, ids: [String], start: String?, shuffle: NSNumber?,
                                         confirm: @escaping DshMusicCatalogConfirm,
                                         done: @escaping ([String: Any]?, Error?) -> Void) async {
             do {
@@ -217,13 +217,16 @@ extension MusicCatalogProvider: DshMusicCatalogProviding {
                     let missing: [String] = wanted.filter { byId[$0] == nil }.map { $0.rawValue }
                     guard missing.isEmpty else { done(nil, Self.code(.notFound, ["missing": missing])); return }
                     let songs = wanted.compactMap { byId[$0] }
-                    summary = songs.count == 1 ? "\(songs[0].title) · \(songs[0].artistName)" : "\(songs[0].title) · \(songs.count)"
+                    // 从 `start` 那首开始，前后的歌都留在队列里，上一首、下一首才有歌可切。
+                    let first = start.flatMap { byId[MusicItemID($0)] } ?? songs[0]
+                    summary = songs.count == 1 ? "\(first.title) · \(first.artistName)" : "\(first.title) · \(songs.count)"
                     answer["count"] = songs.count
                     guard try await Self.confirmed(summary, confirm, done) else { return }
-                    player.queue = SystemMusicPlayer.Queue(for: songs)
+                    player.queue = SystemMusicPlayer.Queue(for: songs, startingAt: first)
                 }
                 if let shuffle { player.state.shuffleMode = shuffle.boolValue ? .songs : .off }
                 try await player.play()
+                NotificationCenter.default.post(name: NowPlaying.started, object: nil)
                 let shuffled = player.state.shuffleMode == .songs
                 answer["shuffle"] = shuffled
                 if !shuffled, case .song(let first)? = player.queue.currentEntry?.item { answer["first"] = first.title }

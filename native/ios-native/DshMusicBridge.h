@@ -89,7 +89,9 @@ typedef void (^DshMusicCatalogConfirm)(NSString *summary,
 /// `songs` (`ids` up to 100) or `album` / `playlist` (one id). The items are
 /// looked up first, then `confirm` is called with a summary of what they really
 /// are; only after it says go is the queue replaced. `shuffle` nil leaves the
-/// user's shuffle setting as it is.
+/// user's shuffle setting as it is. `start`, for `songs` only, is the id of one
+/// of them to begin with; the others stay in the queue before and after it, so
+/// the player can still skip back and forward. nil starts at the first.
 ///
 /// The answer: `played` (YES once the player was told to play), `kind`, `count`,
 /// `name` for an album or playlist, `first` unless shuffled, `shuffle`. When
@@ -97,6 +99,7 @@ typedef void (^DshMusicCatalogConfirm)(NSString *summary,
 /// passed back as `refusal` for caps_music.m to report.
 - (void)playCatalogKind:(NSString *)kind
                     ids:(NSArray<NSString *> *)ids
+                  start:(nullable NSString *)start
                 shuffle:(nullable NSNumber *)shuffle
                 confirm:(DshMusicCatalogConfirm)confirm
              completion:(void (^)(NSDictionary<NSString *, id> *_Nullable answer,

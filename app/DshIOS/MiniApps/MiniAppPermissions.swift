@@ -14,7 +14,7 @@ import WebKit
 /// (`permissions`, with its reason); the first time it uses one, the app's own card asks the user,
 /// and the answer is kept for that app. Whoever wrote the app, the user's own agent included.
 enum MiniAppPermission: String, CaseIterable, Identifiable {
-    case location, calendar, camera, microphone, photos, music
+    case location, calendar, camera, microphone, photos, music, background
 
     var id: String { rawValue }
 
@@ -26,6 +26,7 @@ enum MiniAppPermission: String, CaseIterable, Identifiable {
         case .microphone: String(localized: "麦克风")
         case .photos: String(localized: "存到相册")
         case .music: String(localized: "音乐")
+        case .background: String(localized: "后台运行")
         }
     }
 
@@ -37,6 +38,7 @@ enum MiniAppPermission: String, CaseIterable, Identifiable {
         case .microphone: "mic.fill"
         case .photos: "photo.badge.plus"
         case .music: "music.note"
+        case .background: "clock.arrow.circlepath"
         }
     }
 
@@ -49,6 +51,7 @@ enum MiniAppPermission: String, CaseIterable, Identifiable {
         case .microphone: String(localized: "「\(app.name)」想使用麦克风")
         case .photos: String(localized: "「\(app.name)」想把图片存到你的相册")
         case .music: String(localized: "「\(app.name)」想使用你的音乐资料库和 Apple Music")
+        case .background: String(localized: "「\(app.name)」想在后台运行")
         }
     }
 
@@ -62,6 +65,7 @@ enum MiniAppPermission: String, CaseIterable, Identifiable {
         case .microphone: AVAudioApplication.shared.recordPermission == .denied
         case .photos: [.denied, .restricted].contains(PHPhotoLibrary.authorizationStatus(for: .addOnly))
         case .music: [.denied, .restricted].contains(MPMediaLibrary.authorizationStatus())
+        case .background: false
         }
     }
 
@@ -74,6 +78,7 @@ enum MiniAppPermission: String, CaseIterable, Identifiable {
         case .microphone: String(localized: "允许后，它可以在页面里打开麦克风，听到并录下你说的话。")
         case .photos: String(localized: "允许后，它可以把图片和视频存进你的相册，但看不到相册里原有的照片。")
         case .music: String(localized: "允许后，它可以查看你资料库里的歌和歌单、正在播放什么，在 Apple Music 里搜歌，并在「音乐」App 里播放和切歌。")
+        case .background: String(localized: "允许后，关掉页面它也会接着运行，可以联网、读写自己的数据、用你允许过的能力，直到你在「活动」里停掉它。它运行时 Fish Pocket 会在后台保持运行，更耗电。")
         }
     }
 }
@@ -98,6 +103,7 @@ final class MiniAppGrants {
         answers[appId, default: [:]][permission.rawValue] = answer
         if answers[appId]?.isEmpty == true { answers[appId] = nil }
         save()
+        if permission == .background, answer != .allowed { MiniAppBackground.shared.stop(appId) }
     }
 
     func forget(_ appId: String) {
@@ -154,6 +160,19 @@ enum MiniAppNative {
                 "altitude": .number(result["altitudeMeters"] as? Double ?? 0),
                 "timestamp": .number(((result["at"] as? Double ?? Date().timeIntervalSince1970) * 1000).rounded()),
             ]
+        case "location.reverse":
+            // No card: naming a point the page already has says nothing new about the user.
+            guard let latitude = args["latitude"].double, let longitude = args["longitude"].double else {
+                throw MiniAppSDKError("invalid-argument", "reverse needs 'latitude' and 'longitude' as numbers.")
+            }
+            let result = try await invoke("location", "reverse", ["latitude": latitude, "longitude": longitude], app: app)
+            // The geocoder's best guess; a page shows one name.
+            guard let place = (result["places"] as? [[String: Any]])?.first else { return .null }
+            var named: [String: JSON] = [:]
+            for key in ["name", "thoroughfare", "subLocality", "locality", "administrativeArea", "country", "postalCode"] {
+                if let value = place[key] as? String, !value.isEmpty { named[key] = .string(value) }
+            }
+            return .object(named)
         case "calendar.getEvents":
             guard let from = args["from"].double, let to = args["to"].double, to > from else {
                 throw MiniAppSDKError("invalid-argument", "getEvents needs 'from' before 'to'.")
@@ -259,6 +278,8 @@ enum MiniAppNative {
             case .notDetermined: guard await PHPhotoLibrary.requestAuthorization(for: .addOnly) == .authorized else { throw refused }
             default: throw refused
             }
+        case .background:
+            return
         case .music:
             // One switch for the library and Apple Music (Media & Apple Music).
             switch MPMediaLibrary.authorizationStatus() {

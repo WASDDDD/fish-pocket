@@ -21,6 +21,9 @@ struct MiniApp: Identifiable, Hashable {
     var sdk: String? = nil
     /// The phone's capabilities the app declared, each with the app's own reason (`permissions`).
     var permissions: [String: String] = [:]
+    /// The script that runs with the page closed (`background`, a `.js` file in the folder;
+    /// MiniAppBackground.swift).
+    var background: String? = nil
 
     var catalogEntry: MiniAppSummary {
         // Named by what the file is now, so a redrawn icon reaches the widget.
@@ -69,7 +72,16 @@ struct MiniApp: Identifiable, Hashable {
         for (name, reason) in json["permissions"] as? [String: Any] ?? [:] { permissions[name] = text(reason).map { String($0.prefix(300)) } ?? "" }
         return MiniApp(id: id, name: text("name").map { String($0.prefix(40)) } ?? id, icon: emoji(text("icon")) ?? defaultIcon,
                        color: text("color") ?? defaultColor, iconImage: files.fileExists(atPath: image.path) ? image : nil,
-                       summary: text("description"), folder: folder, sdk: text("sdk"), permissions: permissions)
+                       summary: text("description"), folder: folder, sdk: text("sdk"), permissions: permissions,
+                       background: text("background").flatMap(backgroundScript))
+    }
+
+    /// A `.js` file of the app's own, by its path in the folder: nothing hidden, nothing outside it.
+    private static func backgroundScript(_ path: String) -> String? {
+        let parts = path.split(separator: "/", omittingEmptySubsequences: false)
+        guard path.hasSuffix(".js"), !path.hasPrefix("/"), path.count <= 200,
+              parts.allSatisfy({ !$0.isEmpty && !$0.hasPrefix(".") }) else { return nil }
+        return path
     }
 
     /// `index.html`, else the first of `componentEntries`.
@@ -121,6 +133,8 @@ final class MiniAppStore {
             .sorted { $0.1 != $1.1 ? $0.1 > $1.1 : $0.0.id < $1.0.id }
             .map(\.0)
         loaded = true
+        // The pinned app's tab follows a new name or icon.
+        MiniAppPin.shared.reload()
         // What the agent wrote while no one looked: published now, not when it is opened. Not while an
         // agent works, which may be halfway through an app; its turn's end comes back here.
         if !MiniAppPublisher.agentBusy {
@@ -145,9 +159,11 @@ final class MiniAppStore {
     /// The folder and everything the app stored (its data is in the folder), what the user allowed
     /// it, and its sessions, archived.
     func delete(_ app: MiniApp) async {
+        MiniAppBackground.shared.stop(app.id)
         try? FileManager.default.removeItem(at: app.folder)
         try? await WKWebsiteDataStore.remove(forIdentifier: app.dataStoreId)
         MiniAppGrants.shared.forget(app.id)
+        MiniAppPin.shared.forget(app.id)
         await MiniAppAgent.shared.forget(app.id)
         refresh()
     }

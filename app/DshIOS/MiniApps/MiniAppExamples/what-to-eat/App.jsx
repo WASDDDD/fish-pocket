@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import './style.css';
 import { language, locale, message, t } from './i18n.js';
 import { play, sound } from './sound.js';
+import { flash } from './flash.js';
 import { useSaved } from './saved.js';
 import { DISHES, fitting, guessEmoji } from './dishes.js';
 
@@ -259,7 +260,7 @@ export default function App() {
     let heard = 0;
     try {
       const answer = await fp.agent.run(prompt, {
-        session: session || undefined,
+        ...(session ? { session } : await flash()),
         onProgress: (text) => {
           if (mine !== job.current) return;
           partial = text || '';

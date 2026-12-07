@@ -121,6 +121,23 @@
     }));
   }
 
+  // `model` and `effort` for `agent.run` and `agent.start` (SDK 1.1): as `agent.models()` lists them.
+  function modelOf(options) {
+    var pick = {};
+    ['model', 'effort'].forEach(function (name) {
+      var value = options[name];
+      if (value === undefined || value === null) return;
+      if (typeof value !== 'string' || !value.trim()) throw FishPocketError('invalid-argument', name + ' must be a non-empty string, as agent.models() lists it');
+      pick[name] = value.trim();
+    });
+    return pick;
+  }
+  function withModel(args, pick) {
+    if (pick.model) args.model = pick.model;
+    if (pick.effort) args.effort = pick.effort;
+    return args;
+  }
+
   var requests = 0;
   function requestId() { return Date.now().toString(36) + '-' + (++requests).toString(36) + '-' + Math.random().toString(36).slice(2, 8); }
 
@@ -150,15 +167,18 @@
       // Send a message to the agent and wait for its answer: `{session, reply}`. With `session`,
       // the message continues one of this app's sessions. `onProgress(text)` gets the answer so far.
       // `images` (SDK 1.1): up to 4 pictures sent with the message, each what `photos.save` takes.
+      // `model`, `effort` (SDK 1.1): the model and thinking level for this conversation, as
+      // `agent.models()` lists them; without them it runs on the user's default.
       run: rejecting(function (prompt, options) {
         options = options || {};
         if (typeof prompt !== 'string' || !prompt.trim()) throw FishPocketError('invalid-argument', 'a prompt must be a non-empty string');
+        var pick = modelOf(options);
         var id = requestId();
         return imagesOf(options.images).then(function (images) {
           var stop = typeof options.onProgress === 'function'
             ? listen('agent.progress', function (data) { if (data && data.request === id) options.onProgress(data.text, data.session); })
             : null;
-          return call('agent.run', { prompt: prompt, session: options.session || null, images: images, request: id, progress: !!stop }).then(function (value) {
+          return call('agent.run', withModel({ prompt: prompt, session: options.session || null, images: images, request: id, progress: !!stop }, pick)).then(function (value) {
             if (stop) stop();
             return value;
           }, function (error) {
@@ -172,8 +192,9 @@
       start: rejecting(function (prompt, options) {
         options = options || {};
         if (typeof prompt !== 'string' || !prompt.trim()) throw FishPocketError('invalid-argument', 'a prompt must be a non-empty string');
+        var pick = modelOf(options);
         return imagesOf(options.images).then(function (images) {
-          return call('agent.start', { prompt: prompt, session: options.session || null, images: images });
+          return call('agent.start', withModel({ prompt: prompt, session: options.session || null, images: images }, pick));
         });
       }),
       // The answer in one of this app's sessions: `{session, reply}`, waiting while its turn goes on
@@ -193,6 +214,10 @@
           throw error;
         });
       }),
+      // The models the user's connections offer (SDK 1.1): `{default: {model, effort}, models:
+      // [{model, name, provider, efforts: [{id, name}], defaultEffort}]}`, `model` being
+      // `provider/model`, what `agent.run` and `agent.start` take.
+      models: function () { return call('agent.models', {}); },
       // This app's sessions, newest first: `[{session, title, updatedAt, running}]`.
       sessions: function () { return call('agent.sessions', {}); },
       // Close the app and show one of its sessions.
@@ -207,6 +232,14 @@
         var precise = options && (options.accuracy === 'precise' || options.enableHighAccuracy === true);
         return call('location.getCurrent', { accuracy: precise ? 'precise' : 'approximate' });
       },
+      // The place at a point: `{name, subLocality, locality, administrativeArea, country, …}`,
+      // in the phone's language, or null when nothing is known there. No permission.
+      reverse: rejecting(function (place) {
+        if (!place || typeof place.latitude !== 'number' || typeof place.longitude !== 'number') {
+          throw FishPocketError('invalid-argument', 'reverse needs {latitude, longitude} as numbers');
+        }
+        return call('location.reverse', { latitude: place.latitude, longitude: place.longitude });
+      }),
     },
     calendar: {
       // Events between two times: `[{id, title, start, end, allDay, calendar, location, notes}]`.
@@ -273,7 +306,8 @@
         if (args.songs != null && !Array.isArray(args.songs)) args.songs = [args.songs];
         return call('music.play', args);
       }),
-      // 'pause', 'resume', 'next' or 'previous'.
+      // 'pause', 'resume', 'next' or 'previous' ('previous' goes back to the song's start
+      // a few seconds in, or on the first song, as the Music app's button does).
       control: rejecting(function (action) {
         if (['pause', 'resume', 'next', 'previous'].indexOf(action) < 0) throw FishPocketError('invalid-argument', "the action is 'pause', 'resume', 'next' or 'previous'");
         return call('music.control', { action: action });
@@ -299,10 +333,11 @@
           return call('music.catalog.charts', { types: options.types, limit: options.limit, artwork: options.artwork });
         },
         // Play catalogue ids: `{songs: [id…]}`, `{album: id}` or `{playlist: id}`, with `shuffle`.
+        // `start`: the id in `songs` to begin with; the rest stay in the queue around it.
         play: rejecting(function (what) {
           what = what || {};
           var args = {};
-          ['songs', 'album', 'playlist', 'shuffle'].forEach(function (name) { if (what[name] != null) args[name] = what[name]; });
+          ['songs', 'album', 'playlist', 'shuffle', 'start'].forEach(function (name) { if (what[name] != null) args[name] = what[name]; });
           if (args.songs != null && !Array.isArray(args.songs)) args.songs = [args.songs];
           return call('music.catalog.play', args);
         }),
@@ -321,6 +356,16 @@
         if (options && options.days != null) args.days = options.days;
         return call('weather.daily', args);
       }),
+    },
+    // The app's background script (SDK 1.1): `"background": "background.js"` in app.json, which
+    // runs with the page closed, as long as Fish Pocket runs. Needs `permissions.background`.
+    // Each returns `{running, since, error}`.
+    background: {
+      // Ask the user (once, on the app's card) and start it; running already is fine.
+      start: function () { return call('background.start', {}); },
+      // Stop it, from the page or from the script itself.
+      stop: function () { return call('background.stop', {}); },
+      status: function () { return call('background.status', {}); },
     },
   };
 
@@ -369,5 +414,6 @@
   Object.freeze(fishpocket.music.catalog);
   Object.freeze(fishpocket.music);
   Object.freeze(fishpocket.weather);
+  Object.freeze(fishpocket.background);
   Object.defineProperty(window, 'fishpocket', { value: Object.freeze(fishpocket), enumerable: true });
 })();
