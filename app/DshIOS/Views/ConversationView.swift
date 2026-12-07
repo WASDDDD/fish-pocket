@@ -70,6 +70,9 @@ struct ConversationView: View {
     /// A status or composer sheet is up: approvals and questions present once it has gone
     /// (a second sheet can't stack on it, and one that failed to show would be lost).
     @State private var inputSheetUp = false
+    /// Where the desk pet rests and where the timeline's visible part ends: the timeline's foot
+    /// leaves the pet its room. Written by them and read by the foot alone, not by this body.
+    @State private var deskPetRoom = DeskPetRoom()
     #if DEBUG
     @State private var demoApproval: PendingApproval?
     @State private var demoQuestion: PendingQuestion?
@@ -197,7 +200,7 @@ struct ConversationView: View {
                         // Picking text from a message in place is an ordinary conversation's: in a
                         // Bot's chat or a group a message is answered whole, from its long press.
                         .environment(\.inlineSelection, bot == nil ? inlineSelection : nil)
-                    TimelineFoot(sessionId: sessionId, roomId: roomId, showsJobs: hasTools, jobs: jobs, browserShown: browserBeside, chips: !blank && (hasTools || roomId != nil)).id(Self.bottomId)
+                    TimelineFoot(sessionId: sessionId, roomId: roomId, showsJobs: hasTools, jobs: jobs, browserShown: browserBeside, chips: !blank && (hasTools || roomId != nil), deskPet: blank ? nil : deskPetRoom).id(Self.bottomId)
                 }
             }
             // Until the first read answers; a conversation known to be blank shows its own start.
@@ -339,6 +342,10 @@ struct ConversationView: View {
             .padding(.horizontal, 12)
             .padding(.top, 6)
             .padding(.bottom, 8)
+            // The timeline's visible part ends here, for the desk pet's room at its foot.
+            .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { top in
+                if deskPetRoom.floor != top { deskPetRoom.floor = top }
+            }
             .readableWidth()
             // The starter prompts scroll past the dock's padding to the screen's edge, not into the
             // safe area beside it: the status bar's column on iPhone Duo unfolded, the notch's side
@@ -347,7 +354,7 @@ struct ConversationView: View {
         }
         .overlayPreferenceValue(DeskPetObstacles.self) { obstacles in
             if presentedInteractionId(model) == nil {
-                DeskPetLayer(model: model, obstacles: obstacles, covered: inputSheetUp)
+                DeskPetLayer(model: model, obstacles: obstacles, covered: inputSheetUp, room: deskPetRoom)
                     .id(sessionId)
             }
         }
@@ -1171,9 +1178,9 @@ private struct BrowserLinkScope: ViewModifier {
     }
 }
 
-/// The foot of the timeline: room for the floating chips, so they never sit on the last row. A view
-/// of its own: whose browser a chip stands for is looked up in the session list, and read in the
-/// conversation's body every change to that list would redraw the whole page.
+/// The foot of the timeline: room for the floating chips and the desk pet, so they never sit on the
+/// last row. A view of its own: whose browser a chip stands for is looked up in the session list,
+/// and the pet moves; read in the conversation's body, either would redraw the whole page.
 private struct TimelineFoot: View {
     @Environment(AppModel.self) private var app
     let sessionId: String
@@ -1183,9 +1190,24 @@ private struct TimelineFoot: View {
     let browserShown: Bool
     /// The conversation shows chips at all.
     let chips: Bool
+    /// Nil on a new conversation's start, which has no rows to keep clear.
+    let deskPet: DeskPetRoom?
+    @AppStorage(PetDefaults.enabled) private var petEnabled = PetDefaults.initiallyEnabled
+    /// Where the rows' column runs across the window: the pet in a margin beside it needs no room.
+    @State private var column: ClosedRange<CGFloat>?
 
     var body: some View {
-        Color.clear.frame(height: chips ? max(1, ConversationActivity.room(sessionId: sessionId, roomId: roomId, showsJobs: showsJobs, jobs: jobs, browserShown: browserShown, in: app)) : 1)
+        let chipRoom = chips ? ConversationActivity.room(sessionId: sessionId, roomId: roomId, showsJobs: showsJobs, jobs: jobs, browserShown: browserShown, in: app) : 0
+        let petRoom = petEnabled ? deskPet?.depth(chips: chipRoom, column: column) ?? 0 : 0
+        // The column as `TimelineList` lays it out.
+        Color.clear
+            .frame(height: max(1, chipRoom, petRoom))
+            .onGeometryChange(for: ClosedRange<CGFloat>.self) { proxy in
+                let frame = proxy.frame(in: .global)
+                return frame.minX...max(frame.minX, frame.maxX)
+            } action: { column = $0 }
+            .padding(.horizontal, 20)
+            .readableWidth()
     }
 }
 
