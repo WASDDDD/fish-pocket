@@ -19,6 +19,16 @@ enum Palette {
     static let swipe = Color(uiColor: UIColor { traits in
         UIColor(named: traits.userInterfaceStyle == .dark ? "TextSecondary" : "Ink") ?? .label
     })
+    /// A swipe action beside one in `secondary` (置顶 beside 隐藏 on the Bot list): the ink in light
+    /// mode, and in dark mode a deeper grey than the secondary, so the two do not run together.
+    static let swipeBeside = Color(uiColor: UIColor { traits in
+        UIColor(named: traits.userInterfaceStyle == .dark ? "TextFaint" : "Ink") ?? .label
+    })
+    /// A swipe action that deletes, removes or stops. The ink tint over the whole app takes the
+    /// place of the system's red for one with the destructive role too (white on near white in dark
+    /// mode), so each names it: the system's red, as it would be. Not `removed`, a colour for text:
+    /// in dark mode it is too light under the white label.
+    static let swipeDestructive = Color(uiColor: .systemRed)
     static let faint = named("TextFaint")
     /// Composer and command blocks.
     static let field = named("Field")

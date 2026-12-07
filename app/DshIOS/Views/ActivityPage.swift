@@ -495,7 +495,7 @@ private struct JobLine: View {
         .swipeActions {
             if !item.over, job.status == "running", job.owner != nil {
                 Button { stopping = job } label: { Label("停止", systemImage: "stop.fill") }
-                    .tint(Palette.removed)
+                    .tint(Palette.swipeDestructive)
             }
         }
         .contextMenu {
@@ -676,7 +676,7 @@ private extension View {
     func alarmActions(_ alarm: AppAlarm, removing: Binding<AppAlarm?>, alarms: AppAlarms) -> some View {
         swipeActions {
             Button { removing.wrappedValue = alarm } label: { Label("删除", systemImage: "trash") }
-                .tint(Palette.removed)
+                .tint(Palette.swipeDestructive)
         }
         .contextMenu {
             Button(role: .destructive) { removing.wrappedValue = alarm } label: { Label("删除", systemImage: "trash") }

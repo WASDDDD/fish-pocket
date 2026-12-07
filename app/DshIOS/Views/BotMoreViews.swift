@@ -382,6 +382,7 @@ struct RoomMemoryPage: View {
                     Text(entry["text"].string ?? "").font(.subheadline)
                         .swipeActions {
                             Button("删除", role: .destructive) { Task { await forget(entry) } }
+                                .tint(Palette.swipeDestructive)
                         }
                 }
             } header: { Text("群里记得的事") }
