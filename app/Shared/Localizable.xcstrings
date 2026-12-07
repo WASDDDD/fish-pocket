@@ -133246,6 +133246,40 @@
         }
       }
     },
+    "要用 TTS 3.0 的声音，再开通「豆包语音合成模型 3.0」。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To use the TTS 3.0 voices, also enable “Doubao Speech Synthesis Model 3.0”."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para usar las voces de TTS 3.0, activa también «Doubao Speech Synthesis Model 3.0»."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TTS 3.0 の声を使う場合は、「豆包语音合成模型 3.0」（Doubao 音声合成モデル 3.0）も有効にします。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TTS 3.0 목소리를 사용하려면 ‘豆包语音合成模型 3.0’(Doubao 음성 합성 모델 3.0) 서비스도 활성화하세요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要用 TTS 3.0 的聲音，再開通「豆包語音合成模型 3.0」。"
+          }
+        }
+      }
+    },
     "要用一个密钥" : {
       "localizations" : {
         "en" : {
