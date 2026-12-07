@@ -152351,6 +152351,74 @@
           }
         }
       }
+    },
+    "地址要以 https:// 开头，局域网里的地址也可以用 http://" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The address must start with https://. Addresses on your local network can also use http://"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La dirección debe empezar por https://. Las direcciones de la red local también pueden usar http://"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アドレスは https:// で始まる必要があります。ローカルネットワーク内のアドレスは http:// でもかまいません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주소는 https://로 시작해야 해요. 로컬 네트워크 주소는 http://도 쓸 수 있어요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "網址要以 https:// 開頭，區域網路內的位址也可以用 http://"
+          }
+        }
+      }
+    },
+    "局域网里的服务（比如家里电脑上的）也可以填 http:// 地址。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For a server on your local network (such as one on your computer at home), an http:// address also works."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para un servidor de tu red local (por ejemplo, en el ordenador de casa), también sirve una dirección http://."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ローカルネットワーク内のサーバー（自宅のコンピュータ上のものなど）なら、http:// のアドレスも使えます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "로컬 네트워크의 서버(예: 집 컴퓨터에서 실행 중인 서버)라면 http:// 주소도 쓸 수 있어요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "區域網路內的伺服器（例如家裡電腦上的）也可以填 http:// 位址。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
