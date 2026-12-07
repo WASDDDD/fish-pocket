@@ -244,7 +244,7 @@ struct ConversationShareCard: View {
                     if let image = AppStoreApp.iconImage {
                         Image(uiImage: image).resizable()
                     } else {
-                        Image("LaunchMark").resizable().scaledToFit()
+                        Image(AppStoreApp.launchMark).resizable().scaledToFit()
                     }
                 }
                 .frame(width: 22, height: 22)
