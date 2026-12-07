@@ -129,3 +129,55 @@ struct QuotaNotice: View {
         await model.send(text: text)
     }
 }
+
+/// A turn on Fish Pocket credits the service held back until the account has a phone number bound:
+/// the binding page, then the message again. Once a later turn has moved on, a line.
+struct PhoneRequiredNotice: View {
+    let id: String
+    let model: SessionModel
+    @Environment(AppModel.self) private var app
+
+    private var isLast: Bool { model.items.last?.id == id && !model.running }
+
+    private var resendText: String? {
+        guard isLast else { return nil }
+        for item in model.items.reversed() {
+            if case .user(_, let text, _, _) = item, !text.isEmpty { return text }
+        }
+        return nil
+    }
+
+    /// Bound since the turn was held back: only the message is left to send again.
+    private var bound: Bool {
+        let account = app.fishPocket
+        return account.signedIn && !account.phoneRequired && account.user?.phoneMasked != nil
+    }
+
+    var body: some View {
+        if isLast, bound {
+            ConversationCard("已绑定手机号", "把刚才的消息重新发送一次。", icon: "iphone") { resendButton(.primary) }
+        } else if isLast, app.fishPocket.signedIn {
+            ConversationCard("需要绑定手机号", "绑定中国大陆手机号后，才能用 Fish Pocket 积分对话。绑好后把刚才的消息重新发送一次。", icon: "iphone") {
+                Button("绑定手机号") { Haptics.tap(); app.fishPocket.phonePrompt = true }
+                    .buttonStyle(.capsule(.primary, height: 36))
+                resendButton(.outline)
+            }
+        } else {
+            Label("绑定手机号后才能用 Fish Pocket 积分对话", systemImage: "exclamationmark.triangle")
+                .font(.footnote)
+                .foregroundStyle(Palette.removed)
+                .frame(maxWidth: .infinity, alignment: .center)
+        }
+    }
+
+    @ViewBuilder
+    private func resendButton(_ kind: CapsuleButtonStyle.Kind) -> some View {
+        if let resendText {
+            Button("重新发送") {
+                Haptics.tap()
+                Task { await model.send(text: resendText) }
+            }
+            .buttonStyle(.capsule(kind, height: 36))
+        }
+    }
+}

@@ -276,6 +276,7 @@ enum VolcCredential: Sendable, Equatable {
                 return VoiceError.fishPocketSignedOut
             case 402: return VoiceError.fishPocketBalance
             case 429: return VoiceError.fishPocketBusy
+            case 451: return VoiceError.fishPocketPhone
             default: return VoiceError.fishPocketUnavailable
             }
         }
@@ -296,7 +297,7 @@ enum VolcCredential: Sendable, Equatable {
         default: break
         }
         switch error as? VoiceError {
-        case .rejected?, .noQuota?, .fishPocketSignedOut?, .fishPocketBalance?: return true
+        case .rejected?, .noQuota?, .fishPocketSignedOut?, .fishPocketBalance?, .fishPocketPhone?: return true
         default: return false
         }
     }
@@ -316,6 +317,8 @@ enum VoiceError: LocalizedError {
     /// The relay does not know this device's runtime key (signed out elsewhere, key revoked).
     case fishPocketSignedOut
     case fishPocketBalance
+    /// The account has no phone number bound, which this app asks for before speech on credits.
+    case fishPocketPhone
     case fishPocketBusy
     case fishPocketUnavailable
 
@@ -332,6 +335,7 @@ enum VoiceError: LocalizedError {
         case .timedOut: String(localized: "识别超时，请再说一次")
         case .fishPocketSignedOut: String(localized: "Fish Pocket 登录已失效，正在重新连接，请稍后再试")
         case .fishPocketBalance: String(localized: "Fish Pocket 余额不足，请到探索 → 模型设置 → Fish Pocket 账号充值（iOS 17 的 iPad 上在侧边栏）")
+        case .fishPocketPhone: String(localized: "绑定手机号后才能用 Fish Pocket 语音，请到探索 → 模型设置 → Fish Pocket 账号绑定（iOS 17 的 iPad 上在侧边栏）")
         case .fishPocketBusy: String(localized: "同时进行的语音太多，请稍后再试")
         case .fishPocketUnavailable: String(localized: "Fish Pocket 的语音服务暂时不可用，请稍后再试")
         }
