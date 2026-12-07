@@ -568,10 +568,10 @@ enum MarkdownBlock {
             } else if trimmed.hasPrefix("|"), let next = lines.first, next.contains("---") && next.contains("|") {
                 flush()
                 lines = lines.dropFirst()
-                var rows = [cells(trimmed)]
+                var rows = [MarkdownTable.cells(trimmed)]
                 while let row = lines.first, row.trimmingCharacters(in: .whitespaces).hasPrefix("|") {
                     lines = lines.dropFirst()
-                    rows.append(cells(row))
+                    rows.append(MarkdownTable.cells(row))
                 }
                 blocks.append(.table(rows))
             } else if let item = MarkdownList.item(line) {
@@ -620,12 +620,5 @@ enum MarkdownBlock {
         let rest = source.substring(from: cursor).trimmingCharacters(in: .whitespaces)
         if !rest.isEmpty { pieces.append(.paragraph(rest)) }
         return pieces
-    }
-
-    private static func cells(_ row: String) -> [String] {
-        var parts = row.trimmingCharacters(in: .whitespaces).split(separator: "|", omittingEmptySubsequences: false).map { $0.trimmingCharacters(in: .whitespaces) }
-        if parts.first == "" { parts.removeFirst() }
-        if parts.last == "" { parts.removeLast() }
-        return parts
     }
 }
