@@ -652,6 +652,22 @@ final class FishPocketAccount {
     private static let filingsKey = "fishPocketFilings"
     private static let complaintsKey = "fishPocketComplaints"
 
+    /// The service's notice, while it sends one; shown once (`takeNotice`). The mainland edition only.
+    private(set) var notice: AppNotice?
+    /// The notices already shown, newest last, so each comes up once however often it is sent.
+    private static let noticesSeenKey = "fishPocketNoticesSeen"
+
+    /// The notice to put up now, marked as shown the moment it is taken: closed, swiped away or the
+    /// app killed, it does not come back.
+    func takeNotice() -> AppNotice? {
+        guard Edition.isMainland, let notice else { return nil }
+        var seen = UserDefaults.standard.stringArray(forKey: Self.noticesSeenKey) ?? []
+        guard !seen.contains(notice.id) else { return nil }
+        seen.append(notice.id)
+        UserDefaults.standard.set(Array(seen.suffix(50)), forKey: Self.noticesSeenKey)
+        return notice
+    }
+
     func loadAppOptions() async {
         let reply: JSON
         if let http {
@@ -675,6 +691,8 @@ final class FishPocketAccount {
             self.complaints = complaints
             Self.remember(complaints, Self.complaintsKey)
         }
+        let notice = AppNotice(reply["notice"])
+        if notice != self.notice { self.notice = notice }
     }
 
     private static func remembered<T: Decodable>(_ type: T.Type, _ key: String) -> T? {
@@ -872,4 +890,30 @@ struct AppFilings: Codable, Equatable {
 /// Where complaints and reports can be sent besides the app's own 举报.
 struct AppComplaints: Codable, Equatable {
     let email: String
+}
+
+/// A notice the service puts before everyone once (`notice` in `GET /v1/app/options`): an id the
+/// app remembers having shown, a title, the text and, if there is more to read, a link.
+struct AppNotice: Equatable, Identifiable {
+    let id: String
+    let title: String
+    let body: String
+    let url: URL?
+
+    init(id: String, title: String, body: String, url: URL?) {
+        self.id = id
+        self.title = title
+        self.body = body
+        self.url = url
+    }
+
+    /// Nothing without an id and something to say; a link that is not http(s) is left out.
+    init?(_ json: JSON) {
+        guard let id = json["id"].string?.trimmingCharacters(in: .whitespaces), !id.isEmpty else { return nil }
+        let title = json["title"].string?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let body = json["body"].string?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        guard !title.isEmpty || !body.isEmpty else { return nil }
+        self.init(id: id, title: title, body: body,
+                  url: json["url"].string.flatMap(URL.init(string:)).flatMap { ["http", "https"].contains($0.scheme?.lowercased()) ? $0 : nil })
+    }
 }

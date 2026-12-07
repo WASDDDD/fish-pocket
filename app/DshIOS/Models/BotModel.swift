@@ -741,6 +741,8 @@ final class BotModel {
                 // go, and where the `connectors` command leaves it to DS Bot.
                 VoiceMessageSync.shared.sync()
                 ConnectorsSync.shared.sync()
+                // Minor mode keeps chat apps paused, however they were switched on.
+                MinorChats.shared.settle()
             }
             if !value["activity"].isNull, activity != value["activity"].object { activity = value["activity"].object }
             if !value["work"].isNull, work != value["work"] { work = value["work"]; announceApprovals() }

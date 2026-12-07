@@ -202,6 +202,18 @@ targetTemplates:
       - target: DshShare${edition}
       # The watch app rides inside the iPhone app and is installed with it.
       - target: DshWatch${edition}
+    preBuildScripts:
+      # The mainland edition's release build writes the service's code into the metadata of the
+      # pictures it hands on (Views/AIMark.swift). Without FISH_POCKET_CONTENT_PRODUCER those would
+      # name the app instead, so the build stops here; Debug builds and the other edition go on.
+      - name: Check content producer code
+        basedOnDependencyAnalysis: false
+        script: |
+          producer="$(printf '%s' "${FISH_POCKET_CONTENT_PRODUCER:-}" | tr -d '[:space:]')"
+          if [ "$CONFIGURATION" = "Release" ] && [ "$DSH_EDITION" = "cn" ] && [ -z "$producer" ]; then
+            echo "error: FISH_POCKET_CONTENT_PRODUCER is empty. The mainland release build needs the service's code for the metadata of the pictures it hands on: set it in .env.local or the workflow's environment, or pass it to xcodebuild."
+            exit 1
+          fi
     postBuildScripts:
       # CPython's standard library into the bundle (python/lib), and each extension
       # module turned into a framework under Frameworks, as App Store binaries must be:
@@ -260,6 +272,8 @@ targetTemplates:
         # 只要带 HealthKit entitlement，Info.plist 就必须同时有 Update 描述，哪怕从不请求写权限。
         # 所以这句只说一件事：不写。
         NSHealthUpdateUsageDescription: 这个版本不会向「健康」写入或修改任何数据。
+        # 未成年人模式忘记监护人密码时，用这台设备的面容 ID 或锁屏密码验证后设置新密码。
+        NSFaceIDUsageDescription: 忘记未成年人模式的监护人密码时，用面容 ID 确认是你本人，再设置新的密码。
         # 按住说话（语音输入）。录音只在按住时进行，直接发给用户自己配置的火山引擎。
         NSMicrophoneUsageDescription: 按住输入栏说话时录音，把语音转成文字。录音直接发送给你在「语音输入」里设置的火山引擎识别服务，App 不保存录音；松手后识别出的文字会随对话发送给你选择的模型服务商。你允许过的 Mini App 也能在页面里使用麦克风。
         # 本机能力「语音转写」。只转写已有的录音文件，不录音、不要麦克风权限。

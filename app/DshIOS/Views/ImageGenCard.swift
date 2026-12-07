@@ -112,16 +112,13 @@ struct ImageGenCard: View {
     /// asked for its mark (`Edition.settleImageWatermark`) unless the setting was turned off since
     /// elsewhere, the Fish Pocket channel always has it, and Zhipu marks its pictures unless asked
     /// not to, which the plugin never does. A picture whose maker is not recorded is stamped too.
+    /// The same rule labels these pictures leaving by other ways (`MadePictures.marksItself`).
     private func stamps(_ index: Int) -> Bool {
         guard Edition.isMainland else { return false }
         let meta = batch ? call.meta["images"][index] : call.meta
-        switch meta["provider"].string {
-        case ImageGenProvider.seedream.rawValue:
-            return app.settings.namespace(ImageGenModel.namespace)?["value"]["seedreamWatermark"].bool == false
-        case ImageGenProvider.zhipu.rawValue: return false
-        case ImageGenProvider.openaiCompat.rawValue: return meta["channel"].string != FishPocketImageGen.channelID
-        default: return true
-        }
+        return !MadePictures.marksItself(
+            provider: meta["provider"].string, channel: meta["channel"].string,
+            seedreamWatermark: app.settings.namespace(ImageGenModel.namespace)?["value"]["seedreamWatermark"].bool != false)
     }
 
     /// A picture to report: the picture, the prompt it was made from and what made it.

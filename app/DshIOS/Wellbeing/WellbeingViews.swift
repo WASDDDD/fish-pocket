@@ -4,8 +4,8 @@ import SwiftUI
 
 /// Before the first Bot chat (`Wellbeing.offerNotice`): what a Bot is and how to keep safe with
 /// one. The user's age is asked before the app opens (`PrivacyConsentView`); only when it is not
-/// known all the same is it asked here, and choosing 「未满 18 周岁」 then goes on, as there, to an
-/// emergency contact and minor mode for a guardian to set up.
+/// known all the same is it asked here, with an emergency contact as there, and choosing
+/// 「未满 18 周岁」 then goes on to minor mode for a guardian to set up.
 struct BotNoticeSheet: View {
     @State private var adult: Bool?
     @State private var name = ""
@@ -32,7 +32,7 @@ struct BotNoticeSheet: View {
                     BotNoticeContent()
                     if asksAge {
                         AgeChoice(adult: $adult)
-                        if adult == false { EmergencyContactFields(name: $name, phone: $phone) }
+                        if adult != nil { EmergencyContactFields(name: $name, phone: $phone) }
                     }
                     Link("隐私政策", destination: AppLinks.privacyPolicy)
                         .font(.footnote.weight(.medium))
@@ -65,7 +65,7 @@ struct BotNoticeSheet: View {
             if asksAge, adult == false {
                 path.append(.minor)
             } else {
-                if asksAge { Wellbeing.shared.setAge(adult: true, contact: nil) }
+                if asksAge { Wellbeing.shared.setAge(adult: true, contact: contact) }
                 Wellbeing.shared.acceptNotice()
                 Wellbeing.shared.closeNotice()
             }
@@ -141,19 +141,20 @@ struct WellbeingPage: View {
                 NavigationLink { BotNoticePage() } label: { Label("Bot 使用须知", systemImage: "doc.text") }
                 NavigationLink { MinorModePage() } label: {
                     LabeledContent {
-                        Text(wellbeing.minorOn ? "已开启" : "未开启")
+                        if wellbeing.newAlerts > 0 {
+                            Text("\(wellbeing.newAlerts) 条新提醒").foregroundStyle(Palette.spot)
+                        } else {
+                            Text(wellbeing.minorOn ? "已开启" : "未开启")
+                        }
                     } label: {
                         Label("未成年人模式", systemImage: "figure.and.child.holdinghands")
                     }
                 }
-                // Asked of minors only.
-                if wellbeing.minorOn {
-                    NavigationLink { EmergencyContactPage() } label: {
-                        LabeledContent {
-                            Text(wellbeing.settings.contact?.name ?? String(localized: "未设置")).lineLimit(1)
-                        } label: {
-                            Label("紧急联系人", systemImage: "person.crop.circle.badge.exclamationmark")
-                        }
+                NavigationLink { EmergencyContactPage() } label: {
+                    LabeledContent {
+                        Text(wellbeing.settings.contact?.name ?? String(localized: "未设置")).lineLimit(1)
+                    } label: {
+                        Label("紧急联系人", systemImage: "person.crop.circle.badge.exclamationmark")
                     }
                 }
             } footer: {
@@ -192,7 +193,7 @@ struct EmergencyContactPage: View {
                 TextField("称呼，比如妈妈", text: $name).textContentType(.name)
                 TextField("手机号", text: $phone).keyboardType(.phonePad).textContentType(.telephoneNumber)
             } footer: {
-                Text("只保存在这台手机上。遇到危险时，可以在聊天里一键拨打。")
+                Text("出现安全风险时方便联系：在聊天里说到想伤害自己或被骗时，可以一键拨打。只保存在这台手机上。")
             }
             if Wellbeing.shared.settings.contact != nil {
                 Section {
@@ -291,7 +292,7 @@ struct HelpLinesCard: View {
                             Text(line.name)
                         }
                     }
-                    if Wellbeing.shared.minorOn, let contact = Wellbeing.shared.settings.contact, let url = URL(string: "tel:\(contact.dialable)") {
+                    if let contact = Wellbeing.shared.settings.contact, let url = URL(string: "tel:\(contact.dialable)") {
                         chip(url: url) { Text("打给\(contact.name)") }
                     }
                 }
@@ -321,7 +322,7 @@ struct HelpLinesCard: View {
 // MARK: - A closed chat
 
 /// Over a Bot's chat or a group while the notice is unread or the guardian blocked the Bot, and over
-/// any conversation or Mini App once minor mode's time for the day is used up.
+/// any conversation or Mini App once minor mode's time for the day is used up, or at night.
 struct WellbeingGate: View {
     @Environment(AppModel.self) private var app: AppModel?
     /// The conversation it covers; nil over a Mini App.
@@ -364,6 +365,7 @@ struct WellbeingGate: View {
         switch gate {
         case .notice: "doc.text"
         case .limit: "moon.zzz"
+        case .night: "moon.stars"
         case .blocked: "hand.raised"
         }
     }
@@ -372,6 +374,7 @@ struct WellbeingGate: View {
         switch gate {
         case .notice: "先看一下使用须知"
         case .limit: "今天的使用时间到了"
+        case .night: "现在是休息时间"
         case .blocked: "监护人屏蔽了这个聊天"
         }
     }
@@ -380,6 +383,7 @@ struct WellbeingGate: View {
         switch gate {
         case .notice: String(localized: "Bot 的回复由 AI 生成，它不是真人。读完须知就可以开始聊了。")
         case .limit: String(localized: "未成年人模式下，每天可以用 \(Wellbeing.shared.settings.minor?.limit ?? 0) 分钟。明天再来吧。")
+        case .night: String(localized: "未成年人模式下，22:00 到第二天 6:00 不能使用。早上 6 点以后再来吧。")
         case .blocked: String(localized: "未成年人模式下，监护人屏蔽的 Bot 和有它的群聊都不能使用。")
         }
     }

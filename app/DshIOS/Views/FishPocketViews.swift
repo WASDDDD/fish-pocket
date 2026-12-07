@@ -213,9 +213,18 @@ struct FishPocketPage: View {
         }
         .alert("注销账号", isPresented: $confirmingDelete) {
             Button("取消", role: .cancel) {}
+            // An auto-renewing subscription belongs to the Apple Account, not to this one: deleting
+            // the account does not stop it, so the mainland edition says so and offers the way to.
+            if Edition.isMainland {
+                Button("管理订阅") { managingSubscription = true }
+            }
             Button("注销", role: .destructive) { Task { await deleteAccount() } }
         } message: {
-            Text("注销后账号无法恢复，剩余积分将作废。")
+            if Edition.isMainland {
+                Text("注销后账号无法恢复，剩余积分将作废。订阅了自动续期的，请先在「管理订阅」里取消，否则注销后 App Store 仍会按期扣费。")
+            } else {
+                Text("注销后账号无法恢复，剩余积分将作废。")
+            }
         }
     }
 

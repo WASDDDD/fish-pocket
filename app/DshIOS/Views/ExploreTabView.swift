@@ -85,6 +85,8 @@ struct ExploreTabView: View {
                 } header: {
                     Text("其他")
                 }
+                // Minor mode: the links out to web pages ask the guardian first.
+                .guardsWebLinks()
                 Section {
                     ForEach(SupportLink.all) { link in
                         Link(destination: link.url) {
@@ -98,6 +100,7 @@ struct ExploreTabView: View {
                 } footer: {
                     SupportLink.footer
                 }
+                .guardsWebLinks()
             }
             .tabEdgesSoftened()
             .navigationTitle("探索")

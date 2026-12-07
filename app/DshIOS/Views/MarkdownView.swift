@@ -337,7 +337,9 @@ struct LinkOpening: ViewModifier {
             .environment(\.openURL, OpenURLAction { url in
                 guard let target = LinkTarget(url, scope: scope) else { return .systemAction }
                 switch target {
-                case .web(let url): open(url)
+                case .web(let url):
+                    // Minor mode: a page outside the app waits for the guardian.
+                    Task { if await GuardianPrompt.ask("未成年人模式下，打开网页链接要监护人输入密码。") { open(url) } }
                 case .app(let id): MiniAppPresenter.open(id)
                 case .file: self.target = target
                 }

@@ -298,6 +298,7 @@ final class AppModel {
             followMiniAppBackground()
             VoiceMessageSync.shared.attach(self)
             ConnectorsSync.shared.attach(self)
+            MinorChats.shared.attach(self)
             // Off screen the list keeps following the engine's events; the keeper only needs to
             // hear what is running now and then.
             BackgroundKeeper.shared.attach { [weak self] in self?.reportRunning() }

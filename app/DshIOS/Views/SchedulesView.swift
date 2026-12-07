@@ -762,7 +762,8 @@ private struct SavedPrompt: View {
 // MARK: Web fallback
 
 /// The engine's own web UI, for plugin interfaces that only exist in the browser. Its icon on the
-/// home screen (更多 → 添加到主屏幕) opens the app straight on it (`fishpocket://web`).
+/// home screen (更多 → 添加到主屏幕) opens the app straight on it (`fishpocket://web`). In the
+/// mainland edition the bar keeps the AI label under the title all the time (`WebTitle`).
 struct WebFallbackView: View {
     @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
@@ -772,10 +773,13 @@ struct WebFallbackView: View {
     var body: some View {
         NavigationStack {
             EngineWebView(url: app.client.launchURL)
-                .modifier(FloatingBar())
+                .modifier(FloatingBar(titled: Edition.isMainland))
                 .navigationTitle("网页版")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
+                    if Edition.isMainland {
+                        ToolbarItem(placement: .principal) { WebTitle() }
+                    }
                     ToolbarItemGroup(placement: .topBarTrailing) {
                         Group {
                             Menu {
@@ -800,17 +804,35 @@ struct WebFallbackView: View {
     }
 }
 
-/// From iOS 26 the bar floats as a conversation's does: no title, the buttons on glass, the page
-/// running on under them and under the sides' safe area (a phone on its side, the column iPhone
-/// Duo keeps at its trailing edge for the buttons). WebKit lays the page out inside the safe area
-/// and paints the rest in the page's own background, so no strip of the window's colour frames it.
-/// Before, the bar stays as it was.
+/// 网页版 with the AI label under it, as a conversation's title has them (`SessionTitleMenu`), on
+/// glass from iOS 26 like the bar's buttons.
+private struct WebTitle: View {
+    var body: some View {
+        VStack(spacing: 0) {
+            Text("网页版").font(.callout.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+            AIContentLabel()
+        }
+        .padding(.horizontal, 8)
+        .frame(minHeight: 44)
+        .barTitleGlass()
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// From iOS 26 the bar floats as a conversation's does: no title (or `titled`, the title's own
+/// item, `WebTitle`), the buttons on glass, the page running on under them and under the sides'
+/// safe area (a phone on its side, the column iPhone Duo keeps at its trailing edge for the
+/// buttons). WebKit lays the page out inside the safe area and paints the rest in the page's own
+/// background, so no strip of the window's colour frames it. Before, the bar stays as it was.
 private struct FloatingBar: ViewModifier {
+    var titled = false
+
     func body(content: Content) -> some View {
         if #available(iOS 26, *) {
             content
                 .ignoresSafeArea()
-                .toolbar(removing: .title)
+                .toolbar(removing: titled ? nil : .title)
                 .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
         } else {
             content.ignoresSafeArea(edges: .bottom)

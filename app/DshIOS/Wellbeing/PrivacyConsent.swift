@@ -42,12 +42,20 @@ final class PrivacyConsent {
         UserDefaults.standard.set(Self.revision, forKey: Self.key)
         needed = false
     }
+
+    /// 撤回同意 (`PersonalInfoPage`): the page comes back at once and on every launch until agreed
+    /// to again. The engine already running is not stopped (it cannot start twice in one process),
+    /// so agreeing again picks up where it was.
+    func withdraw() {
+        UserDefaults.standard.removeObject(forKey: Self.key)
+        needed = true
+    }
 }
 
 /// The page the mainland edition opens on until the agreements are agreed to (`PrivacyConsent`):
 /// what they say in short, links to both, the user's age when it is not known yet, and 同意并继续.
-/// Choosing 「未满 18 周岁」 asks, if they like, for someone to call in an emergency, and goes on to
-/// minor mode for a guardian to set up, as the Bots' notice did before.
+/// Once an age is picked it asks, if they like, for someone to call in an emergency; choosing
+/// 「未满 18 周岁」 goes on to minor mode for a guardian to set up, as the Bots' notice did before.
 struct PrivacyConsentView: View {
     @State private var adult: Bool?
     @State private var name = ""
@@ -81,7 +89,7 @@ struct PrivacyConsentView: View {
                                 .id(Step.minor)
                                 .modifier(Shake(times: CGFloat(ageNudge)))
                                 .animation(.default, value: ageNudge)
-                            if adult == false {
+                            if adult != nil {
                                 EmergencyContactFields(name: $name, phone: $phone)
                                     .id(Self.contactID)
                             }
@@ -93,8 +101,8 @@ struct PrivacyConsentView: View {
                     .frame(maxWidth: .infinity)
                 }
                 // The contact fields open below the buttons: bring them up, once they are laid out.
-                .onChange(of: adult) { _, adult in
-                    guard adult == false else { return }
+                .onChange(of: adult) { old, adult in
+                    guard old == nil, adult != nil else { return }
                     Task {
                         try? await Task.sleep(for: .milliseconds(100))
                         withAnimation { scroll.scrollTo(Self.contactID, anchor: .bottom) }
@@ -141,8 +149,10 @@ struct PrivacyConsentView: View {
                             detail: "会话、工作区文件、设置和模型服务的凭证只保存在你的设备上。App 里没有广告，也没有第三方统计和追踪。")
                 NoticePoint(symbol: "arrow.up.message", title: "发给你选的模型服务",
                             detail: "你发出的消息和附件，以及智能体为回答你读取的文件和本机数据，会发给你选择的模型服务处理。")
-                NoticePoint(symbol: "person.crop.circle", title: "Fish Pocket 账号是可选的",
-                            detail: "登录后，对话、语音和生图的内容经 Fish Pocket 服务器交给模型服务方处理。按法律要求，服务器保存你发出的消息文字、生图提示词和访问日志 6 个月。")
+                NoticePoint(symbol: "person.crop.circle", title: "Fish Pocket 账号要绑定手机号",
+                            detail: "用 Fish Pocket 积分对话、生图和语音，要登录 Fish Pocket 账号并绑定手机号。这些内容经 Fish Pocket 服务器交给模型服务方处理，按法律要求，服务器保存你发出的消息文字、生图提示词和访问日志 6 个月。")
+                NoticePoint(symbol: "checkmark.shield", title: "用自己的 Key 也要实名",
+                            detail: "用你自己的 API Key 或服务地址对话、生图、合成语音前，也要登录 Fish Pocket 账号并绑定手机号。每一轮你发出的话和图片、模型的回复，会送 Fish Pocket 服务做内容审核。")
                 NoticePoint(symbol: "lock.shield", title: "本机数据由你授权",
                             detail: "日历、照片、位置等，只在你授权后、智能体用到时读取，不另存一份。")
                 NoticePoint(symbol: "sparkles", title: "内容由 AI 生成",
@@ -193,7 +203,7 @@ struct PrivacyConsentView: View {
                 } else if asksAge, adult == false {
                     path.append(.minor)
                 } else {
-                    if asksAge { Wellbeing.shared.setAge(adult: true, contact: nil) }
+                    if asksAge { Wellbeing.shared.setAge(adult: true, contact: contact) }
                     PrivacyConsent.shared.agree()
                 }
             }
@@ -259,7 +269,8 @@ struct AgeChoice: View {
     }
 }
 
-/// 紧急联系人（选填）, asked of minors.
+/// 紧急联系人（选填）, asked of everyone once an age is picked: someone to reach when there is a risk to
+/// the user's safety. It stays on the phone; the help card offers to call them.
 struct EmergencyContactFields: View {
     @Binding var name: String
     @Binding var phone: String
@@ -280,7 +291,7 @@ struct EmergencyContactFields: View {
                     .frame(height: 48)
             }
             .background(Palette.background, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            Text("只保存在这台手机上。遇到危险时，可以在聊天里一键拨打。")
+            Text("出现安全风险时方便联系：在聊天里说到想伤害自己或被骗时，可以一键拨打。只保存在这台手机上，可以不填。")
                 .font(.footnote)
                 .foregroundStyle(Palette.secondary)
         }

@@ -114,6 +114,8 @@ final class NodeEngine: ObservableObject {
         DeskPetAgent.install()
         // `mini-app`：固定到 Tab 栏的那个 Mini App 由 App 记着（MiniAppPin）。
         MiniAppPinAgent.install()
+        // `photos save` and `files export`: a picture the image tools made leaves with its AI label (MadePictures).
+        MadePictureProvider.install()
         guard EnginePaths.install() else {
             phase = .exited(-1)
             return

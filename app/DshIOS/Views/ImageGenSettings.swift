@@ -1091,7 +1091,7 @@ struct ImageGenProviderOptionsPage: View {
                     }
                     .pickerValueTint()
                 }
-                jsonEditor($draft.editExtra, placeholder: #"{"watermark": false, "prompt_extend": true}"#, title: "附加字段（JSON）")
+                jsonEditor($draft.editExtra, placeholder: #"{"seed": 42, "negative_prompt": "blurry, low quality"}"#, title: "附加字段（JSON）")
             }
         } header: {
             Text("图生图")
@@ -1107,7 +1107,7 @@ struct ImageGenProviderOptionsPage: View {
         Section {
             LabeledContent("默认生成质量") { TrailingField(placeholder: "high", text: $draft.quality) }
             LabeledContent("可选生成质量") { TrailingField(placeholder: "auto, low, medium, high", text: $draft.qualityOptions) }
-            jsonEditor($draft.generateExtra, placeholder: #"{"watermark":false}"#, title: "附加字段（JSON）")
+            jsonEditor($draft.generateExtra, placeholder: #"{"seed": 42}"#, title: "附加字段（JSON）")
         } header: {
             Text("文生图")
         } footer: {

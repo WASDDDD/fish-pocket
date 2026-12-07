@@ -18,6 +18,7 @@ import { parseDocument } from 'yaml';
 import { pinFor, pinRefusal } from './pins.mjs';
 import { enableBuiltins } from './builtins.mjs';
 import { installImageGenNotes } from './image-gen-notes.mjs';
+import { installGeneratedPictures } from './generated-pictures.mjs';
 import { installBotCare } from './bot-care.mjs';
 import { watchStartup } from './startup.mjs';
 import { installSessionModel } from './session-model.mjs';
@@ -84,6 +85,8 @@ export default class IosHost {
     ctx.effect(() => watchStartup(ctx), 'ios-host start-up progress');
     // Markups reach the model as attachments, not through dsh-image-gen's canvas (image-gen-notes.mjs).
     ctx.inject(['systemPrompt'], (promptCtx) => installImageGenNotes(promptCtx));
+    // Which pictures the image tools made, so the app can label them when they leave the phone (generated-pictures.mjs).
+    installGeneratedPictures(ctx);
     // How a Bot looks after the user, in Bots' Sessions; minor mode's line in every Session (bot-care.mjs).
     ctx.inject(['systemPrompt'], (promptCtx) => installBotCare(promptCtx));
     // A Mini App's model for its own conversations, without changing the default (session-model.mjs).
