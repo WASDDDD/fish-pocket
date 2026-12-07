@@ -601,6 +601,24 @@ final class AppModel {
 
     // MARK: List changes from the engine and from this client
 
+    /// Conversations deleted for good (`SessionDeletion`): their rows go now, with their
+    /// subagents', whatever the engine says of them next, and so do their drafts.
+    func forgetDeleted(_ ids: Set<String>) {
+        guard !ids.isEmpty else { return }
+        var gone = ids
+        while true {
+            let more = Set(sessions.values.filter { $0.isSubagent && gone.contains($0.parentId ?? "") }.map(\.id)).subtracting(gone)
+            if more.isEmpty { break }
+            gone.formUnion(more)
+        }
+        for id in gone {
+            record(.remove(id))
+            DraftStore.shared.write(nil, for: id)
+        }
+        localSessions.forget(gone)
+        syncListed()
+    }
+
     private func handleListEvent(_ event: String, _ args: [JSON]) {
         switch event {
         case "api-session/added":

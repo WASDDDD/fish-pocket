@@ -77,6 +77,9 @@ struct DrawerView: View {
     @State private var removingWorkspace: Workspace?
     @State private var showNewWorkspace = false
     @State private var showDeskPet = false
+    /// Archived conversations the person asked to delete for good, waiting for the confirmation.
+    @State private var deleting: DeleteRequest?
+    @State private var deleteRunning = false
 
     private static let ungrouped = ""
     private static let baseRows = 5
@@ -1075,6 +1078,64 @@ struct DrawerView: View {
         .navigationTitle("已归档会话")
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(Palette.background, for: .navigationBar)
+        .toolbar {
+            // Only this device's: a computer's conversations are its own to delete.
+            let local = archivedRows.filter { !$0.running }
+            if !local.isEmpty {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Menu {
+                        Button("全部永久删除", systemImage: "trash", role: .destructive) {
+                            deleting = DeleteRequest(ids: local.map(\.id), title: nil)
+                        }
+                    } label: {
+                        Label("更多", systemImage: "ellipsis")
+                    }
+                    .disabled(deleteRunning)
+                }
+            }
+        }
+        .alert(deleting.map(deleteTitle) ?? "", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }), presenting: deleting) { request in
+            Button("取消", role: .cancel) {}
+            Button("永久删除", role: .destructive) { Task { await delete(request.ids) } }
+        } message: { _ in
+            Text("删除后无法恢复。") + Text(verbatim: "\n") + SessionDeletion.warning
+        }
+    }
+
+    /// Archived conversations to delete for good; `title` names the one when there is one.
+    struct DeleteRequest {
+        let ids: [String]
+        let title: String?
+    }
+
+    private func deleteTitle(_ request: DeleteRequest) -> String {
+        if let title = request.title { return String(localized: "永久删除「\(title)」？") }
+        return String(localized: "永久删除全部 \(request.ids.count) 个已归档会话？")
+    }
+
+    /// Delete for good, then say how it went: what was left and why.
+    private func delete(_ ids: [String]) async {
+        deleteRunning = true
+        defer { deleteRunning = false }
+        Haptics.firm()
+        let deletion = SessionDeletion(app: app)
+        do {
+            let own = try await deletion.ownArchived(ids)
+            let outcome = try await deletion.delete(own)
+            let teams = ids.count - own.count
+            if let failure = outcome.failed.values.first {
+                app.showToast(failure, tone: .warning)
+            } else if !outcome.running.isEmpty {
+                app.showToast(String(localized: "\(outcome.running.count) 个会话还在运行，没有删除"), tone: .warning)
+            } else if teams > 0 {
+                app.showToast(String(localized: "\(teams) 个会话属于 Bot，没有删除"), tone: .warning)
+            } else {
+                Haptics.success()
+                app.showToast(outcome.deleted.count == 1 ? String(localized: "已永久删除") : String(localized: "已永久删除 \(outcome.deleted.count) 个会话"), tone: .success)
+            }
+        } catch {
+            app.showToast(error.localizedDescription, tone: .warning)
+        }
     }
 
     private func emptyRow(_ text: LocalizedStringKey) -> some View {
@@ -1245,6 +1306,13 @@ struct DrawerView: View {
         }
         // No full swipe: a long leftward swipe is how the drawer closes, and must not archive.
         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+            if style == .archived, archived, !session.running {
+                Button(role: .destructive) {
+                    deleting = DeleteRequest(ids: [session.id], title: app.title(of: session.id))
+                } label: {
+                    Label("删除", systemImage: "trash")
+                }
+            }
             Button {
                 Haptics.tap()
                 Task { if archived { await app.unarchive(session.id) } else { await app.archive(session.id) } }
@@ -1390,6 +1458,12 @@ struct DrawerView: View {
             Task { if archived { await app.unarchive(session.id) } else { await app.archive(session.id) } }
         } label: { Label(archived ? "取消归档" : "归档会话", systemImage: archived ? "tray.and.arrow.up" : "archivebox") }
         Button { app.copySessionId(session.id) } label: { Label("复制会话 ID", systemImage: "doc.on.doc") }
+        if style == .archived, archived, !session.running {
+            Divider()
+            Button(role: .destructive) {
+                deleting = DeleteRequest(ids: [session.id], title: app.title(of: session.id))
+            } label: { Label("永久删除", systemImage: "trash") }
+        }
     }
 }
 
