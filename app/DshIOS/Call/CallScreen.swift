@@ -175,7 +175,7 @@ final class CallBubbleWindow: NSObject {
 /// The call, the app's way: its own background and ink, one vermilion (`Palette.spot`) for her
 /// voice. In the middle, large, the face of the one on the line: it moves with both voices and
 /// while she thinks; under it the name and how the call stands; at the bottom three round
-/// buttons, with a card above them when something needs the user.
+/// buttons, with a card above them when something needs the user. At the top, small, the AI label.
 struct CallScreen: View {
     @Environment(AppModel.self) private var app
     let call: VoiceCall
@@ -244,6 +244,8 @@ struct CallScreen: View {
             .opacity(call.ended ? 0 : 1)
             Spacer()
         }
+        // The AI label, as under a conversation's title: small, at the top, for the whole call.
+        .overlay { AIContentLabel().padding(.horizontal, 72) }
         .padding(.horizontal, 20)
         .padding(.top, 8)
     }

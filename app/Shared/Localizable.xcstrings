@@ -239,6 +239,40 @@
         }
       }
     },
+    "Mini App 要用这些能力，先要你在它自己的卡片上允许，和智能体分开算。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Before a mini app can use these, you allow it on the mini app’s own card, separately from the agent."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antes de que una miniapp pueda usarlas, tienes que permitirlo en su propia tarjeta, aparte del agente."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ミニアプリがこれらを使うには、エージェントとは別に、そのミニアプリ専用のカードで許可する必要があります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미니 앱이 이 기능을 쓰려면 에이전트와는 따로, 그 미니 앱의 카드에서 먼저 허용해야 해요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mini App 要用這些能力，得先在它自己的卡片上允許，和 AI 代理分開計算。"
+          }
+        }
+      }
+    },
     "两个 App 互不影响，这里的会话和 Bot 都还在" : {
       "localizations" : {
         "en" : {
@@ -881,6 +915,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "儲存空間"
+          }
+        }
+      }
+    },
+    "存到相册" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save to Photos"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar en Fotos"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写真に保存"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사진에 저장"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "存到照片"
           }
         }
       }
@@ -3737,6 +3805,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "打開皮膚廣場，挑一隻喜歡的貓"
+          }
+        }
+      }
+    },
+    "打开相机画面" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on camera"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activar cámara"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カメラ映像を開く"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "카메라 화면 열기"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開啟相機畫面"
           }
         }
       }
@@ -11694,6 +11796,126 @@
         }
       }
     },
+    "miniapp.deny" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Don’t Allow"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No permitir"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "許可しない"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "허용 안 함"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不允许"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不允許"
+          }
+        }
+      }
+    },
+    "miniapp.permissions" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permissions"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permisos"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "権限"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "권한"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "权限"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "權限"
+          }
+        }
+      }
+    },
+    "miniapp.sessions" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sessions"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sesiones"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セッション"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "세션"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "会话"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "對話"
+          }
+        }
+      }
+    },
     "tab.sessions" : {
       "comment" : "Tab and page title: the list of all sessions",
       "localizations" : {
@@ -14668,6 +14890,176 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "允許後，AI 會自己判斷什麼時候用語音回覆你，就像微信裡的語音訊息，點一下就能聽。"
+          }
+        }
+      }
+    },
+    "允许后，它可以在页面里打开相机，看到相机拍到的画面。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you allow it, it can turn on the camera in its page and see what the camera sees."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si lo permites, podrá activar la cámara en su página y ver lo que capta."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "許可すると、ページ内でカメラを起動し、カメラに映る映像を見られるようになります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "허용하면 페이지 안에서 카메라를 켜고 카메라에 비치는 화면을 볼 수 있어요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允許後，它可以在頁面裡開啟相機，看到相機拍到的畫面。"
+          }
+        }
+      }
+    },
+    "允许后，它可以在页面里打开麦克风，听到并录下你说的话。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you allow it, it can turn on the microphone in its page and hear and record what you say."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si lo permites, podrá activar el micrófono en su página y oír y grabar lo que dices."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "許可すると、ページ内でマイクを起動し、あなたの話す声を聞いたり録音したりできるようになります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "허용하면 페이지 안에서 마이크를 켜고 내가 하는 말을 듣고 녹음할 수 있어요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允許後，它可以在頁面裡開啟麥克風，聽到並錄下你說的話。"
+          }
+        }
+      }
+    },
+    "允许后，它可以把图片和视频存进你的相册，但看不到相册里原有的照片。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you allow it, it can save pictures and videos to your photo library, but it can’t see the photos already there."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si lo permites, podrá guardar imágenes y vídeos en tu fototeca, pero no podrá ver las fotos que ya hay."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "許可すると、画像やビデオを写真ライブラリに保存できるようになります。ただし、ライブラリにある写真は見られません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "허용하면 이미지와 동영상을 사진 보관함에 저장할 수 있어요. 하지만 보관함에 있던 사진은 볼 수 없어요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允許後，它可以把圖片和影片存進你的照片，但看不到照片裡原有的內容。"
+          }
+        }
+      }
+    },
+    "允许后，它可以读取你日历里的日程，包括标题、时间、地点和备注。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you allow it, it can read the events in your calendar, including their titles, times, locations and notes."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si lo permites, podrá leer los eventos de tu calendario, con su título, hora, lugar y notas."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "許可すると、カレンダーの予定をタイトル、日時、場所、メモも含めて読み取れるようになります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "허용하면 캘린더의 일정을 제목, 시간, 장소, 메모까지 읽을 수 있어요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允許後，它可以讀取你行事曆裡的行程，包括標題、時間、地點和備註。"
+          }
+        }
+      }
+    },
+    "允许后，它每次用到时可以取一次你现在的位置，不会持续跟踪。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you allow it, it can get your current location each time it needs it. It doesn’t keep tracking you."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si lo permites, podrá obtener tu ubicación actual cada vez que la necesite. No te sigue de forma continua."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "許可すると、必要なときにその都度、現在地を1回取得できます。継続して追跡することはありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "허용하면 필요할 때마다 현재 위치를 한 번씩 가져올 수 있어요. 계속 추적하지는 않아요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允許後，它每次用到時可以取得一次你現在的位置，不會持續追蹤。"
           }
         }
       }
@@ -29113,6 +29505,40 @@
         }
       }
     },
+    "这段话是应用自己写的，Fish Pocket 无法确认是否属实。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The mini app wrote this itself. Fish Pocket can’t confirm that it’s true."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este texto lo escribió la propia miniapp. Fish Pocket no puede confirmar que sea cierto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この文章はミニアプリ自身が書いたもので、Fish Pocket は内容が正しいか確認できません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 글은 미니 앱이 직접 쓴 거라 Fish Pocket이 사실인지 확인할 수 없어요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這段話是 Mini App 自己寫的，Fish Pocket 無法確認是否屬實。"
+          }
+        }
+      }
+    },
     "进入这个 App 的详情页。" : {
       "localizations" : {
         "en" : {
@@ -33634,6 +34060,176 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "「%@」帶有網頁介面部分，iOS 無法執行，已告知 Agent"
+          }
+        }
+      }
+    },
+    "「%@」想使用相机" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” wants to use the camera"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%@» quiere usar la cámara"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」がカメラの使用を求めています"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%@’에서 카메라를 사용하려고 해요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」想使用相機"
+          }
+        }
+      }
+    },
+    "「%@」想使用麦克风" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” wants to use the microphone"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%@» quiere usar el micrófono"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」がマイクの使用を求めています"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%@’에서 마이크를 사용하려고 해요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」想使用麥克風"
+          }
+        }
+      }
+    },
+    "「%@」想把图片存到你的相册" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” wants to save pictures to your photo library"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%@» quiere guardar imágenes en tu fototeca"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」が写真ライブラリへの画像の保存を求めています"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%@’에서 사진 보관함에 이미지를 저장하려고 해요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」想把圖片存到你的照片"
+          }
+        }
+      }
+    },
+    "「%@」想知道你的位置" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” wants to know your location"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%@» quiere saber tu ubicación"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」があなたの位置情報を求めています"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%@’에서 내 위치를 알고 싶어 해요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」想知道你的位置"
+          }
+        }
+      }
+    },
+    "「%@」想读取你的日程" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” wants to read your calendar events"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%@» quiere leer los eventos de tu calendario"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」がカレンダーの予定の読み取りを求めています"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%@’에서 캘린더 일정을 읽으려고 해요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」想讀取你的行程"
           }
         }
       }
@@ -38611,6 +39207,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "以後再說"
+          }
+        }
+      }
+    },
+    "以后可以在应用的「···」→「权限」里更改。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can change this later under ··· > Permissions in the mini app."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puedes cambiarlo más adelante en ··· > Permisos de la miniapp."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "あとからミニアプリの「···」→「権限」で変更できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "나중에 미니 앱의 ‘···’ → ‘권한’에서 바꿀 수 있어요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "之後可以在 Mini App 的「···」→「權限」裡更改。"
           }
         }
       }
@@ -48043,6 +48673,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "刪除這個 Bot"
+          }
+        }
+      }
+    },
+    "删除这个 Mini App 时，这些会话会一起归档。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "These sessions are archived when you delete this mini app."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estas sesiones se archivan al eliminar esta miniapp."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このミニアプリを削除すると、これらのセッションもアーカイブされます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 미니 앱을 삭제하면 이 세션들도 함께 보관돼요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刪除這個 Mini App 時，這些對話會一起封存。"
           }
         }
       }
@@ -61459,6 +62123,40 @@
         }
       }
     },
+    "Mini App 的文件和它保存的数据都会删除，无法恢复。它开过的会话会归档。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The mini app’s files and the data it saved will be deleted. This can’t be undone. The sessions it started will be archived."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se eliminarán los archivos de la miniapp y los datos que haya guardado. No se puede deshacer. Las sesiones que abrió se archivarán."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ミニアプリのファイルと保存したデータはすべて削除され、元に戻せません。ミニアプリが開いたセッションはアーカイブされます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미니 앱 파일과 미니 앱이 저장한 데이터가 모두 삭제되며 되돌릴 수 없어요. 미니 앱이 연 세션은 보관돼요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mini App 的檔案和它儲存的資料都會刪除，無法復原。它開過的對話會封存。"
+          }
+        }
+      }
+    },
     "小组件里也有远程会话" : {
       "localizations" : {
         "en" : {
@@ -63122,6 +63820,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已允許執行安裝指令碼：%@"
+          }
+        }
+      }
+    },
+    "已允许：%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allowed: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitido: %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "許可済み：%@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "허용됨: %@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已允許：%@"
           }
         }
       }
@@ -72198,6 +72930,40 @@
         }
       }
     },
+    "打开麦克风" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on microphone"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activar micrófono"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "マイクを開く"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "마이크 켜기"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開啟麥克風"
+          }
+        }
+      }
+    },
     "打给%@" : {
       "localizations" : {
         "en" : {
@@ -78538,6 +79304,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "資料庫、資料表和專案設定"
+          }
+        }
+      }
+    },
+    "数据文件 .data/%@.json 不是有效的 JSON，页面仍用原来的数据。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The data file .data/%@.json isn’t valid JSON. The page keeps using the data it had."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El archivo de datos .data/%@.json no es un JSON válido. La página sigue usando los datos que tenía."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "データファイル .data/%@.json は有効な JSON ではありません。ページは元のデータを使い続けます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "데이터 파일 .data/%@.json이 올바른 JSON이 아니에요. 페이지는 원래 데이터를 계속 사용해요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "資料檔 .data/%@.json 不是有效的 JSON，頁面仍使用原來的資料。"
           }
         }
       }
@@ -110007,6 +110807,40 @@
         }
       }
     },
+    "该账号已停用，如有疑问请联系 Fish Pocket。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This account has been suspended. If you have any questions, please contact Fish Pocket."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta cuenta está suspendida. Si tienes alguna pregunta, ponte en contacto con Fish Pocket."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このアカウントは停止されています。ご不明な点は Fish Pocket までお問い合わせください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 계정은 정지됐어요. 궁금한 점이 있으면 Fish Pocket에 문의하세요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此帳號已停用，如有疑問請聯絡 Fish Pocket。"
+          }
+        }
+      }
+    },
     "该路径不是普通文件，没有可显示的内容" : {
       "localizations" : {
         "en" : {
@@ -110519,6 +111353,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "說明你看到了什麼、在哪裡看到的"
+          }
+        }
+      }
+    },
+    "说明是应用自己写的。关掉以后，应用再用到时直接失败，不会再问你。iOS 自己的授权在系统「设置」里。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The reasons are written by the mini app itself. Once one is off, the mini app’s requests for it fail without asking you again. iOS’s own permissions are in the Settings app."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los motivos los escribe la propia miniapp. Si desactivas uno, sus solicitudes fallarán sin volver a preguntarte. Los permisos de iOS están en la app Ajustes."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "説明はミニアプリ自身が書いたものです。オフにすると、ミニアプリが使おうとしても確認せずに失敗します。iOS 自体の許可はシステムの「設定」にあります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설명은 미니 앱이 직접 쓴 거예요. 끄면 미니 앱이 다시 쓰려 할 때 묻지 않고 바로 실패해요. iOS 자체 권한은 시스템 ‘설정’에 있어요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "說明是 Mini App 自己寫的。關閉後，它再用到時會直接失敗，不會再問你。iOS 自己的授權在系統「設定」裡。"
           }
         }
       }
@@ -113104,6 +113972,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "讀取子對話後才能確定是否可繼續。"
+          }
+        }
+      }
+    },
+    "读取当前位置" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read current location"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leer ubicación actual"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "現在地を読み取る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "현재 위치 읽기"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "讀取目前位置"
           }
         }
       }
@@ -116017,6 +116919,40 @@
         }
       }
     },
+    "还没问过" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not asked yet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no se ha preguntado"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだ確認していません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 묻지 않음"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "還沒問過"
+          }
+        }
+      }
+    },
     "这一轮没有文字回复" : {
       "localizations" : {
         "en" : {
@@ -116489,6 +117425,114 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "這個 MCP 服務要啟動本機指令（%@），只能在電腦上執行。"
+          }
+        }
+      }
+    },
+    "这个 Mini App 没有声明需要你允许的能力。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This mini app hasn’t declared anything that needs your permission."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta miniapp no ha declarado nada que necesite tu permiso."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このミニアプリは、許可が必要な機能を宣言していません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 미니 앱은 허용이 필요한 기능을 선언하지 않았어요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這個 Mini App 沒有宣告需要你允許的能力。"
+          }
+        }
+      }
+    },
+    "这个 Mini App 用到了新版 Fish Pocket 才有的功能（SDK %@），当前版本支持到 %@。更新 App 后再打开。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This mini app uses features that only a newer Fish Pocket has (SDK %1$@); this version supports up to %2$@. Update the app, then open it again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta miniapp usa funciones que solo tiene una versión más reciente de Fish Pocket (SDK %1$@); esta versión admite hasta la %2$@. Actualiza la app y vuelve a abrirla."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このミニアプリは新しい Fish Pocket にしかない機能（SDK %1$@）を使っています。このバージョンが対応しているのは %2$@ までです。App をアップデートしてから開いてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 미니 앱은 최신 Fish Pocket에만 있는 기능(SDK %1$@)을 써요. 지금 버전은 %2$@까지 지원해요. 앱을 업데이트한 뒤 다시 열어 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这个 Mini App 用到了新版 Fish Pocket 才有的功能（SDK %1$@），当前版本支持到 %2$@。更新 App 后再打开。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這個 Mini App 用到了新版 Fish Pocket 才有的功能（SDK %1$@），目前版本支援到 %2$@。更新 App 後再打開。"
+          }
+        }
+      }
+    },
+    "这个 Mini App 还没让 Agent 做过事。它调用 Agent 时开的会话会列在这里。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This mini app hasn’t asked the agent to do anything yet. The sessions it starts when it calls the agent will be listed here."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta miniapp todavía no le ha pedido nada al agente. Las sesiones que abra al llamarlo aparecerán aquí."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このミニアプリはまだエージェントに何も頼んでいません。エージェントを呼び出したときに開いたセッションがここに表示されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 미니 앱은 아직 에이전트에게 일을 맡긴 적이 없어요. 에이전트를 부를 때 연 세션이 여기에 표시돼요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這個 Mini App 還沒請 Agent 做過事。它呼叫 Agent 時開的對話會列在這裡。"
           }
         }
       }
@@ -121118,6 +122162,40 @@
         }
       }
     },
+    "都没有允许" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing allowed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada permitido"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "何も許可していません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "허용한 항목 없음"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "都沒有允許"
+          }
+        }
+      }
+    },
     "配置" : {
       "localizations" : {
         "en" : {
@@ -123704,6 +124782,40 @@
         }
       }
     },
+    "需要更新 Fish Pocket" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fish Pocket needs updating"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hay que actualizar Fish Pocket"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fish Pocket のアップデートが必要です"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fish Pocket을 업데이트해야 해요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要更新 Fish Pocket"
+          }
+        }
+      }
+    },
     "需要登录" : {
       "localizations" : {
         "en" : {
@@ -124618,6 +125730,40 @@
         }
       }
     },
+    "麦克风" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Microphone"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Micrófono"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "マイク"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "마이크"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "麥克風"
+          }
+        }
+      }
+    },
     "麦克风已关" : {
       "localizations" : {
         "en" : {
@@ -125226,6 +126372,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "（日誌還是空的）"
+          }
+        }
+      }
+    },
+    "（来自 Mini App「%@」，文件夹 %@）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(From the mini app “%1$@”, folder %2$@)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(Desde la miniapp «%1$@», carpeta %2$@)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "（ミニアプリ「%1$@」から、フォルダ %2$@）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(미니 앱 ‘%1$@’에서 보냄, 폴더 %2$@)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "（来自 Mini App「%1$@」，文件夹 %2$@）"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "（來自 Mini App「%1$@」，資料夾 %2$@）"
           }
         }
       }
@@ -128038,6 +129224,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "掃描電腦上的登入 QR Code 需要用到相機。"
+          }
+        }
+      }
+    },
+    "扫码" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan Code"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escanear código"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コードをスキャン"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "코드 스캔"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "掃碼"
+          }
+        }
+      }
+    },
+    "扫码、添加日程和拍照选图不需要在这里允许：它们会打开系统或 Fish Pocket 自己的界面，由你当场操作。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scanning codes, adding events and picking photos don’t need allowing here: they open a screen of the system’s or of Fish Pocket’s own, and you decide there."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escanear códigos, añadir eventos y elegir fotos no necesitan permiso aquí: abren una pantalla del sistema o de Fish Pocket, y decides tú en el momento."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コードのスキャン、予定の追加、写真の撮影や選択はここで許可する必要はありません。システムまたは Fish Pocket 自身の画面が開き、その場であなたが操作します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "코드 스캔, 일정 추가, 사진 촬영이나 선택은 여기서 허용하지 않아도 돼요. 시스템이나 Fish Pocket 자체 화면이 열리고 그 자리에서 직접 조작해요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "掃碼、新增行程和拍照選圖不需要在這裡允許：它們會打開系統或 Fish Pocket 自己的介面，由你當場操作。"
           }
         }
       }
@@ -137995,6 +139249,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "App 的檔案和它儲存的資料都會刪除，無法復原。"
+          }
+        }
+      }
+    },
+    "应用的说明" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What the mini app says"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que dice la miniapp"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ミニアプリからの説明"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미니 앱의 설명"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mini App 的說明"
           }
         }
       }

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import './style.css';
 import { locale, t, weekStart } from './i18n.js';
+import { useSaved } from './saved.js';
 
 const KEY = 'diary.v1';
 const MOODS = ['#FFB020', '#6CC655', '#4FB3E8', '#8F86E3', '#EE6F6A'];
@@ -29,9 +30,9 @@ const fullDate = new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'long
 const WIDE = /[぀-ヿ㐀-鿿豈-﫿가-힯]/g;
 const countWords = (text) => (text.match(WIDE) || []).length + (text.replace(WIDE, ' ').match(/[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu) || []).length;
 
-function load() {
+/// What was saved, made safe to show: the agent may have written it.
+function read(saved) {
   try {
-    const saved = JSON.parse(localStorage.getItem(KEY));
     if (saved && saved.entries && typeof saved.entries === 'object') {
       const entries = {};
       for (const [key, entry] of Object.entries(saved.entries)) {
@@ -68,15 +69,15 @@ const promptFor = (key, turn = 0) => {
 };
 
 export default function App() {
-  const [data, setData] = useState(load);
+  const [data, setData, ready] = useSaved(KEY, read);
+  return ready ? <Journal data={data} setData={setData} /> : null;
+}
+
+function Journal({ data, setData }) {
   const today = useToday();
   const [month, setMonth] = useState(() => today.slice(0, 7));
   const [writing, setWriting] = useState(null);
   const [query, setQuery] = useState('');
-
-  useEffect(() => {
-    localStorage.setItem(KEY, JSON.stringify(data));
-  }, [data]);
 
   const entries = data.entries;
   const keys = useMemo(() => Object.keys(entries).sort().reverse(), [entries]);

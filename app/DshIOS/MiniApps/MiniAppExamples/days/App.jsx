@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom';
 import './style.css';
 import { locale, t, unit } from './i18n.js';
 import { play, sound } from './sound.js';
+import { useSaved } from './saved.js';
 
 const KEY = 'days.v1';
 const PICK_KEY = 'days.front';
@@ -36,9 +37,8 @@ function seed() {
 }
 
 /// What an earlier version saved still opens: a date that repeated every year becomes its next one.
-function load() {
+function read(saved) {
   try {
-    const saved = JSON.parse(localStorage.getItem(KEY));
     if (Array.isArray(saved)) {
       return saved.filter((event) => event && event.id && event.date).map(({ id, title, date, color, yearly }) => {
         if (yearly) {
@@ -63,14 +63,15 @@ function morph(change) {
 }
 
 export default function App() {
-  const [events, setEvents] = useState(load);
+  const [events, setEvents, ready] = useSaved(KEY, read);
+  return ready ? <Board events={events} setEvents={setEvents} /> : null;
+}
+
+function Board({ events, setEvents }) {
   // The first time, the new year: a count worth a large card.
   const [front, setFront] = useState(() => localStorage.getItem(PICK_KEY) || 'new-year');
   const [editing, setEditing] = useState(null);
 
-  useEffect(() => {
-    localStorage.setItem(KEY, JSON.stringify(events));
-  }, [events]);
   useEffect(() => {
     if (front) localStorage.setItem(PICK_KEY, front);
   }, [front]);

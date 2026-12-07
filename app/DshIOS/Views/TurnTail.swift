@@ -42,8 +42,8 @@ struct TurnMenu: ViewModifier {
         }
         if bot != nil, !closing.isEmpty {
             if let botTimeline, let turn { BotReactionMenu(key: BotReactions.key(session: botTimeline.sessionId, turn: turn)) }
-            Button { presentShareSheet([closing]) } label: { Label("分享", systemImage: "square.and.arrow.up") }
-            Button { presentShareSheet(MarkdownFile(name: String(closing.prefix(24)), text: closing).shareItems) } label: {
+            Button { presentShareSheet([AIMark.after(closing)]) } label: { Label("分享", systemImage: "square.and.arrow.up") }
+            Button { presentShareSheet(MarkdownFile(name: String(closing.prefix(24)), text: AIMark.after(closing)).shareItems) } label: {
                 Label("存为 Markdown 文件", systemImage: "arrow.down.doc")
             }
         }
