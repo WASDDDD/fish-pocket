@@ -629,7 +629,8 @@ struct BotHomeView: View {
         Button { Task { await app.botTeam.setFlags(id, pinned: !pinned) } } label: {
             Label(pinned ? "取消置顶" : "置顶", systemImage: pinned ? "pin.slash" : "pin")
         }
-        .inkTint()
+        // Not the ink: under the white label it was near white in dark mode.
+        .tint(Palette.swipeBeside)
     }
 
     private func hideButton(_ id: String, hidden: Bool) -> some View {

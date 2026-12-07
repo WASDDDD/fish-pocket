@@ -215,7 +215,7 @@ struct RootView: View {
 private struct UnsupportedDevice: View {
     var body: some View {
         VStack(spacing: 20) {
-            Image("LaunchMark").accessibilityHidden(true)
+            Image(AppStoreApp.launchMark).accessibilityHidden(true)
             VStack(spacing: 10) {
                 Text("这台设备暂时用不了 Fish Pocket")
                     .font(.title3.weight(.semibold))
@@ -239,7 +239,7 @@ private struct StartupView: View {
     let message: String
 
     var body: some View {
-        Image("LaunchMark")
+        Image(AppStoreApp.launchMark)
             .accessibilityHidden(true)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .overlay {

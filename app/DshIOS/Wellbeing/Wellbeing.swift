@@ -296,7 +296,9 @@ final class Wellbeing {
     /// The notice over whatever is open.
     func showNotice() {
         guard Self.applies, noticeController?.presentingViewController == nil, let top = Self.topController() else { return }
-        let controller = UIHostingController(rootView: BotNoticeSheet())
+        // Presented from UIKit, it has no tint from the app's root: before iOS 26 its ✕ came out
+        // the system blue.
+        let controller = UIHostingController(rootView: BotNoticeSheet().tint(Palette.ink))
         controller.modalPresentationStyle = .formSheet
         noticeController = controller
         top.present(controller, animated: true)
