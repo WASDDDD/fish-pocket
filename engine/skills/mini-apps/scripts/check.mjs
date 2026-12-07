@@ -3,6 +3,8 @@
 // module compiled with the same Sucrase the app runs, every import resolved,
 // and its use of the SDK (`fishpocket.*`) against ../sdk.json: methods that
 // exist, the SDK version they need, and the permissions they need declared.
+// The background script (app.json "background") is checked as the plain script
+// it runs as, with the methods sdk.json marks `inBackground`.
 // It cannot render the app: what it passes may still fail at run time.
 //
 // usage: node check.mjs <id or folder>
@@ -49,6 +51,7 @@ if (!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(id)) problem(null, `folder na
 const manifest = path.join(folder, 'app.json');
 let declaredSdk = null;
 let declaredPermissions = {};
+let background = null;
 try {
   const json = JSON.parse(fs.readFileSync(manifest, 'utf8'));
   if (json.sdk !== undefined) {
@@ -70,6 +73,16 @@ try {
           problem(manifest, `permission "${name}" needs a reason: the user reads it before allowing`);
         }
       }
+    }
+  }
+  if (json.background !== undefined) {
+    const name = json.background;
+    if (typeof name !== 'string' || !name.endsWith('.js') || name.startsWith('/') || name.split('/').some((part) => !part || part.startsWith('.'))) {
+      problem(manifest, '"background" should be the path of a .js file in the app\'s folder, like "background.js"');
+    } else if (!fs.existsSync(path.join(folder, name))) {
+      problem(manifest, `"background": "${name}" does not exist`);
+    } else {
+      background = path.join(folder, name);
     }
   }
   // A name, or names by language ({"zh-Hans": …, "en": …}): the app's own examples use those.
@@ -147,7 +160,26 @@ function check(source, name, file) {
   }
 }
 
+if (background) checkBackground(background);
 checkSdk();
+
+// The background script: one plain script in JavaScriptCore, no page around it.
+function checkBackground(file) {
+  const source = fs.readFileSync(file, 'utf8');
+  sources.push({ file, code: source, background: true });
+  try {
+    new vm.Script(source, { filename: path.basename(file) });
+  } catch (error) {
+    problem(file, /import|export/.test(error.message)
+      ? 'a background script is one plain script: no import or export (put what it needs in the file)'
+      : `${error.name}: ${error.message}`);
+  }
+  const text = source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
+  for (const [pattern, what] of [[/\bdocument\s*\./, 'document'], [/\blocalStorage\b/, 'localStorage'], [/\bsessionStorage\b/, 'sessionStorage'],
+    [/\bindexedDB\b/, 'indexedDB'], [/\bXMLHttpRequest\b/, 'XMLHttpRequest'], [/\bnavigator\s*\.\s*geolocation\b/, 'navigator.geolocation'], [/\bnew\s+(Audio|Worker|WebSocket)\b/, 'Audio, Worker and WebSocket']]) {
+    if (pattern.test(text)) problem(file, `${what} is not there in a background script: it has timers, fetch, console and fishpocket (storage for what it keeps)`);
+  }
+}
 
 function version(text) {
   const match = /^(\d+)(?:\.(\d+))?$/.exec(String(text).trim());
@@ -161,20 +193,35 @@ function compare(a, b) {
 // What the scripts call of `fishpocket`, against the catalog and app.json.
 function checkSdk() {
   const used = new Map();
+  const usedInBackground = new Map();
+  let startedOnPage = false;
   const needs = new Map();
   const need = (permission, what, file) => { if (!needs.has(permission)) needs.set(permission, { what, file }); };
-  for (const { file, code } of sources) {
+  for (const { file, code, background: inBackground } of sources) {
     const text = code.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
-    for (const match of text.matchAll(/\bfishpocket\s*\.\s*([A-Za-z_$][\w$]*)\s*\.\s*([A-Za-z_$][\w$]*)/g)) {
-      const name = `${match[1]}.${match[2]}`;
+    for (const match of text.matchAll(/\bfishpocket\s*\.\s*([A-Za-z_$][\w$]*)\s*\.\s*([A-Za-z_$][\w$]*)(?:\s*\.\s*([A-Za-z_$][\w$]*))?/g)) {
+      // `music.catalog.search` is three deep; `music.catalog` alone is the group, not a method.
+      const three = match[3] && `${match[1]}.${match[2]}.${match[3]}`;
+      const name = three && (sdk.methods[three] || !sdk.methods[`${match[1]}.${match[2]}`]) ? three : `${match[1]}.${match[2]}`;
       if (!used.has(name)) used.set(name, file);
+      if (inBackground && !usedInBackground.has(name)) usedInBackground.set(name, file);
+      if (!inBackground) startedOnPage ||= name === 'background.start';
     }
     // The same calls through another name (`const fp = window.fishpocket`, `const { calendar } =
     // fishpocket`). Only for what needs a permission: missing it, the app fails when it runs.
     for (const [name, method] of Object.entries(sdk.methods)) {
       if (!method.permission) continue;
-      const [space, call] = name.split('.');
+      const [space, call] = name.split('.').slice(-2);
       if (new RegExp(`\\b${space}\\s*\\.\\s*${call}\\b`).test(text)) need(method.permission, `fishpocket.${name}`, file);
+    }
+    // Options a method gained later (`agent.run(prompt, {images})`): an older Fish Pocket ignores them.
+    if (/\bagent\s*\.\s*(run|start)\b/.test(text) && /\bimages\s*[:,}]/.test(text)) {
+      const since = version(sdk.options['agent.run({images})'].since);
+      if (declaredSdk && compare(since, declaredSdk) > 0) problem(file, `images for fishpocket.agent need SDK ${since.major}.${since.minor}, but app.json says "sdk": "${declaredSdk.major}.${declaredSdk.minor}"`);
+    }
+    if (/\bagent\s*\.\s*(run|start)\b/.test(text) && /\b(model|effort)\s*[:,}]/.test(text)) {
+      const since = version(sdk.options['agent.run({model, effort})'].since);
+      if (declaredSdk && compare(since, declaredSdk) > 0) problem(file, `model and effort for fishpocket.agent need SDK ${since.major}.${since.minor}, but app.json says "sdk": "${declaredSdk.major}.${declaredSdk.minor}"`);
     }
     if (/\bnavigator\s*\.\s*geolocation\b/.test(text)) need(sdk.web['navigator.geolocation'].permission, 'navigator.geolocation', file);
     // getUserMedia: `audio:` asks for the microphone, `video:` (or neither, seen here) the camera.
@@ -194,6 +241,16 @@ function checkSdk() {
     const since = version(method.since);
     if (declaredSdk && compare(since, declaredSdk) > 0) problem(file, `fishpocket.${name} needs SDK ${method.since}, but app.json says "sdk": "${declaredSdk.major}.${declaredSdk.minor}"`);
     if (method.permission) need(method.permission, `fishpocket.${name}`, file);
+  }
+  for (const [name, file] of usedInBackground) {
+    const method = sdk.methods[name];
+    if (method && !method.inBackground) problem(file, `fishpocket.${name} does not work in a background script: it needs the page (see references/sdk.md)`);
+  }
+  if (background) {
+    need('background', 'the background script', manifest);
+    if (!startedOnPage) {
+      warnings.push('nothing starts the background script: call fishpocket.background.start() from the page, when the user turns on what it does');
+    }
   }
   if (used.size && !declaredSdk && !problems.some((line) => line.includes('"sdk"'))) {
     problem(manifest, `uses the SDK but has no "sdk": add "sdk": "${sdk.version}"`);

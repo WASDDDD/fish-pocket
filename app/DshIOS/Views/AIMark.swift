@@ -33,6 +33,32 @@ extension AIMark {
         return CGImageDestinationFinalize(destination) ? data as Data : nil
     }
 
+    /// A generated picture leaving the mainland edition, with 「AI生成」 drawn in its bottom-right
+    /// corner, for the services that put no visible mark on their pictures (`ImageGenCard.stamps`).
+    /// The words stand at least 5% of the shorter side. They are Chinese in every language the app
+    /// is in, as the mark is read there.
+    static func stamped(_ image: UIImage) -> UIImage {
+        let pixels = CGSize(width: image.size.width * image.scale, height: image.size.height * image.scale)
+        let side = min(pixels.width, pixels.height)
+        let font = UIFont.systemFont(ofSize: pictureSize(shorterSide: side), weight: .semibold)
+        let words = "AI生成" as NSString
+        let attributes: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: UIColor.white]
+        let text = words.size(withAttributes: attributes)
+        let padding = CGSize(width: font.pointSize * 0.45, height: font.pointSize * 0.15)
+        let margin = (side * 0.03).rounded()
+        let band = CGRect(x: pixels.width - margin - text.width - padding.width * 2,
+                          y: pixels.height - margin - text.height - padding.height * 2,
+                          width: text.width + padding.width * 2, height: text.height + padding.height * 2)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        return UIGraphicsImageRenderer(size: pixels, format: format).image { _ in
+            image.draw(in: CGRect(origin: .zero, size: pixels))
+            UIColor.black.withAlphaComponent(0.45).setFill()
+            UIBezierPath(roundedRect: band, cornerRadius: band.height / 2).fill()
+            words.draw(at: CGPoint(x: band.minX + padding.width, y: band.minY + padding.height), withAttributes: attributes)
+        }
+    }
+
     /// The field's value for one picture. The app both makes and hands on the picture, so it is
     /// named in both places, and the picture's own id in both.
     static func field(id: String) -> String {

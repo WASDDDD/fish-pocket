@@ -2,20 +2,22 @@ import SwiftUI
 
 // MARK: - The notice
 
-/// Before the first Bot chat (`Wellbeing.offerNotice`): what a Bot is, how to keep safe with one,
-/// and the user's age. Choosing 「未满 18 周岁」 asks, if they like, for someone to call in an
-/// emergency, and goes on to minor mode for a guardian to set up; adults are not asked.
+/// Before the first Bot chat (`Wellbeing.offerNotice`): what a Bot is and how to keep safe with
+/// one. The user's age is asked before the app opens (`PrivacyConsentView`); only when it is not
+/// known all the same is it asked here, and choosing 「未满 18 周岁」 then goes on, as there, to an
+/// emergency contact and minor mode for a guardian to set up.
 struct BotNoticeSheet: View {
     @State private var adult: Bool?
     @State private var name = ""
     @State private var phone = ""
     @State private var path: [Step] = []
-    /// The age choices outlined in ink for a moment, after 「先选择你的年龄」 brought them into view.
-    @State private var nudged = false
-    @AccessibilityFocusState private var ageFocused: Bool
+    /// Bumped by 「先选择你的年龄」: the page goes to the choice and shakes it, as the consent page does.
+    @State private var ageNudge = 0
 
     private enum Step: Hashable { case minor }
     private static let ageAnchor = "age"
+
+    private let asksAge = Wellbeing.shared.settings.adult == nil
 
     private var contact: Wellbeing.Contact? {
         let phone = phone.trimmingCharacters(in: .whitespaces)
@@ -24,14 +26,21 @@ struct BotNoticeSheet: View {
         return Wellbeing.Contact(name: name.isEmpty ? phone : name, phone: phone)
     }
 
+    private var ready: Bool { !asksAge || adult != nil }
+
     var body: some View {
         NavigationStack(path: $path) {
             ScrollViewReader { scroller in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 28) {
                         BotNoticeContent()
-                        age.id(Self.ageAnchor)
-                        if adult == false { emergencyContact }
+                        if asksAge {
+                            AgeChoice(adult: $adult)
+                                .id(Self.ageAnchor)
+                                .modifier(Shake(times: CGFloat(ageNudge)))
+                                .animation(.default, value: ageNudge)
+                            if adult == false { EmergencyContactFields(name: $name, phone: $phone) }
+                        }
                         Link("隐私政策", destination: AppLinks.privacyPolicy)
                             .font(.footnote.weight(.medium))
                             .foregroundStyle(Palette.ink)
@@ -48,7 +57,8 @@ struct BotNoticeSheet: View {
                 .closeButton { Wellbeing.shared.closeNotice() }
                 .navigationDestination(for: Step.self) { _ in
                     MinorSetupPage(guardianFirst: true) {
-                        Wellbeing.shared.acceptNotice(adult: false, contact: contact)
+                        Wellbeing.shared.setAge(adult: false, contact: contact)
+                        Wellbeing.shared.acceptNotice()
                         Wellbeing.shared.closeNotice()
                     }
                     .settingsStyle()
@@ -57,73 +67,9 @@ struct BotNoticeSheet: View {
         }
     }
 
-    private var age: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("你的年龄")
-                .font(.headline)
-                .foregroundStyle(Palette.ink)
-                .accessibilityFocused($ageFocused)
-            HStack(spacing: 10) {
-                choice("已满 18 周岁", picked: adult == true) { adult = true }
-                choice("未满 18 周岁", picked: adult == false) { adult = false }
-            }
-            Text("未满 18 周岁会开启未成年人模式，需要监护人设置。")
-                .font(.footnote)
-                .foregroundStyle(Palette.secondary)
-        }
-    }
-
-    private func choice(_ title: LocalizedStringKey, picked: Bool, action: @escaping () -> Void) -> some View {
-        Button {
-            Haptics.select()
-            withAnimation(.smooth) { action() }
-        } label: {
-            Text(title)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(picked ? Palette.onInk : Palette.ink)
-                .frame(maxWidth: .infinity)
-                .frame(height: 44)
-                .background {
-                    if picked {
-                        Capsule().fill(Palette.ink)
-                    } else {
-                        Capsule().strokeBorder(nudged ? Palette.ink : Palette.stroke, lineWidth: nudged ? 1.5 : 1)
-                    }
-                }
-                .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(picked ? .isSelected : [])
-    }
-
-    private var emergencyContact: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("紧急联系人（选填）").font(.headline).foregroundStyle(Palette.ink)
-            VStack(spacing: 0) {
-                TextField("称呼，比如妈妈", text: $name)
-                    .textContentType(.name)
-                    .padding(.horizontal, 16)
-                    .frame(height: 48)
-                Divider().padding(.leading, 16)
-                TextField("手机号", text: $phone)
-                    .keyboardType(.phonePad)
-                    .textContentType(.telephoneNumber)
-                    .padding(.horizontal, 16)
-                    .frame(height: 48)
-            }
-            .background(Palette.background, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            Text("只保存在这台手机上。遇到危险时，可以在聊天里一键拨打。")
-                .font(.footnote)
-                .foregroundStyle(Palette.secondary)
-        }
-    }
-
     private var startTitle: LocalizedStringKey {
-        switch adult {
-        case nil: "先选择你的年龄"
-        case false?: "下一步：请监护人设置"
-        case true?: "我已了解，开始使用"
-        }
+        if !ready { return "先选择你的年龄" }
+        return asksAge && adult == false ? "下一步：请监护人设置" : "我已了解，开始使用"
     }
 
     /// Until an age is picked the button says so, in the quiet style, and takes the reader to the
@@ -131,17 +77,17 @@ struct BotNoticeSheet: View {
     private func start(_ scroller: ScrollViewProxy) -> some View {
         Button(startTitle) {
             Haptics.tap()
-            switch adult {
-            case nil:
+            if !ready {
                 showAge(scroller)
-            case false?:
+            } else if asksAge, adult == false {
                 path.append(.minor)
-            case true?:
-                Wellbeing.shared.acceptNotice(adult: true, contact: nil)
+            } else {
+                if asksAge { Wellbeing.shared.setAge(adult: true, contact: nil) }
+                Wellbeing.shared.acceptNotice()
                 Wellbeing.shared.closeNotice()
             }
         }
-        .buttonStyle(.capsule(adult == nil ? .secondary : .primary))
+        .buttonStyle(.capsule(ready ? .primary : .secondary))
         .frame(maxWidth: 440)
         .padding(.horizontal, 24)
         .padding(.top, 28)
@@ -157,15 +103,8 @@ struct BotNoticeSheet: View {
     }
 
     private func showAge(_ scroller: ScrollViewProxy) {
-        withAnimation(.smooth) {
-            scroller.scrollTo(Self.ageAnchor, anchor: .center)
-            nudged = true
-        }
-        ageFocused = true
-        Task {
-            try? await Task.sleep(for: .seconds(1.2))
-            withAnimation(.smooth) { nudged = false }
-        }
+        withAnimation(.smooth) { scroller.scrollTo(Self.ageAnchor, anchor: .center) }
+        ageNudge += 1
     }
 }
 
@@ -186,10 +125,6 @@ struct BotNoticePage: View {
 
 /// What the notice says.
 private struct BotNoticeContent: View {
-    @Environment(\.colorScheme) private var colorScheme
-
-    private var fill: Color { colorScheme == .dark ? Palette.field : Palette.background }
-
     var body: some View {
         VStack(spacing: 24) {
             VStack(spacing: 8) {
@@ -204,35 +139,13 @@ private struct BotNoticeContent: View {
             }
             .padding(.top, 8)
             VStack(spacing: 12) {
-                point("sparkles", "它是 AI，不是真人", "Bot 的文字、语音消息和通话都由 AI 生成。它会犯错，说的话不一定对。")
-                point("person.2", "别让它代替身边的人", "有心事也和家人朋友说说。连续使用 2 小时，或聊得很久、很晚时，App 会提醒你休息。")
-                point("banknote", "钱和大事自己拿主意", "不要因为 Bot 的话转账、借钱或投资；看病、法律上的事请找专业人士。")
-                point("phone", "难受的时候，打个电话", "全国心理援助热线 \(HelpLine.mentalHealth.number)，反诈专线 \(HelpLine.antiFraud.number)，紧急情况拨 \(HelpLine.police.number)、\(HelpLine.ambulance.number)。")
+                NoticePoint(symbol: "sparkles", title: "它是 AI，不是真人", detail: "Bot 的文字、语音消息和通话都由 AI 生成。它会犯错，说的话不一定对。")
+                NoticePoint(symbol: "person.2", title: "别让它代替身边的人", detail: "有心事也和家人朋友说说。连续使用 2 小时，或聊得很久、很晚时，App 会提醒你休息。")
+                NoticePoint(symbol: "banknote", title: "钱和大事自己拿主意", detail: "不要因为 Bot 的话转账、借钱或投资；看病、法律上的事请找专业人士。")
+                NoticePoint(symbol: "exclamationmark.shield", title: "防诈骗，先问家人", detail: "AI 的声音和说话方式可能很像真人，但它不是真人。凡是让你转账、借钱，或者要身份证号、银行卡、验证码的，先停下来问问家人。")
+                NoticePoint(symbol: "phone", title: "难受的时候，打个电话", detail: "全国心理援助热线 \(HelpLine.mentalHealth.number)，反诈专线 \(HelpLine.antiFraud.number)，紧急情况拨 \(HelpLine.police.number)、\(HelpLine.ambulance.number)。")
             }
         }
-    }
-
-    private func point(_ symbol: String, _ title: LocalizedStringKey, _ detail: LocalizedStringKey) -> some View {
-        HStack(alignment: .top, spacing: 14) {
-            Image(systemName: symbol)
-                .font(.system(size: 18, weight: .semibold))
-                .foregroundStyle(Palette.onInk)
-                .frame(width: 42, height: 42)
-                .background(Palette.ink, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(title).font(.headline).foregroundStyle(Palette.ink)
-                Text(detail)
-                    .font(.subheadline)
-                    .foregroundStyle(Palette.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Spacer(minLength: 0)
-        }
-        .padding(16)
-        .background(fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .overlay { RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Palette.stroke.opacity(0.6)) }
-        .accessibilityElement(children: .combine)
     }
 }
 
@@ -430,14 +343,18 @@ struct HelpLinesCard: View {
 
 // MARK: - A closed chat
 
-/// Over a Bot's chat or a group while the notice is unread, the day's time is used up in minor
-/// mode, or the guardian blocked the Bot.
+/// Over a Bot's chat or a group while the notice is unread or the guardian blocked the Bot, and over
+/// any conversation or Mini App once minor mode's time for the day is used up.
 struct WellbeingGate: View {
-    @Environment(AppModel.self) private var app
-    let sessionId: String
+    @Environment(AppModel.self) private var app: AppModel?
+    /// The conversation it covers; nil over a Mini App.
+    var sessionId: String?
+    /// A Bot's chat or a group.
+    var bot = false
 
     var body: some View {
-        if let gate = Wellbeing.shared.gate(app.botTeam.route(ofSession: sessionId), app: app) {
+        let route = sessionId.flatMap { app?.botTeam.route(ofSession: $0) }
+        if let gate = Wellbeing.shared.gate(route, bot: bot, app: app) {
             VStack(spacing: 14) {
                 Image(systemName: symbol(gate))
                     .font(.system(size: 34, weight: .semibold))
@@ -491,11 +408,12 @@ struct WellbeingGate: View {
     }
 }
 
-// MARK: - Bot time
+// MARK: - Time in a conversation
 
-/// On a Bot's chat or a group: the page counts as Bot time while it is on screen (by a key of
-/// its own, as a page can change its conversation in place), and `WellbeingGate` covers it.
-struct BotWellbeing: ViewModifier {
+/// On every conversation page: covered by `WellbeingGate`. A Bot's chat or a group also counts as
+/// Bot time while it is on screen (by a key of its own, as a page can change its conversation in
+/// place).
+struct ConversationWellbeing: ViewModifier {
     let sessionId: String
     let bot: Bool
     @State private var key = UUID().uuidString
@@ -503,11 +421,11 @@ struct BotWellbeing: ViewModifier {
     func body(content: Content) -> some View {
         if bot {
             content
-                .overlay { WellbeingGate(sessionId: sessionId) }
+                .overlay { WellbeingGate(sessionId: sessionId, bot: true) }
                 .onAppear { Wellbeing.shared.botScreen(key, session: sessionId, shown: true) }
                 .onDisappear { Wellbeing.shared.botScreen(key, session: sessionId, shown: false) }
         } else {
-            content
+            content.overlay { WellbeingGate(sessionId: sessionId) }
         }
     }
 }

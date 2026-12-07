@@ -9,8 +9,8 @@ import SwiftUI
 /// conversation, always (with nothing selected a blank session opens), and where the window is
 /// narrow a drawer that slides in from the left.
 struct MainView: View {
-    /// The phone's tabs.
-    enum HomeTab: Hashable { case sessions, bot, todo, explore }
+    /// The phone's tabs. `pinned`: the Mini App pinned to the tab bar, when there is one (`MiniAppPin`).
+    enum HomeTab: Hashable { case sessions, bot, todo, explore, pinned }
 
     enum Sheet: String, Identifiable { case settings, modelSettings, plugins, store, schedules, signIn, cordis, share, watch, capabilities, connectors, phoneControl, remote, fishPocket, deepSeekAccount, miniApps, imageGen, shortcuts, callDial, dataExport, todo, wellbeing; var id: String { rawValue } }
 
@@ -42,6 +42,9 @@ struct MainView: View {
     @State private var searchRequest = 0
     @State private var drawerOpen = false
     @State private var tab = HomeTab.sessions
+    @State private var pin = MiniAppPin.shared
+    /// 活动's tab shows level bars while music Fish Pocket put on plays (`activitySymbol`).
+    @State private var nowPlaying = NowPlaying.shared
     /// The 会话 tab's stack: the conversation on screen (`selection`) on top of the list.
     @State private var sessionsPath: [DrawerView.Route]
     /// What the page pushed there shows. Left as it is when the page goes, as it slides off.
@@ -347,6 +350,11 @@ struct MainView: View {
     private var shell: some View {
         layout
         .inkTint()
+        // A pinned Mini App opened from elsewhere: its tab, not a second copy full screen.
+        .onAppear { pin.hosted = usesTabs }
+        .onChange(of: pin.focus) { if usesTabs { tab = .pinned } }
+        // Unpinned from its own tab: 探索, where Mini Apps are.
+        .onChange(of: pin.app == nil) { _, gone in if gone, tab == .pinned { tab = .explore } }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: {
             windowWidth = $0
             windowResized = .now
@@ -1166,12 +1174,19 @@ struct MainView: View {
             Tab(value: HomeTab.todo) {
                 NavigationStack { ActivityPage(asTab: true, open: openWork) }.tabBarEdgeForNotices()
             } label: {
-                tabLabel(Text(ActivityPage.title), "fp.todo", custom: true)
+                tabLabel(Text(ActivityPage.title), activitySymbol, custom: true)
             }
             Tab(value: HomeTab.explore) {
                 ExploreTabView(path: $explorePath, onReviseDeskPet: reviseDeskPet).tabBarEdgeForNotices()
             } label: {
                 tabLabel(Text("探索"), "square.grid.2x2")
+            }
+            if let app = pin.app {
+                Tab(value: HomeTab.pinned) {
+                    pinnedApp(app)
+                } label: {
+                    tabLabel(Text(app.name), "fp.miniapp", custom: true)
+                }
             }
         }
         .tabViewStyle(.sidebarAdaptable)
@@ -1204,13 +1219,26 @@ struct MainView: View {
                 .badge(badges.botPending)
             NavigationStack { ActivityPage(asTab: true, open: openWork) }
                 .tabBarEdgeForNotices()
-                .tabItem { tabLabel(Text(ActivityPage.title), "fp.todo", custom: true) }
+                .tabItem { tabLabel(Text(ActivityPage.title), activitySymbol, custom: true) }
                 .tag(HomeTab.todo)
             ExploreTabView(path: $explorePath, onReviseDeskPet: reviseDeskPet)
                 .tabBarEdgeForNotices()
                 .tabItem { tabLabel(Text("探索"), "square.grid.2x2") }
                 .tag(HomeTab.explore)
+            if let app = pin.app {
+                pinnedApp(app)
+                    .tabItem { tabLabel(Text(app.name), "fp.miniapp", custom: true) }
+                    .tag(HomeTab.pinned)
+            }
         }
+    }
+
+    /// The pinned Mini App's tab: the app as it runs full screen, without a close button. Made
+    /// again for another app; the same app keeps its page across tab switches.
+    private func pinnedApp(_ app: MiniApp) -> some View {
+        MiniAppScreen(app: app, close: nil)
+            .id(app.id)
+            .tabBarEdgeForNotices()
     }
 
     /// The 会话 tab where it is narrow: the list, with the conversation pushed over it.
@@ -1286,6 +1314,11 @@ struct MainView: View {
         }
         withAnimation { sessionsColumns = sessionsColumns == .detailOnly ? .all : .detailOnly }
     }
+
+    /// 活动's tab: its box with level bars in place of the check while music Fish Pocket put on is
+    /// playing, which 活动 lists under 正在播放. Not a bar of its own above the tab bar: under a chat's
+    /// input it took a row more than people wanted to give it.
+    private var activitySymbol: String { nowPlaying.shown && nowPlaying.playing ? "fp.todo.playing" : "fp.todo" }
 
     /// A tab's icon, outlined whether or not it is the one in front: left alone the system fills
     /// every icon that has a filled form, so it is told not to. On a phone the bar shows the icon

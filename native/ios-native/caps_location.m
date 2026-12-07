@@ -185,7 +185,7 @@ static NSDictionary *placemark_json(CLPlacemark *place) {
     @"latitude": @(place.location.coordinate.latitude),
     @"longitude": @(place.location.coordinate.longitude),
   } mutableCopy];
-  for (NSString *key in @[@"thoroughfare", @"locality", @"administrativeArea", @"country", @"postalCode"]) {
+  for (NSString *key in @[@"thoroughfare", @"subLocality", @"locality", @"administrativeArea", @"country", @"postalCode"]) {
     NSString *value = [place valueForKey:key];
     if (value.length > 0) entry[key] = value;
   }

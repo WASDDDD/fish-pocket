@@ -158,7 +158,7 @@ final class MiniAppServer: NSObject, WKURLSchemeHandler {
     /// `<head>`: an import map must come before any module script, and the SDK before the app's own.
     private func inject(_ html: String, host: String) -> String {
         let app = MiniApp.load(MiniAppStore.root.appending(path: host, directoryHint: .isDirectory))
-        let boot = MiniAppSDK.boot(for: app, preview: appId == nil).replacingOccurrences(of: "</", with: "<\\/")
+        let boot = MiniAppSDK.boot(for: app, context: appId == nil ? .preview : .page).replacingOccurrences(of: "</", with: "<\\/")
         return Self.inject(html, sdk: "<script>window.__fishpocketBoot=\(boot);\n\(MiniAppSDK.script)</script>")
     }
 

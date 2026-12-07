@@ -214,6 +214,8 @@ struct ReplyImage: View {
 struct AttachmentThumb: View {
     let attachment: Attachment
     let size: CGSize
+    /// The viewer shares it with 「AI生成」 drawn on (`ImageViewer.stamps`).
+    var stamps = false
     @Environment(\.sessionModel) private var model
     @State private var image: UIImage?
     @State private var failed = false
@@ -259,7 +261,7 @@ struct AttachmentThumb: View {
             if let loaded = await model.image(attachment) { image = loaded } else { failed = true }
         }
         .fullScreenCover(isPresented: $viewing) {
-            if let image { ImageViewer(image: image, name: attachment.name, original: model.map { model in { await model.original(attachment) } }) }
+            if let image { ImageViewer(image: image, name: attachment.name, original: model.map { model in { await model.original(attachment) } }, stamps: stamps) }
         }
     }
 }
@@ -272,6 +274,8 @@ struct ImageViewer: View {
     /// Reads the picture's original bytes, so 分享 hands over the file as it is: decoding and
     /// encoding again would drop what is written in it, a generated picture's AI label among it.
     var original: (() async -> Data?)?
+    /// A generated picture that goes out with 「AI生成」 drawn on it (`AIMark.stamped`) instead of as it is.
+    var stamps = false
     @State private var originalFile: URL?
     @Environment(\.dismiss) private var dismiss
     /// The conversation the picture is in; nil where there is no draft to add to.
@@ -329,7 +333,7 @@ struct ImageViewer: View {
                 }
                 .accessibilityLabel("关闭")
                 Spacer()
-                ShareButton({ [SharedImage(image.still, title: name ?? String(localized: "图片"), file: originalFile)] }) {
+                ShareButton({ [shared()] }) {
                     Image(systemName: "square.and.arrow.up").font(.body.weight(.semibold)).frame(width: 44, height: 44)
                 }
                 .accessibilityLabel("分享")
@@ -353,7 +357,7 @@ struct ImageViewer: View {
         }
         .statusBarHidden()
         .task {
-            if let original, let data = await original() { originalFile = OriginalPicture.file(data, named: name) }
+            if !stamps, let original, let data = await original() { originalFile = OriginalPicture.file(data, named: name) }
         }
         .fullScreenCover(isPresented: $marking) {
             MarkupCanvas(picture: image.still) { marked in
@@ -364,6 +368,17 @@ struct ImageViewer: View {
                 DispatchQueue.main.async { dismiss() }
             }
         }
+    }
+}
+
+extension ImageViewer {
+    /// What 分享 hands over (saving and copying are in the same sheet): the original file, or a
+    /// stamped copy with the AI label in its metadata too.
+    fileprivate func shared() -> SharedImage {
+        let title = name ?? String(localized: "图片")
+        guard stamps else { return SharedImage(image.still, title: title, file: originalFile) }
+        let stamped = AIMark.stamped(image.still)
+        return SharedImage(stamped, title: title, file: AIMark.png(stamped).flatMap { OriginalPicture.file($0, named: name) })
     }
 }
 

@@ -6,14 +6,70 @@ struct FishPocketPrivacyNote: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Image(systemName: "lock.fill").font(.caption)
-            Text("登录信息只发给 Fish Pocket 服务器，用来识别账号和记录积分。对话、提示词和声音经服务器转给所用模型的服务商和火山引擎，你发出的消息文字还会送阿里云、腾讯云做内容安全审核。按安全评估的规定，服务器保存你发出的消息文字、生图提示词和访问日志 6 个月；模型的回复、图片、文件和录音不保存。详见隐私政策。")
-                .font(.footnote)
-                .fixedSize(horizontal: false, vertical: true)
+            Group {
+                if Edition.isMainland {
+                    Text("登录信息只发给 Fish Pocket 服务器，用来识别账号和记录积分。对话、语音和生图的内容经服务器交给模型服务方处理，你发出的消息文字还会经过内容安全审核。按照法律规定，服务器保存你发出的消息文字、生图提示词和访问日志 6 个月；模型的回复、图片、文件和录音不保存。详见隐私政策。")
+                } else {
+                    Text("登录信息只发给 Fish Pocket 服务器，用来识别账号和记录积分。对话、提示词和声音经服务器转给所用模型的服务商和火山引擎，你发出的消息文字还会送阿里云、腾讯云做内容安全审核。按安全评估的规定，服务器保存你发出的消息文字、生图提示词和访问日志 6 个月；模型的回复、图片、文件和录音不保存。详见隐私政策。")
+                }
+            }
+            .font(.footnote)
+            .fixedSize(horizontal: false, vertical: true)
         }
         .foregroundStyle(Palette.secondary)
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
     }
+}
+
+/// 「我已阅读并同意《用户服务协议》《隐私政策》」 by the sign-in buttons of the mainland edition:
+/// unticked to start with, and signing in waits for it (`FishPocketAccount.signInConsentMissing`).
+struct SignInConsent: View {
+    @Environment(AppModel.self) private var app
+    /// Bumped by a sign-in tried without the box ticked: the row gives a shake.
+    var nudge = 0
+
+    var body: some View {
+        @Bindable var account = app.fishPocket
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Button {
+                account.signInAgreed.toggle()
+                Haptics.select()
+            } label: {
+                Image(systemName: account.signInAgreed ? "checkmark.circle.fill" : "circle")
+                    .font(.body)
+                    .foregroundStyle(account.signInAgreed ? Palette.ink : Palette.secondary)
+                    .frame(minWidth: 30, minHeight: 30)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("同意《用户服务协议》和《隐私政策》"))
+            .accessibilityAddTraits(account.signInAgreed ? .isSelected : [])
+            Text(Self.line)
+                .font(.footnote)
+                .foregroundStyle(Palette.secondary)
+                .tint(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .modifier(Shake(times: CGFloat(nudge)))
+        .animation(.default, value: nudge)
+    }
+
+    /// The line with both titles linked; the translations keep the two markdown links.
+    static var line: AttributedString {
+        let template = String(localized: "我已阅读并同意[《用户服务协议》](agreement)和[《隐私政策》](privacy)")
+        var line = (try? AttributedString(markdown: template)) ?? AttributedString(template)
+        for run in line.runs {
+            guard let link = run.link else { continue }
+            line[run.range].link = link.absoluteString == "agreement" ? AppLinks.userAgreement : AppLinks.privacyPolicy
+            line[run.range].foregroundColor = Palette.ink
+        }
+        return line
+    }
+
+    /// What signing in without the box ticked says.
+    static var missing: String { String(localized: "请先阅读并勾选同意《用户服务协议》和《隐私政策》。") }
 }
 
 /// 探索 → 模型设置 → Fish Pocket 账号, and the sheet a conversation opens. One page on both sides of
@@ -33,6 +89,7 @@ struct FishPocketPage: View {
     @State private var confirmingSignOut = false
     @State private var confirmingDelete = false
     @State private var failure: String?
+    @State private var consentNudge = 0
     @State private var recordsOpen = false
     @State private var managingSubscription = false
 
@@ -140,6 +197,9 @@ struct FishPocketPage: View {
         }
         .refreshable { await account.refresh() }
         .sheet(isPresented: $phoneSheet) { PhoneSignInSheet().environment(app) }
+        .onChange(of: account.signInAgreed) { _, agreed in
+            if agreed, failure == SignInConsent.missing { failure = nil }
+        }
         .sheet(isPresented: $bindSheet) { PhoneBindingSheet().environment(app).sheetNotices() }
         // Signed in here just now, in an app that asks for a number: the binding page comes next.
         .onChange(of: account.signedIn) { _, signedIn in
@@ -439,9 +499,18 @@ struct FishPocketPage: View {
             if let failure {
                 Text(failure).font(.footnote).foregroundStyle(Palette.removed).multilineTextAlignment(.center)
             }
+            if Edition.isMainland { SignInConsent(nudge: consentNudge) }
             AppleSignInButton { failure = $0 }
+                // Unticked, a tap on it asks for the box instead of signing in.
+                .overlay {
+                    if account.signInConsentMissing {
+                        Color.clear.contentShape(Capsule()).onTapGesture { askForConsent() }
+                    }
+                }
             if account.phoneSignIn {
-                Button { phoneSheet = true } label: {
+                Button {
+                    if account.signInConsentMissing { askForConsent() } else { phoneSheet = true }
+                } label: {
                     Label("手机号登录", systemImage: "iphone")
                         .font(.system(size: 19, weight: .medium))
                         .lineLimit(1)
@@ -456,6 +525,13 @@ struct FishPocketPage: View {
             }
             if account.offersInviteAtSignIn { SignInInviteCode() }
         }
+    }
+
+    /// Signing in tried with the agreement box unticked.
+    private func askForConsent() {
+        failure = SignInConsent.missing
+        consentNudge += 1
+        Haptics.warning()
     }
 
     // MARK: Account
@@ -676,6 +752,7 @@ struct PhoneSignInSheet: View {
     @State private var signingIn = false
     @State private var failure: String?
     @State private var inviteUnfolded = false
+    @State private var consentNudge = 0
     @FocusState private var focus: Field?
 
     enum Field { case phone, code, invite }
@@ -746,6 +823,12 @@ struct PhoneSignInSheet: View {
                     .opacity(canSignIn ? 1 : 0.35)
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
+                } header: {
+                    if Edition.isMainland {
+                        SignInConsent(nudge: consentNudge)
+                            .textCase(nil)
+                            .padding(.bottom, 4)
+                    }
                 } footer: {
                     FishPocketPrivacyNote().padding(.top, 12)
                 }
@@ -755,12 +838,24 @@ struct PhoneSignInSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .closeButton(dismiss)
             .onAppear { focus = .phone }
+            .onChange(of: account.signInAgreed) { _, agreed in
+                if agreed, failure == SignInConsent.missing { failure = nil }
+            }
         }
         .presentationDetents([.medium, .large])
     }
 
+    /// The number goes to the service only once the agreement box is ticked.
+    private func consented() -> Bool {
+        guard app.fishPocket.signInConsentMissing else { return true }
+        failure = SignInConsent.missing
+        consentNudge += 1
+        Haptics.warning()
+        return false
+    }
+
     private func send() async {
-        guard let e164 else { return }
+        guard let e164, consented() else { return }
         sending = true
         failure = nil
         defer { sending = false }
@@ -776,7 +871,7 @@ struct PhoneSignInSheet: View {
     }
 
     private func signIn() async {
-        guard let e164 else { return }
+        guard let e164, consented() else { return }
         signingIn = true
         failure = nil
         defer { signingIn = false }

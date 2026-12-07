@@ -478,6 +478,14 @@ func presentShareSheet(_ items: [Any], from anchor: UIView? = nil) {
     top.present(controller, animated: true)
 }
 
+/// `controller` (an alert) presented from whatever is on top, as the share sheet is.
+@MainActor
+func presentOnTop(_ controller: UIViewController) {
+    guard var top = keyWindow()?.rootViewController else { return }
+    while let presented = top.presentedViewController, !presented.isBeingDismissed { top = presented }
+    top.present(controller, animated: true)
+}
+
 /// The window the user is working in: the app's key window, else the key window of a
 /// scene in front.
 @MainActor
@@ -595,6 +603,17 @@ func clearFocusedSearchField() {
     guard let field = UIResponder.focused as? UISearchTextField else { return }
     field.unmarkText()
     field.text = ""
+}
+
+extension UIAlertController {
+    /// Alerts and action sheets don't take the app's accent, SwiftUI's `.alert` and
+    /// `.confirmationDialog` included: before iOS 26 their buttons come out the system blue. Ink,
+    /// for all of them, from launch. From iOS 26 the system draws plain capsules, left alone.
+    static func useInk() {
+        if #unavailable(iOS 26) {
+            UIView.appearance(whenContainedInInstancesOf: [UIAlertController.self]).tintColor = UIColor(named: "AccentColor")
+        }
+    }
 }
 
 extension UIResponder {

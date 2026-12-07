@@ -16,7 +16,11 @@ struct Workspace: Identifiable, Hashable {
     }
 
     /// The first-use workspace keeps its fixed directory name as title; show it in the reader's language.
-    var displayTitle: String { title == "default-workspace" ? String(localized: "默认工作区") : title }
+    /// The one Mini Apps' conversations go to (`MiniAppAgent`) is named for them.
+    var displayTitle: String {
+        if path == MiniAppStore.enginePath { return String(localized: "Mini Apps") }
+        return title == "default-workspace" ? String(localized: "默认工作区") : title
+    }
 }
 
 struct SessionSummary: Identifiable, Hashable {
@@ -120,14 +124,10 @@ final class AppModel {
     /// between visits as remote ones are. A new engine generation starts with none.
     @ObservationIgnored private(set) lazy var localSessions = SessionKeeper<SessionModel>()
 
-    /// Every workspace the engine has, the Mini Apps one included.
+    /// Every workspace the engine has, the one Mini Apps' conversations go to (`MiniAppAgent`)
+    /// included: those are listed like any other, and also in each app's ··· menu.
     private(set) var allWorkspaces: [Workspace] = []
-    /// The workspaces the user works in: all but the one Mini Apps' sessions go to (`MiniAppAgent`),
-    /// which an app's ··· menu lists instead.
-    var workspaces: [Workspace] {
-        guard let hidden = MiniAppAgent.shared.workspaceId else { return allWorkspaces }
-        return allWorkspaces.filter { $0.id != hidden }
-    }
+    var workspaces: [Workspace] { allWorkspaces }
     private(set) var pinned: [String] = []
     private(set) var archived: Set<String> = []
     private(set) var sessions: [String: SessionSummary] = [:]
@@ -256,6 +256,16 @@ final class AppModel {
         VolcSpeech.shared.onRuntimeKeyRefused = { [weak self] in
             Task { await self?.fishPocket.repairRuntimeKey() }
         }
+        // The mainland edition: speech on the user's own key waits for real-name verification.
+        VolcSpeech.shared.realNameVerified = { [weak self] in await self?.fishPocket.realNameVerified() ?? false }
+        VolcSpeech.shared.onRealNameRequired = { [weak self] in
+            guard let self else { return }
+            presentRealNameAlert(
+                signedIn: fishPocket.signedIn,
+                signIn: { [weak self] in self?.requestCredentials(.fishPocket) },
+                bind: { [weak self] in self?.fishPocket.phonePrompt = true }
+            )
+        }
         fishPocket.onRuntimeKeyChange = { [weak self] in
             guard let self else { return }
             Task { await FishPocketImageGen.sync(in: self.settings) }
@@ -285,6 +295,7 @@ final class AppModel {
             botTeam.start()
             MiniAppAgent.shared.attach(self)
             followChatApps()
+            followMiniAppBackground()
             VoiceMessageSync.shared.attach(self)
             ConnectorsSync.shared.attach(self)
             // Off screen the list keeps following the engine's events; the keeper only needs to
@@ -591,6 +602,24 @@ final class AppModel {
 
     // MARK: List changes from the engine and from this client
 
+    /// Conversations deleted for good (`SessionDeletion`): their rows go now, with their
+    /// subagents', whatever the engine says of them next, and so do their drafts.
+    func forgetDeleted(_ ids: Set<String>) {
+        guard !ids.isEmpty else { return }
+        var gone = ids
+        while true {
+            let more = Set(sessions.values.filter { $0.isSubagent && gone.contains($0.parentId ?? "") }.map(\.id)).subtracting(gone)
+            if more.isEmpty { break }
+            gone.formUnion(more)
+        }
+        for id in gone {
+            record(.remove(id))
+            DraftStore.shared.write(nil, for: id)
+        }
+        localSessions.forget(gone)
+        syncListed()
+    }
+
     private func handleListEvent(_ event: String, _ args: [JSON]) {
         switch event {
         case "api-session/added":
@@ -727,6 +756,16 @@ final class AppModel {
         guard ids != chatAppIds else { return }
         chatAppIds = ids
         reportRunning()
+    }
+
+    /// A Mini App's background script started or stopped changes what keeps the app alive.
+    private func followMiniAppBackground() {
+        withObservationTracking { _ = MiniAppBackground.shared.active } onChange: { [weak self] in
+            Task { @MainActor in
+                self?.followMiniAppBackground()
+                self?.reportRunning()
+            }
+        }
     }
 
     /// The work the 活动 tab lists changed: the background keeper hears it (BackgroundWork.swift).

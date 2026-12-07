@@ -27,6 +27,7 @@ Anything not listed here should be assumed missing.
 - **Connectors:** `connectors` lists the outside services (GitHub, Notion…) the user can connect in the app and shows them a card that connects one (the `connectors` skill says how)
 - **Workbench browser:** `browser` (load the browser-cli skill for usage)
 - **Desk pet:** `desk-pet` adds a KuroCat skin or keyboard you wrote to the app's desk pet and switches between them, and the workbench browser previews them (load the desk-pet skill first)
+- **Mini Apps:** `mini-app` checks one of the Mini Apps the way the app loads it, and pins one to the app's tab bar or takes it off (the mini-apps skill says when)
 - **Links:** `open xdg-open` hand a URL to the phone, so code that opens the system browser (a plugin's sign-in, a CLI's docs link) works. URLs only, the same schemes as device open_url; a file path fails.
 - **Shell:** `bash sh env printenv which type command date sleep timeout time xargs yes true false expr whoami hostname pwd history alias unalias clear help`
 
@@ -133,7 +134,7 @@ The app's native interface, built in SwiftUI, does not run a plugin's browser co
 - **Something to look at or tap is a mini app, not a plugin.** A page, chart, dashboard, widget or tool with buttons: tell the user a plugin cannot show it in this app, and offer a mini app instead (read the `mini-apps` skill). A change to the app's own interface, such as a theme or a panel beside the chat, cannot be built here at all; say so.
 - **What a plugin can add:** tools you can call, MCP connections, settings, timers, and modes (agent presets) that combine tools and prompts.
 
-**Before writing, changing or diagnosing a DSH plugin, read `references/plugins.md`**: what reaches which interface, what to tell the user before building, the built-in DS Bot and image generation plugins, and why device capabilities are not for plugins.
+**Before writing, changing or diagnosing a DSH plugin, read `references/plugins.md`**: what reaches which interface, what to tell the user before building, the built-in DS Bot, image generation and session deletion plugins, and why device capabilities are not for plugins.
 
 **Image generation is built in** (the `dsh-image-gen` plugin): `generate_image`, `generate_images`, `edit_image` and `find_inspiration`. The user picks providers, saves API keys and signs in to ChatGPT, Grok or Google subscriptions under the app's 探索 (Explore) tab → 模型设置 (Model Settings) → 生图 (Image Generation) (模型设置 is in the sidebar on an iPad before iOS 18); a tool error naming "Settings > Plugins > Image generation" means that page. The user can mark up a picture from the conversation (标注 in the image viewer) and send the marked copy. Its canvas, gallery and Studio are only in the web version.
 

@@ -1,5 +1,5 @@
 // plugins/ios-host/bot-care.mjs adds a fixed note on looking after the user to Bots' Sessions, and
-// finds them by ds-bot's team-rules section. An upgrade that renames that section, or starts
+// finds them by ds-bot's team-rules section; in minor mode every other Session gets the minor line. An upgrade that renames that section, or starts
 // rendering it outside Bots' Sessions, would quietly move the note: the first test fails then, and
 // whoever upgrades checks how ds-bot tells a Bot's Session apart now.
 import test from 'node:test';
@@ -10,7 +10,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { Context } from '@deepseek-ai/cordis';
 import { SystemPrompt, renderContextSections } from '@deepseek-ai/dsh-system-prompt';
-import { BOT_SECTION, CONTEXT, MINOR_NOTE, NOTE, addBotCare, careText, installBotCare, minorModeOn } from '../plugins/ios-host/bot-care.mjs';
+import { BOT_SECTION, CONTEXT, MINOR_CONTEXT, MINOR_NOTE, MINOR_TEXT, NOTE, addBotCare, careText, installBotCare, minorModeOn } from '../plugins/ios-host/bot-care.mjs';
 
 test('ds-bot still renders its team rules for Bots\' Sessions alone', () => {
   const require = createRequire(import.meta.url);
@@ -39,7 +39,17 @@ test('minor mode adds its line', () => {
   assert.equal(careText(), NOTE);
   assert.equal(careText({ minor: true }), `${NOTE}\n${MINOR_NOTE}`);
   const bot = addBotCare({ sections: [{ name: BOT_SECTION, text: 'rules' }], contexts: [] }, { minor: true });
+  assert.deepEqual(bot.contexts.map((entry) => entry.name), [CONTEXT]);
   assert.ok(bot.contexts[0].text.endsWith(MINOR_NOTE));
+});
+
+test('minor mode gives every other Session the line alone, once', () => {
+  assert.equal(MINOR_TEXT, MINOR_NOTE.slice(2));
+  for (const sections of [[{ name: 'tool:bash', text: 'x' }], [{ name: BOT_SECTION, text: '' }]]) {
+    const other = addBotCare({ sections, contexts: [] }, { minor: true });
+    assert.deepEqual(other.contexts, [{ name: MINOR_CONTEXT, text: MINOR_TEXT, interpolate: false }]);
+    assert.equal(addBotCare(other, { minor: true }).contexts.length, 1);
+  }
 });
 
 test('the switch is read from the app\'s file, off when it is missing or unreadable', () => {
@@ -75,5 +85,11 @@ test('the note holds through the per-request refresh and follows the switch', as
   assert.ok(renderContextSections(young).at(-1).text.endsWith(MINOR_NOTE));
 
   isBot = false;
+  const ordinary = await ctx.systemPrompt.assemble({});
+  assert.deepEqual(names(ordinary), ['working-directory', MINOR_CONTEXT]);
+  assert.deepEqual(names(ctx.systemPrompt.refreshContext(ordinary, {})), ['working-directory', MINOR_CONTEXT]);
+
+  // A grown-up's conversation is left as it was.
+  minor = false;
   assert.deepEqual(names(await ctx.systemPrompt.assemble({})), ['working-directory']);
 });

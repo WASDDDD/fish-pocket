@@ -146,6 +146,11 @@ final class FishPocketAccount {
     private(set) var invitesOpen = false
     /// A friend's code typed while signing in, entered for the account once it is in.
     var signInInviteCode = ""
+    /// The box under the sign-in buttons agreeing to the user agreement and the privacy policy:
+    /// unticked each time signing in is offered, and the mainland edition signs in only once it is ticked.
+    var signInAgreed = false
+    /// Signing in waits for the box above.
+    var signInConsentMissing: Bool { Edition.isMainland && !signInAgreed }
     /// A code typed while signing in that did not go in: the invite page starts with it.
     var inviteDraft: String?
     private(set) var packs: [FishPocketPack] = []
@@ -296,6 +301,7 @@ final class FishPocketAccount {
         // account stays signed in.
         let code = FishPocketInvites.normalize(signInInviteCode)
         signInInviteCode = ""
+        signInAgreed = false
         if offersInviteAtSignIn, !code.isEmpty { Task { await redeemAtSignIn(code) } }
         // Purchases made before signing in are credited now.
         for await unfinished in Transaction.unfinished { await handle(unfinished) }
@@ -358,6 +364,22 @@ final class FishPocketAccount {
     }
 
     // MARK: Phone number
+
+    private static let realNameKey = "fishPocketRealName"
+
+    /// Verified by real name, as the mainland edition asks before making speech on the user's own
+    /// key (`VolcSpeech.synthesisAllowed`): signed in, with a phone number on the account. An
+    /// account not read yet since launch is read first; one that cannot be read now counts as it
+    /// last read on this device, as the engine lets a key through that passed before while the
+    /// service is out of reach.
+    func realNameVerified() async -> Bool {
+        guard signedIn else { return false }
+        if user == nil { await refresh() }
+        guard let user else { return UserDefaults.standard.bool(forKey: Self.realNameKey) }
+        let verified = user.phoneMasked != nil
+        UserDefaults.standard.set(verified, forKey: Self.realNameKey)
+        return verified
+    }
 
     /// Whether this account shows its phone number with a way to bind or change it: the mainland
     /// edition, for accounts signed in some other way than with a number.
@@ -530,6 +552,7 @@ final class FishPocketAccount {
         phoneRequired = false
         phonePrompt = false
         UserDefaults.standard.removeObject(forKey: Self.runtimeKeyVersionKey)
+        UserDefaults.standard.removeObject(forKey: Self.realNameKey)
         _ = try? await engine.call("credentials/unset", ["ref": .string(FishPocketAPI.runtimeKeyRef)])
     }
 
