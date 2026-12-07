@@ -137,7 +137,16 @@ private struct SelectableTextView: UIViewRepresentable {
     func makeCoordinator() -> Coordinator { Coordinator() }
 
     func makeUIView(context: Context) -> PickingTextView {
-        let view = PickingTextView()
+        // TextKit 1, as a reply picked from in place: its `PickingLayoutManager` leaves inline
+        // code's shade out of what is selected (TextKit 2 draws it over the selection).
+        let storage = NSTextStorage()
+        let manager = PickingLayoutManager()
+        manager.shadesGlyphs = true
+        storage.addLayoutManager(manager)
+        let container = NSTextContainer(size: CGSize(width: 0, height: CGFloat.greatestFiniteMagnitude))
+        container.widthTracksTextView = true
+        manager.addTextContainer(container)
+        let view = PickingTextView(frame: .zero, textContainer: container)
         view.delegate = context.coordinator
         view.isEditable = false
         view.backgroundColor = .clear
@@ -160,6 +169,10 @@ private struct SelectableTextView: UIViewRepresentable {
         func textView(_ textView: UITextView, editMenuForTextIn range: NSRange, suggestedActions: [UIMenuElement]) -> UIMenu? {
             guard let view = textView as? PickingTextView, range.length > 0 else { return nil }
             return UIMenu(children: view.quoteActions(quote: quote) + suggestedActions)
+        }
+
+        func textViewDidChangeSelection(_ textView: UITextView) {
+            (textView as? PickingTextView)?.selectionMoved()
         }
     }
 }

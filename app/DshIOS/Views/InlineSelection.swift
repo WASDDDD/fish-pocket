@@ -299,7 +299,7 @@ private struct PickedRun<Content: View>: View {
 @MainActor
 final class PickedRuns {
     /// The coordinate space of a block picked from: where its runs are, and where its text view lies.
-    static let space = "pickedRuns"
+    nonisolated static let space = "pickedRuns"
 
     /// A block picked from, in order.
     enum Part {
@@ -406,6 +406,68 @@ final class BlankAttachment: NSTextAttachment {
     }
 }
 
+/// Leaves the shade behind inline code out where the text is selected. TextKit 1 draws a
+/// background with the text, over the selection's highlight: selected code looked unselected
+/// (plain to see in dark mode).
+final class PickingLayoutManager: NSLayoutManager {
+    /// What is selected, as shown (`PickingTextView.selectionMoved`).
+    var selected = NSRange(location: 0, length: 0)
+    /// A shade as high as its glyphs, as TextKit 2 and `Text` draw it, not its whole line with the
+    /// line spacing under it (「选择文本」, whose lines are TextKit's own).
+    var shadesGlyphs = false
+    private var origin = CGPoint.zero
+
+    override func drawBackground(forGlyphRange glyphsToShow: NSRange, at origin: CGPoint) {
+        self.origin = origin
+        super.drawBackground(forGlyphRange: glyphsToShow, at: origin)
+    }
+
+    override func fillBackgroundRectArray(_ rectArray: UnsafePointer<CGRect>, count rectCount: Int,
+                                          forCharacterRange charRange: NSRange, color: UIColor) {
+        guard let container = textContainers.first else {
+            return super.fillBackgroundRectArray(rectArray, count: rectCount, forCharacterRange: charRange, color: color)
+        }
+        var rects = (0..<rectCount).map { rectArray[$0] }
+        if shadesGlyphs, let font = textStorage?.attribute(.font, at: charRange.location, effectiveRange: nil) as? UIFont {
+            rects = rects.map { rect in
+                let glyph = glyphIndex(for: CGPoint(x: rect.midX - origin.x, y: rect.midY - origin.y), in: container)
+                let baseline = origin.y + lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil).minY + location(forGlyphAt: glyph).y
+                return CGRect(x: rect.minX, y: baseline - font.ascender, width: rect.width, height: font.ascender - font.descender)
+            }
+        }
+        let overlap = NSIntersectionRange(charRange, selected)
+        var holes: [CGRect] = []
+        if overlap.length > 0 {
+            enumerateEnclosingRects(forGlyphRange: glyphRange(forCharacterRange: overlap, actualCharacterRange: nil),
+                                    withinSelectedGlyphRange: NSRange(location: NSNotFound, length: 0), in: container) { rect, _ in
+                holes.append(rect.offsetBy(dx: self.origin.x, dy: self.origin.y))
+            }
+        }
+        // Each rect less what is selected on its line, left and right of it.
+        var kept: [CGRect] = []
+        for rect in rects {
+            var pieces = [rect]
+            for hole in holes {
+                pieces = pieces.flatMap { piece -> [CGRect] in
+                    guard hole.minY < piece.maxY, hole.maxY > piece.minY, hole.minX < piece.maxX, hole.maxX > piece.minX
+                    else { return [piece] }
+                    var left: [CGRect] = []
+                    if hole.minX > piece.minX {
+                        left.append(CGRect(x: piece.minX, y: piece.minY, width: hole.minX - piece.minX, height: piece.height))
+                    }
+                    if hole.maxX < piece.maxX {
+                        left.append(CGRect(x: hole.maxX, y: piece.minY, width: piece.maxX - hole.maxX, height: piece.height))
+                    }
+                    return left
+                }
+            }
+            kept += pieces
+        }
+        guard !kept.isEmpty else { return }
+        super.fillBackgroundRectArray(kept, count: kept.count, forCharacterRange: charRange, color: color)
+    }
+}
+
 /// Where the `Text` under a text view set its lines: where in the text each starts, its baseline
 /// and its height. The text view sets its lines the same, and the words stay where they were.
 /// TextKit would set them otherwise: it fills each line in turn, where `Text` evens out a
@@ -484,7 +546,7 @@ struct PickableText: UIViewRepresentable {
         // as tall as the fallback font's line, and the lines would drift from the `Text` below.
         // In a container that can give each line its own width and place (`LineWidthsContainer`).
         let storage = NSTextStorage()
-        let manager = NSLayoutManager()
+        let manager = PickingLayoutManager()
         storage.addLayoutManager(manager)
         let container = LineWidthsContainer(size: CGSize(width: 0, height: CGFloat.greatestFiniteMagnitude))
         container.widthTracksTextView = true
@@ -579,7 +641,9 @@ struct PickableText: UIViewRepresentable {
         }
 
         func textViewDidChangeSelection(_ textView: UITextView) {
-            guard let view = textView as? PickingTextView, view.selectedRange.length == 0 else { return }
+            guard let view = textView as? PickingTextView else { return }
+            view.selectionMoved()
+            guard view.selectedRange.length == 0 else { return }
             view.selection?.emptied()
         }
 
@@ -639,6 +703,8 @@ final class PickingTextView: UITextView, UIEditMenuInteractionDelegate, NSLayout
     private var reach: CGFloat = 0
     /// The runs changed: they are set anew at the next layout pass (`runsChanged`).
     private var runsPending = false
+    /// What inline code's shade was last left out of (`selectionMoved`). (Zeroed: nothing.)
+    private var shownSelection = NSRange(location: 0, length: 0)
     private var menu: UIEditMenuInteraction?
 
     private struct Placement {
@@ -1036,6 +1102,31 @@ final class PickingTextView: UITextView, UIEditMenuInteractionDelegate, NSLayout
         UIPasteboard.general.string = AIMark.copied(writtenSelection, byAI: byAI)
     }
 
+    /// The selection as shown changed: inline code's shade is left out of it, as the shade is
+    /// drawn over the selection's highlight and selected code would look unselected.
+    func selectionMoved() {
+        let shown = isFirstResponder ? selectedRange : NSRange(location: 0, length: 0)
+        guard shown != shownSelection else { return }
+        let was = shownSelection
+        shownSelection = shown
+        // Only in TextKit 1, where it is drawn by `PickingLayoutManager`: a TextKit 2 view asked for
+        // its `layoutManager` would turn to TextKit 1.
+        guard textLayoutManager == nil, let manager = textContainer.layoutManager as? PickingLayoutManager else { return }
+        manager.selected = shown
+        let all = NSRange(location: 0, length: textStorage.length)
+        for range in [was, shown] {
+            let drawn = NSIntersectionRange(range, all)
+            if drawn.length > 0 { manager.invalidateDisplay(forCharacterRange: drawn) }
+        }
+    }
+
+    @discardableResult
+    override func resignFirstResponder() -> Bool {
+        let resigned = super.resignFirstResponder()
+        selectionMoved()
+        return resigned
+    }
+
     /// 「引用」 for what is selected; it lets the message go back to drawn text.
     func quoteActions(quote: ((String) -> Void)?) -> [UIMenuElement] {
         let text = writtenSelection
@@ -1080,6 +1171,7 @@ final class PickingTextView: UITextView, UIEditMenuInteractionDelegate, NSLayout
         guard !range.isEmpty else { return }
         becomeFirstResponder()
         selectedTextRange = range
+        selectionMoved()
         if menu == nil {
             let menu = UIEditMenuInteraction(delegate: self)
             addInteraction(menu)
