@@ -7,17 +7,20 @@ import UIKit.UIGestureRecognizerSubclass
 
 /// Looking after the people who talk with Bots, in the mainland edition: the notice before the
 /// first Bot chat, a reminder to rest after two hours in the app, a word when Bot chats run long or
-/// late, the help lines when someone says they are in danger or being scammed, and minor mode.
+/// late, the help lines when someone says they are in danger or being scammed, and minor mode, which
+/// limits the whole app. The user's age is asked before the app opens (`PrivacyConsentView`).
 /// Fish Pocket Global leaves all of it out (`applies`); what the Bots themselves are told is in the
 /// engine (`engine/plugins/ios-host/bot-care.mjs`) and holds in both editions.
 ///
-/// Two clocks, both counted here and kept in a file of their own (writing UserDefaults redraws
+/// Three clocks, all counted here and kept in a file of their own (writing UserDefaults redraws
 /// every view that reads it):
 /// - Continuous use: someone using the app in front, or on a voice call (in the background too).
 ///   Fifteen minutes without either is a rest and starts it again; every two hours brings a
 ///   reminder.
+/// - App time, per day: the same use, added up. It is what minor mode limits: once the day's time
+///   is used up, conversations, Bots, Mini Apps and calls all close until the next day.
 /// - Bot time, per day: someone using a Bot's chat or a group on screen, or on a voice call. It
-///   brings the word about long days and late nights, and is what minor mode limits.
+///   brings the word about long days and late nights.
 ///
 /// The app stays alive all day as an agent, so being alive, or even in front, is not use: the
 /// screen has to have been touched, or text typed, in the last few minutes (`idle`). A call is use
@@ -73,6 +76,13 @@ final class Wellbeing {
         var streakReminders = 0
         /// Bot seconds by day (`dayKey`), the last eight days.
         var days: [String: Double] = [:]
+        /// Seconds of use of the whole app by day, the same days: minor mode's limit. Optional, as
+        /// what earlier builds kept has none, and a missing key would fail the whole file.
+        var appTime: [String: Double]?
+        var appDays: [String: Double] {
+            get { appTime ?? [:] }
+            set { appTime = newValue }
+        }
         var longDayShown: String?
         var nightShown: String?
         /// Minor mode's half-hour reminders given, by day.
@@ -113,7 +123,7 @@ final class Wellbeing {
             case .longDay: String(localized: "Bot 的回复由 AI 生成，它不是真人，代替不了身边的人。也和家人朋友聊聊吧。")
             case .lateNight: String(localized: "Bot 的回复由 AI 生成，它不是真人。早点休息，明天再聊。")
             case .minorTime(_, let left): String(localized: "休息一下眼睛吧。今天还能用 \(left) 分钟。")
-            case .minorLimit: String(localized: "Bot 聊天、群聊和语音通话明天再用吧。")
+            case .minorLimit: String(localized: "对话、Bot、Mini Apps 和语音通话明天再用吧。")
             }
         }
 
@@ -132,7 +142,7 @@ final class Wellbeing {
         case crisis, fraud
     }
 
-    /// What keeps a Bot's chat or a group closed.
+    /// What keeps a conversation, a Bot's chat or a group closed.
     enum Gate: Equatable {
         case notice, limit, blocked
     }
@@ -154,6 +164,7 @@ final class Wellbeing {
     @ObservationIgnored private var botScreens: Set<String> = []
     @ObservationIgnored private var using = false
     @ObservationIgnored private var botSince: Date?
+    @ObservationIgnored private var appSince: Date?
     @ObservationIgnored private var timer: Timer?
     @ObservationIgnored private var noticeOffered = false
     @ObservationIgnored private weak var noticeController: UIViewController?
@@ -248,16 +259,18 @@ final class Wellbeing {
     var minorOn: Bool { Self.applies && settings.minor != nil }
     var noticeDue: Bool { Self.applies && settings.notice < Self.noticeRevision }
 
-    /// What keeps this chat closed, if anything.
-    func gate(_ route: BotRoute?, app: AppModel) -> Gate? {
+    /// What keeps this conversation closed, if anything: a Bot's chat or a group (`bot`), or any
+    /// other, which only minor mode's day closes.
+    func gate(_ route: BotRoute?, bot: Bool, app: AppModel?) -> Gate? {
         guard Self.applies else { return nil }
-        if noticeDue { return .notice }
+        if bot, noticeDue { return .notice }
         guard let minor = settings.minor else { return nil }
         if limitReached { return .limit }
+        guard bot else { return nil }
         switch route {
         case .bot(let id): if minor.blocked.contains(id) { return .blocked }
         case .room(let id):
-            if let room = app.botTeam.room(id), room.members.contains(where: minor.blocked.contains) { return .blocked }
+            if let room = app?.botTeam.room(id), room.members.contains(where: minor.blocked.contains) { return .blocked }
         case nil: break
         }
         return nil
@@ -289,8 +302,14 @@ final class Wellbeing {
         top.present(controller, animated: true)
     }
 
-    func acceptNotice(adult: Bool, contact: Contact?) {
+    func acceptNotice() {
         settings.notice = Self.noticeRevision
+        save()
+    }
+
+    /// The user's age, asked before the app opens (or with the notice, when it was not); a minor
+    /// may name someone to call in an emergency.
+    func setAge(adult: Bool, contact: Contact?) {
         settings.adult = adult
         if let contact { settings.contact = contact }
         save()
@@ -356,17 +375,18 @@ final class Wellbeing {
         changedMinor()
     }
 
-    /// Bot time on each of the last `days` days, today last.
+    /// App time on each of the last `days` days, today last.
     func history(days: Int = 7) -> [(day: Date, seconds: TimeInterval)] {
         let calendar = Calendar.current
         let today = calendar.startOfDay(for: .now)
         return (0..<days).reversed().compactMap { back in
             guard let day = calendar.date(byAdding: .day, value: -back, to: today) else { return nil }
-            return (day, usage.days[Self.dayKey(day)] ?? 0)
+            return (day, usage.appDays[Self.dayKey(day)] ?? 0)
         }
     }
 
-    var todaySeconds: TimeInterval { usage.days[Self.dayKey(.now)] ?? 0 }
+    /// App time today, which minor mode limits.
+    var todaySeconds: TimeInterval { usage.appDays[Self.dayKey(.now)] ?? 0 }
 
     private func changedMinor() {
         save()
@@ -396,13 +416,16 @@ final class Wellbeing {
         }
         if using || continuous { usage.lastSeen = max(usage.lastSeen ?? end, end) }
 
-        if let since = botSince {
+        for (since, days) in [(botSince, \Usage.days), (appSince, \Usage.appDays)] {
+            guard let since else { continue }
             let elapsed = end.timeIntervalSince(since) * Self.scale
-            if elapsed > 0, elapsed <= Self.tickCap { usage.days[Self.dayKey(now), default: 0] += elapsed }
+            if elapsed > 0, elapsed <= Self.tickCap { usage[keyPath: days][Self.dayKey(now), default: 0] += elapsed }
         }
-        // A Bot's page locked for the day is not time with a Bot.
+        // A Bot's page locked for the day is not time with a Bot, nor is looking at the locked
+        // app time used.
         let onBot = (operated && !botScreens.isEmpty && !limitReached) || calling
         botSince = onBot ? now : nil
+        appSince = using && !limitReached ? now : nil
 
         if using { check(now: now, onBot: onBot) }
         save()
@@ -430,6 +453,7 @@ final class Wellbeing {
         }
         let today = Self.dayKey(now)
         let seconds = usage.days[today] ?? 0
+        let appSeconds = usage.appDays[today] ?? 0
         if onBot {
             if seconds >= Self.longDay, usage.longDayShown != today {
                 usage.longDayShown = today
@@ -442,10 +466,10 @@ final class Wellbeing {
         }
         if let minor = settings.minor {
             let limit = TimeInterval(minor.limit * 60)
-            let marks = Int(seconds / Self.halfHour)
-            if seconds < limit, marks > usage.minorReminders[today, default: 0] {
+            let marks = Int(appSeconds / Self.halfHour)
+            if appSeconds < limit, marks > usage.minorReminders[today, default: 0] {
                 usage.minorReminders = [today: marks]
-                post(.minorTime(minutes: marks * 30, left: max(1, Int((limit - seconds) / 60))))
+                post(.minorTime(minutes: marks * 30, left: max(1, Int((limit - appSeconds) / 60))))
             }
         }
         refreshLimit(now: now)
@@ -457,11 +481,12 @@ final class Wellbeing {
     }
 
     private func refreshLimit(now: Date) {
-        let reached = Self.applies && settings.minor.map { (usage.days[Self.dayKey(now)] ?? 0) >= TimeInterval($0.limit * 60) } ?? false
+        let reached = Self.applies && settings.minor.map { (usage.appDays[Self.dayKey(now)] ?? 0) >= TimeInterval($0.limit * 60) } ?? false
         if reached != limitReached { limitReached = reached }
         // The days kept: a week for the guardian's page, and today.
         let oldest = Self.dayKey(now.addingTimeInterval(-8 * 24 * 60 * 60))
         usage.days = usage.days.filter { $0.key >= oldest }
+        usage.appDays = usage.appDays.filter { $0.key >= oldest }
     }
 
     private func hangUpIfOverLimit() {

@@ -353,9 +353,9 @@ struct ConversationView: View {
         }
         .modifier(DeskPetTouchTracking())
         .modifier(ComposerDrop(composer: model.composer, enabled: model.subagentReadOnly(parentAvailable: parentAvailable(model)) == nil))
-        // A Bot's chat or a group: counted as Bot time, and closed (composer too) while the notice
-        // is unread, minor mode's day is used up, or the guardian blocked the Bot (`Wellbeing`).
-        .modifier(BotWellbeing(sessionId: sessionId, bot: bot != nil))
+        // Closed (composer too) once minor mode's day is used up; a Bot's chat or a group also while
+        // the notice is unread or the guardian blocked the Bot, and counted as Bot time (`Wellbeing`).
+        .modifier(ConversationWellbeing(sessionId: sessionId, bot: bot != nil))
         // Under the toolbar: what is inside an inspector's main view does not reach the navigation bar.
         .modifier(WorkbenchBeside(model: model, open: $workbenchOpen, tab: $workbenchTab, regular: workbenchBeside, inspector: !workbenchInSheet && !ThisDevice.isDuo))
         // It names the window in the iPad app switcher. Not drawn while the title is the principal

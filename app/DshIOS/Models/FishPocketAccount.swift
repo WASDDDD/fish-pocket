@@ -146,6 +146,11 @@ final class FishPocketAccount {
     private(set) var invitesOpen = false
     /// A friend's code typed while signing in, entered for the account once it is in.
     var signInInviteCode = ""
+    /// The box under the sign-in buttons agreeing to the user agreement and the privacy policy:
+    /// unticked each time signing in is offered, and the mainland edition signs in only once it is ticked.
+    var signInAgreed = false
+    /// Signing in waits for the box above.
+    var signInConsentMissing: Bool { Edition.isMainland && !signInAgreed }
     /// A code typed while signing in that did not go in: the invite page starts with it.
     var inviteDraft: String?
     private(set) var packs: [FishPocketPack] = []
@@ -296,6 +301,7 @@ final class FishPocketAccount {
         // account stays signed in.
         let code = FishPocketInvites.normalize(signInInviteCode)
         signInInviteCode = ""
+        signInAgreed = false
         if offersInviteAtSignIn, !code.isEmpty { Task { await redeemAtSignIn(code) } }
         // Purchases made before signing in are credited now.
         for await unfinished in Transaction.unfinished { await handle(unfinished) }

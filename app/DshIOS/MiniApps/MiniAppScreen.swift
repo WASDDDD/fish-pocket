@@ -75,11 +75,15 @@ struct MiniAppScreen: View {
     /// The app asks for a newer SDK than this Fish Pocket has: it is not run.
     private var tooNew: Bool { !MiniAppSDK.supports(app.sdk) }
 
+    /// Minor mode's time for the day is used up (`WellbeingGate` says so over the page).
+    private var locked: Bool { Wellbeing.shared.gate(nil, bot: false, app: nil) != nil }
+
     var body: some View {
         NavigationStack {
             Group {
                 if tooNew { updateNeeded }
-                else if ready { MiniAppWebView(page: page, app: app) } else { Color(uiColor: .systemBackground) }
+                // Minor mode's day used up: the page is not run at all (no sound under the cover).
+                else if ready, !locked { MiniAppWebView(page: page, app: app) } else { Color(uiColor: .systemBackground) }
             }
                 .task {
                     MiniAppSDK.prepare()
@@ -106,6 +110,7 @@ struct MiniAppScreen: View {
                 .overlay(alignment: .bottom) {
                     if let error = page.error { errorBanner(error) }
                 }
+                .overlay { WellbeingGate() }
                 .navigationTitle(app.name)
                 .toolbarTitleDisplayMode(.inline)
                 .toolbar {

@@ -40,6 +40,8 @@ struct RemoteConversationView: View {
                     .toolbar { if let openDrawer { ToolbarItem(placement: .topBarLeading) { DrawerButton(action: openDrawer) } } }
             }
         }
+        // Minor mode's day used up closes it, as it does the conversations on this phone.
+        .modifier(ConversationWellbeing(sessionId: sessionId, bot: false))
         .task(id: app.remote.signedIn) {
             guard model == nil, app.remote.signedIn else { return }
             // Kept from the last time it was open, it shows at once and catches up behind.
