@@ -138,7 +138,10 @@ struct MarkdownView: View {
 
     private func inline(_ text: String, _ style: UIFont.TextStyle = .body, _ bold: Bool = false, _ secondary: Bool = false) -> some View {
         // Links are blue, as in every chat app; the app's own tint is the text's ink.
+        // Where it may be picked from in place, set in lines as it will be when picked (written out
+        // too: the lines don't move when the reply is done).
         MathText.text(attributed(text), size: UIFont.preferredFont(forTextStyle: style).pointSize, dark: colorScheme == .dark, linkMarks: true)
+            .setAsPicked(pickId != nil && selection != nil)
             .tint(Palette.link)
     }
 
@@ -148,7 +151,8 @@ struct MarkdownView: View {
         let dark = colorScheme == .dark
         return MathText.text(string, size: UIFont.preferredFont(forTextStyle: style).pointSize, dark: dark, linkMarks: true)
             .pickedOver(RenderedText.inline(string, .init(font: RenderedText.font(style, bold: bold),
-                                                          color: UIColor(secondary ? Palette.secondary : Palette.ink), lineSpacing: 4, dark: dark)))
+                                                          color: UIColor(secondary ? Palette.secondary : Palette.ink), lineSpacing: 4, dark: dark)),
+                        byAI: true)
     }
 
     private func parsed(_ text: String) -> AttributedString {

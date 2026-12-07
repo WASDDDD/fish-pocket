@@ -107,7 +107,8 @@ struct SelectTextSheet: View {
             SelectableTextView(
                 text: markdown ? RenderedText.document(text, dark: colorScheme == .dark)
                     : RenderedText.plain(text, .init(font: RenderedText.font(.body), color: UIColor(Palette.ink), lineSpacing: 4, dark: colorScheme == .dark)),
-                quote: quote.map { quote in { quote($0); dismiss() } }
+                quote: quote.map { quote in { quote($0); dismiss() } },
+                byAI: markdown
             )
             .background(Palette.background)
             .navigationTitle("选择文本")
@@ -121,6 +122,8 @@ struct SelectTextSheet: View {
 private struct SelectableTextView: UIViewRepresentable {
     let text: NSAttributedString
     var quote: ((String) -> Void)?
+    /// A reply, not the user's own message: a copy carries 「内容由 AI 生成」.
+    var byAI = false
 
     func makeCoordinator() -> Coordinator { Coordinator() }
 
@@ -132,11 +135,13 @@ private struct SelectableTextView: UIViewRepresentable {
         view.adjustsFontForContentSizeCategory = true
         view.linkTextAttributes = [.foregroundColor: UIColor(Palette.link)]
         view.textContainerInset = UIEdgeInsets(top: 16, left: 12, bottom: 16, right: 12)
+        view.byAI = byAI
         return view
     }
 
     func updateUIView(_ view: PickingTextView, context: Context) {
         context.coordinator.quote = quote
+        view.byAI = byAI
         if !view.attributedText.isEqual(to: text) { view.attributedText = text }
     }
 
