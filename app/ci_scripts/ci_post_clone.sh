@@ -44,6 +44,12 @@ if [ -n "${FISH_POCKET_API_URL:-}" ]; then
   sed -i '' -E "s|^( *FISH_POCKET_API_URL: ).*|\\1\"$FISH_POCKET_API_URL\"|" project.yml
   grep -q "FISH_POCKET_API_URL: \"$FISH_POCKET_API_URL\"" project.yml || { echo "project.yml: FISH_POCKET_API_URL not found" >&2; exit 1; }
 fi
+# Who made the pictures the app draws, written into their metadata (FISH_POCKET_CONTENT_PRODUCER).
+# Without it they name the app.
+if [ -n "${FISH_POCKET_CONTENT_PRODUCER:-}" ]; then
+  sed -i '' -E "s|^( *FISH_POCKET_CONTENT_PRODUCER: ).*|\\1\"$FISH_POCKET_CONTENT_PRODUCER\"|" project.yml
+  grep -q "FISH_POCKET_CONTENT_PRODUCER: \"$FISH_POCKET_CONTENT_PRODUCER\"" project.yml || { echo "project.yml: FISH_POCKET_CONTENT_PRODUCER not found" >&2; exit 1; }
+fi
 xcodegen generate --quiet
 # Xcode Cloud does not resolve package versions itself: it wants the pins inside the project.
 pins="DshIOS.xcodeproj/project.xcworkspace/xcshareddata/swiftpm"

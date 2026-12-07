@@ -228,7 +228,10 @@ struct BotViewBody: View {
                     } label: { Label(asTable ? "看图表" : "看表格", systemImage: asTable ? "chart.bar" : "tablecells") }
                     Button { copyToPasteboard(Self.tsv(data)) } label: { Label("复制数据", systemImage: "doc.on.doc") }
                     if let image = ImageRenderer(content: Self.picture(of: drawn)).uiImage {
-                        Button { presentShareSheet([SharedImage(image, title: String(localized: "图表"))]) } label: {
+                        Button {
+                            let title = String(localized: "图表")
+                            presentShareSheet([SharedImage(image, title: title, file: SharedPicture(name: title, image: image).file)])
+                        } label: {
                             Label("保存或分享图片", systemImage: "square.and.arrow.up")
                         }
                     }

@@ -321,6 +321,8 @@ targetTemplates:
             CFBundleURLSchemes: ["$(DSH_URL_SCHEME)", "$(DSH_LEGACY_URL_SCHEME)"]
         # Fish Pocket credits (FishPocketAPI): the service's https origin; empty hides the feature.
         FishPocketAPIURL: $(FISH_POCKET_API_URL)
+        # Who made the pictures the app draws, in their metadata (Views/AIMark.swift); empty names the app.
+        FishPocketContentProducer: $(FISH_POCKET_CONTENT_PRODUCER)
         # Shared/WidgetSnapshot.swift reads the group from here.
         DshAppGroup: $(DSH_APP_GROUP)
         DshURLScheme: $(DSH_URL_SCHEME)
@@ -352,6 +354,9 @@ targetTemplates:
         # The Fish Pocket API origin (https://…). Empty in source builds: forks and local
         # builds run without the service; the release build sets it.
         FISH_POCKET_API_URL: ""
+        # The service's code for the pictures' metadata (Views/AIMark.swift). Empty in source builds;
+        # the release build sets it, as it does the API origin.
+        FISH_POCKET_CONTENT_PRODUCER: ""
         # Design tokens (docs/design/README.md §3) live in Assets.xcassets; the accent is the ink colour.
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         # The icons people can switch to in Settings (DshIOS/Views/AppIconPage.swift); drawn by docs/design/brand (make-icons.py and the make-*-icons.swift scripts).
