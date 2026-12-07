@@ -408,7 +408,7 @@ final class BlankAttachment: NSTextAttachment {
 
 /// Leaves the shade behind inline code out where the text is selected. TextKit 1 draws a
 /// background with the text, over the selection's highlight: selected code looked unselected
-/// (plain to see in dark mode).
+/// (plain to see in dark mode). It also keeps the shade as wide as `Text` draws it.
 final class PickingLayoutManager: NSLayoutManager {
     /// What is selected, as shown (`PickingTextView.selectionMoved`).
     var selected = NSRange(location: 0, length: 0)
@@ -427,13 +427,25 @@ final class PickingLayoutManager: NSLayoutManager {
         guard let container = textContainers.first else {
             return super.fillBackgroundRectArray(rectArray, count: rectCount, forCharacterRange: charRange, color: color)
         }
-        var rects = (0..<rectCount).map { rectArray[$0] }
-        if shadesGlyphs, let font = textStorage?.attribute(.font, at: charRange.location, effectiveRange: nil) as? UIFont {
-            rects = rects.map { rect in
-                let glyph = glyphIndex(for: CGPoint(x: rect.midX - origin.x, y: rect.midY - origin.y), in: container)
-                let baseline = origin.y + lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil).minY + location(forGlyphAt: glyph).y
-                return CGRect(x: rect.minX, y: baseline - font.ascender, width: rect.width, height: font.ascender - font.descender)
+        let glyphs = glyphRange(forCharacterRange: charRange, actualCharacterRange: nil)
+        let font = textStorage?.attribute(.font, at: charRange.location, effectiveRange: nil) as? UIFont
+        let rects = (0..<rectCount).map { index -> CGRect in
+            var rect = rectArray[index]
+            var line = NSRange(location: 0, length: 0)
+            let glyph = glyphIndex(for: CGPoint(x: rect.midX - origin.x, y: rect.midY - origin.y), in: container)
+            let fragment = lineFragmentRect(forGlyphAt: glyph, effectiveRange: &line)
+            // No wider than its glyphs on the line: TextKit fills code going on to the next line out
+            // to the line's end, where `Text` stops after its last glyph.
+            let onLine = NSIntersectionRange(line, glyphs)
+            if onLine.length > 0 {
+                let drawn = boundingRect(forGlyphRange: onLine, in: container)
+                rect.size.width = max(0, min(rect.maxX, origin.x + drawn.maxX) - rect.minX)
             }
+            if shadesGlyphs, let font {
+                let baseline = origin.y + fragment.minY + location(forGlyphAt: glyph).y
+                rect = CGRect(x: rect.minX, y: baseline - font.ascender, width: rect.width, height: font.ascender - font.descender)
+            }
+            return rect
         }
         let overlap = NSIntersectionRange(charRange, selected)
         var holes: [CGRect] = []
