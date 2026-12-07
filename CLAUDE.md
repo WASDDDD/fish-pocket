@@ -340,15 +340,17 @@ Fish Pocket 账号除了积分包，还卖自动续期订阅（`Models/FishPocke
 
 ## 永久删除会话：内置 dsh-session-delete
 
-DSH 只有归档，没有删除；DS Bot 删 Bot 时也只是把它的私聊归档。永久删除由内置的第三方插件 `@xrn1997/dsh-session-delete` 完成，和 ds-bot 一样锁在 `engine/plugins/ios-host/pins.json`（`builtin`）、首次启动自动开启。代码在 `Models/SessionDeletion.swift`。
+DSH 只有归档，没有删除；DS Bot 删 Bot、删群聊时也只是把会话归档、把记忆挪进 `memory/archive/`。会话的永久删除由内置的第三方插件 `@xrn1997/dsh-session-delete` 完成，和 ds-bot 一样锁在 `engine/plugins/ios-host/pins.json`（`builtin`）、首次启动自动开启。代码在 `Models/SessionDeletion.swift`。
 
 - **只用它的接口**：`POST /api/dsh-session-delete-api/apply`，先 `delete`（会话连同子智能体移进它的回收站），紧接着 `purge`（删掉会话目录、投影缓存、归档标记、工作区里的记录和别的会话没用到的图片）；`purge` 失败的用 `restore` 放回去，不留在回收站里。网页版里的删除入口和回收站是它自己的界面，原生不做回收站。
-- **入口**：「设置 → 已归档会话」每一行左滑和长按菜单里的「永久删除」，右上角「⋯ → 全部永久删除」；Bot 资料页的「删除这个 Bot」在 DS Bot 删完后，把它刚归档的私聊也永久删除（`BotModel.deleteBot`，删不掉的提示去已归档会话里删）。电脑上的会话不删。
+- **入口**：「设置 → 已归档会话」每一行左滑和长按菜单里的「永久删除」，右上角「⋯ → 全部永久删除」；Bot 资料页的「删除这个 Bot」、群聊资料页的「删除群聊」在 DS Bot 删完后，把它刚归档的会话也永久删除（`BotModel.deleteBot`、`deleteRoom`，删前删后各读一次 `engine-archived-list`，多出来的就是；群成员的会话 DS Bot 不等归档完就返回，所以再读几次，删不掉的提示去已归档会话里删）。电脑上的会话不删。
 - **删什么由 App 定，插件给什么删什么**：只删用户自己的会话。Bot、群聊和它们较早的段不在已归档会话里删（DS Bot 的 `engine-archived-list` 不列的就不是用户的）；Bot 插件没开或没装时按 `KnownTeam` 排除，还在启动时一个都不删。运行中的不删，插件自己也拒绝（`sessiondelete/live`）。
 - **每次删除前的确认都带上 `SessionDeletion.warning`**：删了无法恢复、由 App 内置的第三方插件完成、DSH 以后升级可能和它不兼容。
 - **Agent 删不了会话**：它不给模型注册工具、skill 或提示，所以对老会话的缓存没有影响。`engine/test/session-delete.test.mjs` 记下了它注册的全部内容，一变就报错：先看新加了什么，有给模型的就在 `ios.patch.yml` 里关掉。
-- **升级 DSH 前先看它支不支持新版本**（它的 `engines.dsh` 现在是 `<0.3.0-0`）。升级 DSH 或它之后，在模拟器上删一个带子智能体和图片的会话、删一个 Bot，重启引擎后看会话列表、搜索、已归档、Bot 和群聊都正常，`sessions/` 和它的回收站里没有残留。
-- **已知缺口**：DS Bot 删 Bot 时挪进 `memory/archive/` 的记忆、`journal.jsonl` 里的原话、私人 Bot 的归档记录都不删；被删的 Bot 在群里说过的话留在群聊记录里（算群聊的），它发过的图片可能打不开；删除和清除之间 App 被杀掉，会话留在插件的回收站里，只有网页版看得到。
+- **升级 DSH 前先看它支不支持新版本**（它的 `engines.dsh` 现在是 `<0.3.0-0`）。升级 DSH、DS Bot 或它之后，在模拟器上删一个带子智能体和图片的会话、删一个有记忆的 Bot、删一个群聊，重启引擎后看会话列表、搜索、已归档、Bot 和群聊都正常，`sessions/`、它的回收站和 `bot/memory/archive/` 里没有残留。
+- **记忆也删**：会话删完，App 调 `ios-host` 的 `POST /api/ios-host/memory-purge`（`engine/plugins/ios-host/memory-purge.mjs`），删掉 DS Bot 挪进 `memory/archive/` 的那个目录（Bot 是 `<id>-<时间>`，群是 `group-<id>-<时间>`，私有 Bot 自己的 `journal.jsonl` 在里面），并把 `memory/journal.jsonl` 里 `scope` 是 `bot:<id>` 或 `group:<id>` 的行去掉（写临时文件再改名，改名前后 DS Bot 追加的行照样补上）。团队记忆里它写的条目算团队的，不删。记忆目录还在原处（没删成）时接口拒绝。这是 App 唯一直接改 DS Bot 数据文件的地方，所以 `engine/test/memory-purge.test.mjs` 核对 DS Bot 的 `memory.js` 里目录名、`scope`、日志读法这几行还在，**升级 DS Bot 后它报错就先读新版的 `memory.js`**，再改接口和测试。
+- **私有 Bot 的封存记录**（`privateArchives`）留着：私有 Bot 一定有自己的文件夹（DS Bot 不让没有文件夹的 Bot 设成私有），记录让这个文件夹在它删掉后仍然不让别的 Bot 碰。文件夹里是用户的文件，和普通 Bot 的一样不删；记录里只剩名字、id 和文件夹位置，它指向的会话和记忆都已删掉。用户在「团队设置 → 已删除的私有 Bot」里自己解除。
+- **已知缺口**：这次更新之前删的 Bot 和群聊，记忆都还在（会话在已归档会话里能删）；Agent 用工具删的群聊只归档，不走这里；被删的 Bot 在群里说过的话留在群聊记录里（算群聊的），它发过的图片可能打不开；删除和清除之间 App 被杀掉，会话留在插件的回收站里，只有网页版看得到，记忆也没删。DS Bot 的用量和协作记录（sqlite，只有元数据没有原话）不删。
 
 ## Bot 的内置形象
 

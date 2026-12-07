@@ -102991,40 +102991,6 @@
         }
       }
     },
-    "私有 Bot 删除后，它的文件夹、记忆和聊天记录仍然不让别的 Bot 碰。解除之后，文件夹可以再交给别的 Bot 用。" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "After a private Bot is deleted, its folder, memory, and chats stay closed to other Bots. Once released, the folder can be given to another Bot."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Al eliminar un Bot privado, su carpeta, memoria y chats siguen cerrados a los demás Bots. Una vez liberada, la carpeta puede asignarse a otro Bot."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "プライベート Bot を削除しても、そのフォルダ、記憶、チャット履歴には引き続き他の Bot がアクセスできません。解除すると、フォルダを別の Bot に割り当てられます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "비공개 Bot을 삭제해도 그 폴더, 기억, 채팅 기록은 계속 다른 Bot이 접근할 수 없어요. 해제하면 폴더를 다른 Bot에게 맡길 수 있어요."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "私人 Bot 刪除後，它的資料夾、記憶和聊天記錄仍然不讓別的 Bot 碰。解除之後，資料夾可以再交給別的 Bot 用。"
-          }
-        }
-      }
-    },
     "私有 Bot 只在自己的文件夹里工作，先移除上面的额外文件夹才能设为私有。" : {
       "localizations" : {
         "en" : {
@@ -108805,40 +108771,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "群組裡每個成員都能這樣往這些資料夾裡寫東西，不再先問你，執行指令照樣會問。群組有自己的工作資料夾時，成員只用群組的這些資料夾。最多 %lld 個，左滑移除。"
-          }
-        }
-      }
-    },
-    "群里的聊天记录和定时任务都会删掉，成员 Bot 不受影响。" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The group's messages and scheduled tasks will be deleted. Its member Bots are kept."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se eliminarán los mensajes y las tareas programadas del grupo. Los bots miembros se conservan."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "グループのチャット履歴とスケジュールタスクは削除されます。メンバーのBotはそのまま残ります。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "그룹의 대화 기록과 예약 작업이 삭제돼요. 멤버 Bot은 그대로 남아요."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "群組裡的聊天記錄和排程任務都會刪掉，成員 Bot 不受影響。"
           }
         }
       }
@@ -155764,40 +155696,6 @@
         }
       }
     },
-    "它的私聊记录会永久删除，无法恢复；记忆和定时任务也会移除，它会退出所有群聊。" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Its chat history will be deleted permanently and can’t be recovered. Its memory and scheduled tasks are removed too, and it leaves every group chat."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Su historial de chat se eliminará definitivamente y no se podrá recuperar. También se quitarán su memoria y sus tareas programadas, y saldrá de todos los chats de grupo."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "個別チャットの履歴は完全に削除され、元に戻せません。メモリとスケジュールタスクも削除され、すべてのグループチャットから退出します。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "개인 채팅 기록이 영구 삭제되어 복구할 수 없어요. 메모리와 예약 작업도 제거되고, 모든 그룹 채팅에서 나가요."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "它的私訊記錄會永久刪除，無法復原；記憶和排程任務也會移除，它會退出所有群組。"
-          }
-        }
-      }
-    },
     "%@已删除，但还有聊天记录没删掉，可以在「设置 → 已归档会话」里删除" : {
       "localizations" : {
         "en" : {
@@ -156084,6 +155982,176 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld 個對話屬於 Bot，沒有刪除"
+          }
+        }
+      }
+    },
+    "它的私聊记录、记忆和定时任务会永久删除，无法恢复。它会退出所有群聊，以前在群里说过的话还留在群里。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its chat history, memory, and scheduled tasks will be deleted permanently and can’t be recovered. It leaves every group chat; what it said there stays in those groups."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su historial de chat, su memoria y sus tareas programadas se eliminarán definitivamente y no se podrán recuperar. Saldrá de todos los chats de grupo; lo que dijo en ellos se queda en esos grupos."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "個別チャットの履歴、メモリ、スケジュールタスクは完全に削除され、元に戻せません。すべてのグループチャットから退出しますが、これまでグループで話した内容はそのグループに残ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "개인 채팅 기록, 메모리, 예약 작업이 영구 삭제되어 복구할 수 없어요. 모든 그룹 채팅에서 나가지만, 그동안 그룹에서 한 말은 그 그룹에 남아요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它的私訊記錄、記憶和排程任務會永久刪除，無法復原。它會退出所有群組，以前在群組裡說過的話還留在群組裡。"
+          }
+        }
+      }
+    },
+    "群里的聊天记录、群记忆和定时任务会永久删除，无法恢复。成员 Bot 自己的私聊和记忆不受影响。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The group’s messages, group memory, and scheduled tasks will be deleted permanently and can’t be recovered. The member Bots’ own chats and memory aren’t affected."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los mensajes del grupo, la memoria del grupo y sus tareas programadas se eliminarán definitivamente y no se podrán recuperar. Los chats y la memoria propios de los Bots miembros no se ven afectados."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "グループのチャット履歴、グループの記憶、スケジュールタスクは完全に削除され、元に戻せません。メンバーの Bot 自身の個別チャットとメモリはそのまま残ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그룹의 대화 기록, 그룹 기억, 예약 작업이 영구 삭제되어 복구할 수 없어요. 멤버 Bot의 개인 채팅과 메모리는 영향을 받지 않아요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "群組裡的聊天記錄、群組記憶和排程任務會永久刪除，無法復原。成員 Bot 自己的私訊和記憶不受影響。"
+          }
+        }
+      }
+    },
+    "私有 Bot 删除后，它留下的文件夹仍然不让别的 Bot 碰。解除之后，文件夹可以再交给别的 Bot 用。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After a private Bot is deleted, the folder it leaves behind stays closed to other Bots. Once released, the folder can be given to another Bot."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al eliminar un Bot privado, la carpeta que deja sigue cerrada a los demás Bots. Una vez liberada, la carpeta puede asignarse a otro Bot."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プライベート Bot を削除しても、残されたフォルダには引き続き他の Bot がアクセスできません。解除すると、フォルダを別の Bot に割り当てられます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "비공개 Bot을 삭제해도 남은 폴더는 계속 다른 Bot이 접근할 수 없어요. 해제하면 폴더를 다른 Bot에게 맡길 수 있어요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "私人 Bot 刪除後，它留下的資料夾仍然不讓別的 Bot 碰。解除之後，資料夾可以再交給別的 Bot 用。"
+          }
+        }
+      }
+    },
+    "%@已删除，但它的记忆没有删掉" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ was deleted, but its memory wasn’t."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se eliminó %@, pero su memoria no."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ を削除しましたが、メモリは削除できませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@을(를) 삭제했지만 메모리는 삭제하지 못했어요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@已刪除，但它的記憶沒有刪掉"
+          }
+        }
+      }
+    },
+    "记忆没有删掉（HTTP %lld）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Memory wasn’t deleted (HTTP %lld)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se eliminó la memoria (HTTP %lld)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メモリを削除できませんでした（HTTP %lld）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "메모리를 삭제하지 못했어요(HTTP %lld)"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記憶沒有刪掉（HTTP %lld）"
           }
         }
       }

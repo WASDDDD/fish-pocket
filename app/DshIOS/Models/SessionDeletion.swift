@@ -56,7 +56,7 @@ struct SessionDeletion {
     }
 
     /// Delete `ids` for good. Pass only what `ownArchived` let through, or the sessions of a
-    /// Bot ds-bot has just let go of (`BotModel.deleteBot`).
+    /// Bot or group chat ds-bot has just let go of (`BotModel.deleteBot`, `deleteRoom`).
     func delete(_ ids: [String]) async throws -> Outcome {
         var outcome = Outcome()
         var seen = Set<String>()

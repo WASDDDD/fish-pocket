@@ -44,7 +44,7 @@ struct BotDetailView: View {
                         Button("取消", role: .cancel) {}
                         Button("删除", role: .destructive) { Task { await delete(bot) } }
                     } message: {
-                        Text("它的私聊记录会永久删除，无法恢复；记忆和定时任务也会移除，它会退出所有群聊。") + Text(verbatim: "\n") + SessionDeletion.warning
+                        Text("它的私聊记录、记忆和定时任务会永久删除，无法恢复。它会退出所有群聊，以前在群里说过的话还留在群里。") + Text(verbatim: "\n") + SessionDeletion.warning
                     }
                 } else {
                     ContentUnavailableView("这个 Bot 已不在团队里", systemImage: "person.slash")
