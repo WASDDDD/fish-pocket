@@ -73,11 +73,11 @@ struct ImageGenCard: View {
         let images = call.resultImages.filter { $0.attachmentId != nil }
         VStack(alignment: .leading, spacing: 6) {
             if images.count == 1, let only = images.first {
-                AttachmentThumb(attachment: only, size: ImageGroup.singleSize(only))
+                AttachmentThumb(attachment: only, size: ImageGroup.singleSize(only), stamps: stamps(0))
                     .modifier(ReportMenu(subject: { await subject(only, index: 0) }))
             } else if !images.isEmpty {
                 tiles(count: images.count) { index in
-                    AttachmentThumb(attachment: images[index], size: Self.tile)
+                    AttachmentThumb(attachment: images[index], size: Self.tile, stamps: stamps(index))
                         .modifier(ReportMenu(subject: { await subject(images[index], index: index) }))
                 }
             } else if call.meta["kind"].string == "dsh-image-gen-svg" {
@@ -105,6 +105,23 @@ struct ImageGenCard: View {
             : ImageGenProvider(rawValue: raw)?.title ?? raw
         let model = meta["model"].string ?? ""
         return model.isEmpty ? provider : "\(provider) · \(model)"
+    }
+
+    /// Whether the `index`th picture leaves the mainland edition with 「AI生成」 drawn on it: all do
+    /// but those whose maker puts a visible mark on them itself. Seedream on the user's own key is
+    /// asked for its mark (`Edition.settleImageWatermark`) unless the setting was turned off since
+    /// elsewhere, the Fish Pocket channel always has it, and Zhipu marks its pictures unless asked
+    /// not to, which the plugin never does. A picture whose maker is not recorded is stamped too.
+    private func stamps(_ index: Int) -> Bool {
+        guard Edition.isMainland else { return false }
+        let meta = batch ? call.meta["images"][index] : call.meta
+        switch meta["provider"].string {
+        case ImageGenProvider.seedream.rawValue:
+            return app.settings.namespace(ImageGenModel.namespace)?["value"]["seedreamWatermark"].bool == false
+        case ImageGenProvider.zhipu.rawValue: return false
+        case ImageGenProvider.openaiCompat.rawValue: return meta["channel"].string != FishPocketImageGen.channelID
+        default: return true
+        }
     }
 
     /// A picture to report: the picture, the prompt it was made from and what made it.

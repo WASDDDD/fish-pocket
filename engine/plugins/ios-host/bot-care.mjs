@@ -9,15 +9,19 @@
 // for a Bot, in its own chat or in a group, and leaves empty for a group's relay and for
 // everything else.
 //
-// The app's minor mode (mainland edition) adds one line. The app writes the switch to
-// `<DSH_IOS_DATA>/minor-mode.json` as `{ "on": true }`; it is read at every assembly, so it
-// takes effect on the next turn, and survives engine restarts on its own.
+// The app's minor mode (mainland edition) adds one line to a Bot's note, and the same line, as a
+// context of its own, to every other Session: a child can talk with the agent as well as with a
+// Bot. Off, nothing is added there, so a grown-up's conversations stay as they were. The app writes
+// the switch to `<DSH_IOS_DATA>/minor-mode.json` as `{ "on": true }`; it is read at every assembly,
+// so it takes effect on the next turn, and survives engine restarts on its own.
 import fs from 'node:fs';
 import path from 'node:path';
 
 /** ds-bot's team rules: there, and not empty, only in a Bot's Session. */
 export const BOT_SECTION = 'bot-team-rules';
 export const CONTEXT = 'fish-pocket:bot-care';
+/** Minor mode's line in a Session that is not a Bot's. */
+export const MINOR_CONTEXT = 'fish-pocket:minor-mode';
 
 export const NOTE = [
   'How you look after the user:',
@@ -45,20 +49,27 @@ export function minorModeOn(file = minorModeFile()) {
   }
 }
 
+/** The line as any other Session sees it: on its own, not as one of a list. */
+export const MINOR_TEXT = MINOR_NOTE.replace(/^- /, '');
+
 /** The note as a Bot sees it. */
 export function careText({ minor = false } = {}) {
   return minor ? `${NOTE}\n${MINOR_NOTE}` : NOTE;
 }
 
 /**
- * Add the note to an assembly for a Bot's Session; any other assembly is left as it is.
+ * Add the note to an assembly for a Bot's Session, and in minor mode the minor line to any other;
+ * with minor mode off any other assembly is left as it is.
  * @param {{ sections: { name: string, text: string }[], contexts: { name: string, text: string, interpolate?: boolean }[] }} assembly
  * @returns the same assembly, changed in place.
  */
 export function addBotCare(assembly, { minor = false } = {}) {
   const bot = assembly.sections.some((section) => section.name === BOT_SECTION && section.text.trim() !== '');
-  if (bot && !assembly.contexts.some((entry) => entry.name === CONTEXT)) {
+  const has = (name) => assembly.contexts.some((entry) => entry.name === name);
+  if (bot && !has(CONTEXT)) {
     assembly.contexts.push({ name: CONTEXT, text: careText({ minor }), interpolate: false });
+  } else if (!bot && minor && !has(MINOR_CONTEXT)) {
+    assembly.contexts.push({ name: MINOR_CONTEXT, text: MINOR_TEXT, interpolate: false });
   }
   return assembly;
 }
