@@ -2,19 +2,8 @@ import ImageIO
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// The words that say content was written by AI, in what leaves the app: the same as under a
-/// conversation's title (`AIContentLabel`). Text and Markdown carry them on a line of their own,
-/// pictures in a corner (`AIPictureMark`) and in their metadata (`png`), a ZIP as a small file of its own.
-enum AIMark {
-    static var words: String { String(localized: "内容由 AI 生成") }
-
-    /// A reply going out as text or a Markdown file: the words on their own line after it.
-    static func after(_ text: String) -> String {
-        var text = text
-        while text.last?.isNewline == true || text.last == " " { text.removeLast() }
-        return text + "\n\n" + words
-    }
-
+/// The AI label on pictures and ZIPs; its words and text's part are in `Core/AIMarkText.swift`.
+extension AIMark {
     /// The words' point size in a picture whose shorter side is `side` points: Chinese glyphs
     /// stand about 0.87 of the size, so this keeps them at least 5% of that side.
     static func pictureSize(shorterSide side: CGFloat) -> CGFloat {

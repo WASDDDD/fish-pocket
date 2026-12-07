@@ -143,8 +143,10 @@ struct MainView: View {
     private func restorePlace() {
         guard selection == nil, let kept = UserDefaults.standard.string(forKey: Self.placeKey) else { return }
         let parts = kept.split(separator: ":", maxSplits: 1).map(String.init)
+        // An empty value (`-dsh.lastPlace ""`) is no place.
+        guard let kind = parts.first else { return }
         let id = parts.count > 1 ? parts[1] : ""
-        switch parts[0] {
+        switch kind {
         case "session":
             // A session on a computer is taken on trust while signed in: its page says so if it has gone.
             // A Bot's own session is its chat's, not a conversation to put back.

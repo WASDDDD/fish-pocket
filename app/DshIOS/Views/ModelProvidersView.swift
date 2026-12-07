@@ -248,6 +248,7 @@ struct ModelProvidersPage: View {
             .swipeActions {
                 if row.removable, app.settings.writable {
                     Button("删除", role: .destructive) { deleteTarget = row }
+                        .tint(Palette.swipeDestructive)
                 }
             }
         } else {
@@ -1301,6 +1302,7 @@ private struct ModelCatalogSection: View {
                 }
                 .swipeActions {
                     Button("删除模型", role: .destructive) { onChange(models.enumerated().filter { $0.offset != index }.map(\.element)) }
+                        .tint(Palette.swipeDestructive)
                 }
             }
             Button {

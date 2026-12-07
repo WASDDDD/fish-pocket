@@ -63,7 +63,10 @@ struct TurnMenu: ViewModifier {
         }
         if !closing.isEmpty {
             let kind: ContentReports.Kind = switch bot { case nil: .chat; case .bot?: .bot; case .room?: .group }
-            ContentReportButton { ContentReports.Subject(kind: kind, text: closing) }
+            // The provider and model the turn ran on, as its usage names them, so a report says
+            // what made it (a picture's report already does).
+            let model = info?.usage?.routes.joined(separator: ", ").nonEmpty
+            ContentReportButton { ContentReports.Subject(kind: kind, text: closing, model: model) }
         }
         if let usage {
             Section(info?.closingTime.map { TimelineFormat.clock($0) } ?? "") {
@@ -79,7 +82,13 @@ struct TurnMenu: ViewModifier {
             if closing.isEmpty {
                 Text("这一轮没有文字回复").font(.callout).foregroundStyle(Palette.secondary)
             } else {
-                MarkdownView(text: String(closing.prefix(500)), selectable: false)
+                // Laid out at its own height and cut by the frame below. Held to the preview's height, its
+                // paragraphs share that out and one is cut short (`RoomMessage`); even a two-line reply came
+                // out as one line and an ellipsis over a blank line. More text than the frame can show,
+                // so it's the frame that cuts it: cut short of that, the cut shows, and one inside inline
+                // code or a link leaves its opening mark standing (「、`pytho」).
+                MarkdownView(text: String(closing.prefix(2000)), selectable: false)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(16)
@@ -107,7 +116,8 @@ struct SelectTextSheet: View {
             SelectableTextView(
                 text: markdown ? RenderedText.document(text, dark: colorScheme == .dark)
                     : RenderedText.plain(text, .init(font: RenderedText.font(.body), color: UIColor(Palette.ink), lineSpacing: 4, dark: colorScheme == .dark)),
-                quote: quote.map { quote in { quote($0); dismiss() } }
+                quote: quote.map { quote in { quote($0); dismiss() } },
+                byAI: markdown
             )
             .background(Palette.background)
             .navigationTitle("选择文本")
@@ -121,22 +131,35 @@ struct SelectTextSheet: View {
 private struct SelectableTextView: UIViewRepresentable {
     let text: NSAttributedString
     var quote: ((String) -> Void)?
+    /// A reply, not the user's own message: a copy carries 「内容由 AI 生成」.
+    var byAI = false
 
     func makeCoordinator() -> Coordinator { Coordinator() }
 
     func makeUIView(context: Context) -> PickingTextView {
-        let view = PickingTextView()
+        // TextKit 1, as a reply picked from in place: its `PickingLayoutManager` leaves inline
+        // code's shade out of what is selected (TextKit 2 draws it over the selection).
+        let storage = NSTextStorage()
+        let manager = PickingLayoutManager()
+        manager.shadesGlyphs = true
+        storage.addLayoutManager(manager)
+        let container = NSTextContainer(size: CGSize(width: 0, height: CGFloat.greatestFiniteMagnitude))
+        container.widthTracksTextView = true
+        manager.addTextContainer(container)
+        let view = PickingTextView(frame: .zero, textContainer: container)
         view.delegate = context.coordinator
         view.isEditable = false
         view.backgroundColor = .clear
         view.adjustsFontForContentSizeCategory = true
         view.linkTextAttributes = [.foregroundColor: UIColor(Palette.link)]
         view.textContainerInset = UIEdgeInsets(top: 16, left: 12, bottom: 16, right: 12)
+        view.byAI = byAI
         return view
     }
 
     func updateUIView(_ view: PickingTextView, context: Context) {
         context.coordinator.quote = quote
+        view.byAI = byAI
         if !view.attributedText.isEqual(to: text) { view.attributedText = text }
     }
 
@@ -146,6 +169,10 @@ private struct SelectableTextView: UIViewRepresentable {
         func textView(_ textView: UITextView, editMenuForTextIn range: NSRange, suggestedActions: [UIMenuElement]) -> UIMenu? {
             guard let view = textView as? PickingTextView, range.length > 0 else { return nil }
             return UIMenu(children: view.quoteActions(quote: quote) + suggestedActions)
+        }
+
+        func textViewDidChangeSelection(_ textView: UITextView) {
+            (textView as? PickingTextView)?.selectionMoved()
         }
     }
 }
