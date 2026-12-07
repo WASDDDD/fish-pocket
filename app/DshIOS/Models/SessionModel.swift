@@ -857,14 +857,18 @@ final class SessionModel {
         return Data(base64Encoded: base64)
     }
 
+    /// An attachment's bytes as stored. An animation this device sent is its original: the engine
+    /// keeps only a still.
+    func original(_ attachment: Attachment) async -> Data? {
+        if let attachmentId = attachment.attachmentId, let sent = SentAnimations.data(for: attachmentId) { return sent }
+        return await loadAttachment(attachment)
+    }
+
     /// A decoded attachment image; attachments are immutable, so each is read once per session.
     func image(_ attachment: Attachment) async -> UIImage? {
         guard let attachmentId = attachment.attachmentId else { return nil }
         if let hit = imageCache.object(forKey: attachmentId as NSString) { return hit }
-        // An animation this device sent plays from its original; the engine keeps only a still.
-        var data = SentAnimations.data(for: attachmentId)
-        if data == nil { data = await loadAttachment(attachment) }
-        guard let data,
+        guard let data = await original(attachment),
               let image = await Task.detached(priority: .userInitiated, operation: { AnimatedPicture.picture(data) }).value else { return nil }
         imageCache.setObject(image, forKey: attachmentId as NSString, cost: AnimatedPicture.cost(image))
         return image

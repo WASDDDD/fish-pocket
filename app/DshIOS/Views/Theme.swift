@@ -502,15 +502,19 @@ struct ShareButton<Label: View>: View {
 final class SharedImage: NSObject, UIActivityItemSource {
     let image: UIImage
     let title: String
+    /// The picture's own file, when there is one: shared as it is, so what is written in it (the
+    /// AI label a generated picture carries among it) goes along. `image` is then the preview only.
+    let file: URL?
 
-    init(_ image: UIImage, title: String) {
+    init(_ image: UIImage, title: String, file: URL? = nil) {
         self.image = image
         self.title = title
+        self.file = file
     }
 
-    func activityViewControllerPlaceholderItem(_ controller: UIActivityViewController) -> Any { image }
+    func activityViewControllerPlaceholderItem(_ controller: UIActivityViewController) -> Any { file ?? image }
 
-    func activityViewController(_ controller: UIActivityViewController, itemForActivityType type: UIActivity.ActivityType?) -> Any? { image }
+    func activityViewController(_ controller: UIActivityViewController, itemForActivityType type: UIActivity.ActivityType?) -> Any? { file ?? image }
 
     func activityViewControllerLinkMetadata(_ controller: UIActivityViewController) -> LPLinkMetadata? {
         let metadata = LPLinkMetadata()
