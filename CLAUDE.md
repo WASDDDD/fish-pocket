@@ -21,7 +21,12 @@ App Store 上有两个 App：大陆版（`com.wsw.dsh-ios`）和国际版「Fish
 - **积分两个版本通用**：同一个 Fish Pocket 账号，余额、订阅是一份。App Store 的商品 ID 只属于一个 App，国际版的积分包和订阅用自己的商品 ID，后端按 `/v1/products` 请求头 `x-client-bundle`（签名的 Bundle ID）给它国际版的 ID，收到国际版的交易时换回大陆版的商品处理。商品 ID 对照表和开关写在后端的 API 说明里。以后加积分包或订阅档位，两个 App 在 App Store Connect 上都要建。
 - **发给 Fish Pocket 服务的每个请求都带 `x-client-bundle`**（签名的 Bundle ID，`FishPocketAPI.clientBundle`）：`FishPocketHTTP` 和语音中转的握手自动带上；引擎的 `fish-pocket` 线路从环境变量 `FISH_POCKET_CLIENT_BUNDLE` 读到它，对话和读模型列表时带上。后端靠它记下每个请求来自哪个 App，签发 runtime key 时也记下，引擎拿 key 发的请求（对话、生图）按 key 记的算。除了记录，后端只按它决定一件事：给这个版本哪些对话模型（见「模型选择」）。以后新加直连服务的请求，也要带上它。
 - **大陆版只列中国大陆的服务，用户自己填地址的不限制。**版本看 `DSH_EDITION`（大陆版 `cn`，国际版 `global`），写进 Info.plist 的 `DshEdition`，由 `Core/Edition.swift` 读；没写的一律按大陆版。限制的只是 App 自己在原生界面上列出来的服务商：「其他模型服务」的目录里只留中国大陆厂商自己的服务（`Edition.mainlandModelProviders`；kimi-coding、xiaomi、ant-ling 是厂商只有一个地址的），DeepSeek、Fish Pocket 照常；生图只留 Seedream、DashScope、智谱，加上只连用户给的地址的 OpenAI 兼容渠道（中转站，Fish Pocket 账号也是其中一个）和 ComfyUI（`ImageGenProvider.inMainlandEdition`），ChatGPT、Grok、Google 的订阅登录不列；「全部设置」和插件详情页不列「其他模型服务」和生图这两张通用表单（`Edition.showsForm`），它们的选项里有所有服务商。自定义 API、中转站、公司内部的服务、改接口地址都是正常需求，不限制。`engine/test/edition.test.mjs` 读这两份名单，查每一家还在 pi-ai 目录和生图插件里、默认地址还在中国大陆。Fish Pocket 服务、语音、插件市场、远程控制、连接器、聊天软件不在这条规则里。国际版完全不受影响。
-- **只管原生界面，网页版、第三方插件、Agent 配的不管，用户以前配好的也不动。**界面上不列就是全部限制：引擎不知道自己是哪个版本，不拦设置写入、网页路由和工具调用，也不在 skill、给模型的说明里写「不要用某某服务」去约束 Agent。升级上来的老用户以前配好的境外服务一律保留、照常能用（选模型的列表里照样有它们的模型，生图的默认还是原来那家），只是没了再配置的入口，所以也不用提示什么。唯一会替用户写的一处：生图插件自带的默认是 Google，默认没设过、也没存 Google 的 Key 时（新装就是这样），大陆版把默认设成 Seedream（`Edition.settleImageDefault`），设过的、在用 Google 的都不动。生图设置页「默认使用」里，当前默认是境外服务时照样列着它，换走后才不列。
+- **只管原生界面，网页版、第三方插件、Agent 配的不管，用户以前配好的也不动。**界面上不列就是全部限制：引擎只为下一条的实名知道自己是哪个版本，不拦设置写入、网页路由和工具调用，也不在 skill、给模型的说明里写「不要用某某服务」去约束 Agent。升级上来的老用户以前配好的境外服务一律保留、照常能用（选模型的列表里照样有它们的模型，生图的默认还是原来那家），只是没了再配置的入口，所以也不用提示什么。替用户写的只有两处：一是生图插件自带的默认是 Google，默认没设过、也没存 Google 的 Key 时（新装就是这样），大陆版把默认设成 Seedream（`Edition.settleImageDefault`），设过的、在用 Google 的都不动；二是用自己的方舟 Key 生图时，图上的「AI 生成」水印大陆版一律加，设置页不给「不添加」，保存时总写「添加」，以前选了「不添加」的升级后改回一次（`Edition.settleImageWatermark`），之后网页版、Agent 再改的不管。生图设置页「默认使用」里，当前默认是境外服务时照样列着它，换走后才不列。
+- **大陆版用自己的 Key 或地址时先要实名**（`engine/plugins/fish-pocket/own-keys.mjs`）：「其他模型服务」、DeepSeek API Key、自定义接口、中转站，以及生图里用自己的 Key 或地址的渠道，按国家规定都要实名。没登录 Fish Pocket 账号、或账号没绑手机号时，这一轮不发出去，聊天里出「需要实名」卡片（`RealNameNotice`）：登录、绑手机号后重发，或者改用 DeepSeek 官方账号登录（`deepseek-account`，那条线路由 DeepSeek 提供并负责，不拦也不送审）。Fish Pocket 线路服务端本来就实名、审核，也不拦。实名之后，每一轮先把用户这一轮自己发的话和图（`input-marks.mjs` 的 `roundInput`）送 Fish Pocket 服务审核（`POST /v1/review`，只审核、不转发，请求照旧从手机直接发给用户配的服务），回复边出边送审（`/v1/review/reply`），拒绝时的说法和 Fish Pocket 线路一样。配好的 Key 一律不删。
+  - **为什么拦在引擎、引擎为什么要知道版本**：这些请求从引擎直接发给服务商，不经过 Fish Pocket 服务。会话、Bot 私聊、群聊、子智能体、计划任务、语音通话、网页版都从 `llm/stream` 出去，生图从生图工具的 `tools/execute` 出去，只有在这两处拦才拦得全；只在原生界面拦，网页版、计划任务、Bot 的聊天软件渠道都会漏。国际版不受这条管，所以 App 启动引擎时传 `FISH_POCKET_EDITION`（`NodeEngine`，取 `Edition.current`），是 `cn` 才挂这道检查。这是引擎里唯一按版本分的地方，别的限制仍然只在原生界面。
+  - 服务连不上时，以前审核通过过的 Key（`$DSH_IOS_DATA/own-key-review.json` 记着最近几个的指纹）照常放行、不审回复，从没通过过的报「暂时无法确认」；账号失效或没绑手机号（401、451）一律拦。已知缺口：被拒的这一轮留在历史里，下一轮会随历史发给用户配的服务（`llm/stream` 改不了要发的消息）；改图时引用的图不另送审；网页版的生图 Studio 不走生图工具，不在这道检查里。
+  - DS Bot 会把同一个请求改写一份（缓存键、工具范围、图片、密钥打码）从头再走一遍 `llm/stream`，这道检查按消息 id 认出是同一个、还在流式的请求，直接放过，一轮只审一次（`fingerprintOf`）。升级 DSH 或 DS Bot 后在模拟器上发一轮，看网关审计日志里是不是只有一条。
+  - **用自己的火山 Key 合成语音也要先实名**（`VolcSpeech.synthesisAllowed`）：通话里她的声音、朗读、语音消息、试听音色都从 App 直接连火山（`CallSynthesizer`、`TTS3Synthesizer`），不经过引擎，所以拦在 App 里。没登录或没绑手机号时弹「需要实名」（登录或绑手机号），这一次不合成，通话不接通。念的都是审过的回复，不另送审；语音识别不是生成，不拦；Fish Pocket 线路照旧。账号这会儿读不到时，按这台设备上次读到的算。已知缺口：朗读选 DeepSeek 时，引擎的 `ios-speech` 先用用户自己存的 DeepSeek API Key，这条没拦。
 - **在中国大陆以外的 App Store 用大陆版的**（`Storefront`，不看设备地区），「探索 → 其他」有一行「国际版」（iOS 17 的 iPad 上在设置底部那组链接里），打开 Fish Pocket Global 的 App Store 页面（`DSH_GLOBAL_APP_STORE_ID`，`Core/GlobalEditionOffer.swift`）。另有一张只弹一次的推荐页（`GlobalEditionSheet`，排在「新功能」后面），现在关着（`GlobalEditionOffer.announces`），打开后没看过的人弹一次。Debug 版用 `-dshStorefront USA` 当成在美国区，`-dshOpen globaledition` 直接打开推荐页。
 - **以后新加能让用户选服务商的入口**（新的模型、生图、语音服务，插件升级带来的新服务商），先判断大陆版列不列：App 自己列出来的境外服务，界面上按 `Edition.isMainland` 不列；用户自己填地址的照常。升级 DSH、pi-ai 或 dsh-image-gen 后照这条过一遍，「全部设置」里新出现的表单也看一眼选项。
 
@@ -291,6 +296,9 @@ App 的链接前缀是 `fishpocket://`（`DSH_URL_SCHEME`）。早先用的 `dsh
 - **选模型和选推理档位是一步**：点有档位的模型，档位以胶囊排在这一行下面，点档位就一起选好并关掉；当前模型的档位默认展开。试过把档位做成顶栏旁边单独的胶囊、做成标题菜单里和「模型」并列的一行，用户都不要。Bot 也一样，不再单独有「思考强度」页。
 - **卡片朴素**：只有连接方式的名字和模型行，不放图标、按连接方式筛选的胶囊、「添加连接方式」入口。Fish Pocket 和别的卡片结构一样，没登录时卡里是一行普通黑字的「登录 Fish Pocket ›」，不加描边、大按钮、红字；唯一的强调色是选中它的模型时的对勾。
 - **Fish Pocket 的模型由服务端下发**（`engine/plugins/fish-pocket`）：引擎读服务的 `GET /v1/models`，每个模型自带名称、上下文、输出上限、能不能看图、思考档位和请求写法（`compat`，不写就是 DeepSeek 的写法）；没写上下文的条目（生图模型）不是对话模型，跳过。服务按 `x-client-bundle` 给两个版本各自的模型，加模型、换模型都不用发版。列表存在 `$DSH_IOS_DATA/fish-pocket-models.json`，下次启动先用它，从没读到过时用内置的 `deepseek-flash`；目录被读到时，上次读满一小时（读失败后五分钟）或者运行时密钥换了就重读，请求了不认识的模型先重读一次（一分钟最多一次）。读到新列表发 `llm/models-updated`，模型列表和 Bot 的模型页跟着刷新。
+- **对话请求标出哪些是用户自己发的**（`engine/plugins/fish-pocket/input-marks.mjs`）：`fish-pocket` 线路的每个对话请求带请求头 `x-fish-input`，说明最新这几条消息里哪几段文字、哪几张图、哪几个文件是用户这一轮自己发的，以及怎么发的（打字、按住说话、通话、App 代发、回答 Agent 的提问、定时任务、聊天软件、Bot API）。请求头里只有位置和摘要，没有原文；消息本身不改，前缀缓存不受影响。格式写在那个文件开头。
+  - 发送方式由 App 写进每条消息的 requestId：`fp:<会话类型>:<发送方式>:<各附件来源，逗号分隔>:<uuid>`（`Models/PromptRequest.swift`），引擎从消息的 `source.rpcId` 读回来。**以后新加发消息的入口，requestId 一律用 `PromptRequest.id` 生成**，新的附件入口给 `addImage` / `addFiles` 传 `origin`，不要再直接用 UUID。
+  - 引擎靠 DSH 和 DS Bot 的提示格式认出回答、定时任务、群聊里用户的那几行、新 Bot 的第一句话。**升级 DSH 或 DS Bot 后**，对着新版看一遍这些格式（`[SCHEDULE REMINDER]`、`ask_user_question` 的结果、群聊成员提示里的 `This round so far`、Bot 创建时的开场提示）有没有变，变了就改 `input-marks.mjs` 和 `engine/test/input-marks.test.mjs`；pi-ai 改了发给模型的消息怎么排（系统提醒、工具结果、空回复），对一遍 `requestMessages`。
 - **默认模型**：在会话里换模型，引擎会顺手存成新会话的默认（`session/selectModel`，和网页版一样）。「模型设置」里另有「默认模型」一组（会话、Bot），不要做成任由输入的文本框（`agent-default-model` 的 schema 是三个字符串，网页版本身不生成这个表单，「全部设置」里也不列它）。
 - **新会话顶栏的默认模型等它停稳才换**（`ModelCatalog`，#452）：DS Bot 每次把自己的会话切到 Bot 的模型，DSH 都会顺手把它存成默认，DS Bot 零点几秒后再改回，引擎一重启群里每个成员各来一次。别的地方改的默认，要等目录事件停下 0.8 秒、再读一次还是它才显示；App 自己改的（`SessionModel.applyModel`、`SettingsMirror` 写 `agent-default-model`）立即显示。以后新加改默认模型、又不经过 `SettingsMirror` 的入口，自己调 `ModelCatalog.shared.adoptDefault`（登录 DeepSeek 账号后的 `session/initializeDefaultModel` 没接，等它停稳，约晚 1 秒）。
 
@@ -329,6 +337,18 @@ Fish Pocket 账号除了积分包，还卖自动续期订阅（`Models/FishPocke
 - **用 Fish Pocket 积分生图**（`Models/FishPocketImageGen.swift`）：只卖火山方舟的 Seedream 一个模型。插件自带的 Seedream 服务商把 Key 存在 `ARK_API_KEY`，和用户自己的方舟 Key 共用，所以 Fish Pocket 是插件的一个 OpenAI 兼容渠道（id `fishpocket`，Key 存在它自己的 `DSH_IMAGE_GEN_OPENAI_COMPAT_KEY_FISHPOCKET`），地址是 Fish Pocket 服务的 `/v1`，改图用 `jsonImageUrlArray` 格式，尺寸表按 Seedream 的像素范围填好，生成和改图都要 JPEG（`output_format`）：Seedream 默认出 PNG，存进 App 时会被重新编码成 JPEG，火山写在文件里的隐式标识（C2PA）就丢了；直接要 JPEG 才原样保存，也小得多。渠道和 Key 都由 App 写、由 App 同步（运行时密钥换了、退出登录、引擎连上时），设置页的渠道列表里不显示它，在生图设置的「默认使用」和单独的「Fish Pocket 账号」页里选。只有用户选了才建，选了也不替用户切回别家。服务端强制加「AI生成」水印、只出单张图，换模型、改价格都在服务端，不用发版。
 - **对话里的图**：生图结果由 `ImageGenCard` 显示，一轮折叠后图片仍留在外面；对话里任何一张图点开都有「标注」（`MarkupCanvas`），画完只把标注版放进输入框。
 - 升级插件后照「引擎或插件升级后的回归」走一遍，另外在设置页把每家服务商点开看一眼，再用一个真实或本机假的 OpenAI 兼容服务各生一张、改一张。
+
+## 永久删除会话：内置 dsh-session-delete
+
+DSH 只有归档，没有删除；DS Bot 删 Bot 时也只是把它的私聊归档。永久删除由内置的第三方插件 `@xrn1997/dsh-session-delete` 完成，和 ds-bot 一样锁在 `engine/plugins/ios-host/pins.json`（`builtin`）、首次启动自动开启。代码在 `Models/SessionDeletion.swift`。
+
+- **只用它的接口**：`POST /api/dsh-session-delete-api/apply`，先 `delete`（会话连同子智能体移进它的回收站），紧接着 `purge`（删掉会话目录、投影缓存、归档标记、工作区里的记录和别的会话没用到的图片）；`purge` 失败的用 `restore` 放回去，不留在回收站里。网页版里的删除入口和回收站是它自己的界面，原生不做回收站。
+- **入口**：「设置 → 已归档会话」每一行左滑和长按菜单里的「永久删除」，右上角「⋯ → 全部永久删除」；Bot 资料页的「删除这个 Bot」在 DS Bot 删完后，把它刚归档的私聊也永久删除（`BotModel.deleteBot`，删不掉的提示去已归档会话里删）。电脑上的会话不删。
+- **删什么由 App 定，插件给什么删什么**：只删用户自己的会话。Bot、群聊和它们较早的段不在已归档会话里删（DS Bot 的 `engine-archived-list` 不列的就不是用户的）；Bot 插件没开或没装时按 `KnownTeam` 排除，还在启动时一个都不删。运行中的不删，插件自己也拒绝（`sessiondelete/live`）。
+- **每次删除前的确认都带上 `SessionDeletion.warning`**：删了无法恢复、由 App 内置的第三方插件完成、DSH 以后升级可能和它不兼容。
+- **Agent 删不了会话**：它不给模型注册工具、skill 或提示，所以对老会话的缓存没有影响。`engine/test/session-delete.test.mjs` 记下了它注册的全部内容，一变就报错：先看新加了什么，有给模型的就在 `ios.patch.yml` 里关掉。
+- **升级 DSH 前先看它支不支持新版本**（它的 `engines.dsh` 现在是 `<0.3.0-0`）。升级 DSH 或它之后，在模拟器上删一个带子智能体和图片的会话、删一个 Bot，重启引擎后看会话列表、搜索、已归档、Bot 和群聊都正常，`sessions/` 和它的回收站里没有残留。
+- **已知缺口**：DS Bot 删 Bot 时挪进 `memory/archive/` 的记忆、`journal.jsonl` 里的原话、私人 Bot 的归档记录都不删；被删的 Bot 在群里说过的话留在群聊记录里（算群聊的），它发过的图片可能打不开；删除和清除之间 App 被杀掉，会话留在插件的回收站里，只有网页版看得到。
 
 ## Bot 的内置形象
 

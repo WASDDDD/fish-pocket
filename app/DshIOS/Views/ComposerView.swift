@@ -179,7 +179,7 @@ struct ComposerView: View {
             guard let pendingFiles else { return }
             consumeFiles()
             // Each is copied on (images read, the rest staged for upload): the shared copies go.
-            composer.addFiles(pendingFiles.urls)
+            composer.addFiles(pendingFiles.urls, origin: .share)
             try? FileManager.default.removeItem(at: pendingFiles.folder)
         }
         .task(id: pendingPrompt) {
@@ -203,7 +203,7 @@ struct ComposerView: View {
         }
         .fullScreenCover(isPresented: $showCamera) {
             CameraPicker { image in
-                if let refusal = composer.addImage(image) { app.showToast(refusal) }
+                if let refusal = composer.addImage(image, origin: .camera) { app.showToast(refusal) }
             }
             .ignoresSafeArea()
         }
@@ -211,7 +211,7 @@ struct ComposerView: View {
             guard case .success(let urls) = result else { return }
             let folders = urls.filter { (try? $0.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true }
             if !folders.isEmpty { app.showToast(String(localized: "只有桌面端支持添加文件夹，请添加单个文件")) }
-            composer.addFiles(urls.filter { !folders.contains($0) })
+            composer.addFiles(urls.filter { !folders.contains($0) }, origin: .file)
         }
         .sheet(isPresented: $showModels) { ModelSearchSheet(model: model, context: context) }
         .sheet(isPresented: $voiceSetup) {
@@ -484,7 +484,7 @@ struct ComposerView: View {
     }
 
     private var callButton: some View {
-        Button(action: startCall) {
+        Button { startCall() } label: {
             Image(systemName: "waveform")
                 .font(.system(size: 17, weight: .semibold))
                 .foregroundStyle(Palette.onInk)
@@ -497,11 +497,18 @@ struct ComposerView: View {
     }
 
     /// A call needs the Volcengine key (its settings come up first without one) and the microphone.
-    private func startCall() {
-        guard VolcSpeech.shared.configured else {
+    /// On the user's own key the mainland edition also wants real-name verification for her voice:
+    /// without it the app explains (`VolcSpeech.synthesisAllowed`) instead of opening a call that
+    /// cannot speak.
+    private func startCall(verified: Bool = false) {
+        guard let credential = VolcSpeech.shared.credential else {
             Haptics.select()
             focused = false
             callSetup = true
+            return
+        }
+        guard verified else {
+            Task { if await VolcSpeech.synthesisAllowed(credential) { startCall(verified: true) } }
             return
         }
         switch MicrophoneAccess.state {
@@ -510,7 +517,7 @@ struct ComposerView: View {
             callMicrophoneOff = true
             return
         case .undecided:
-            Task { if await MicrophoneAccess.request() { startCall() } }
+            Task { if await MicrophoneAccess.request() { startCall(verified: true) } }
             return
         }
         focused = false
@@ -618,6 +625,7 @@ struct ComposerView: View {
             case .text(let text):
                 let draft = composer.text.trimmingCharacters(in: .whitespacesAndNewlines)
                 composer.text = draft.isEmpty ? text : draft + " " + text
+                composer.spoken = true
                 send(.preferred)
             case .cancelled: break
             case .tooShort: app.showToast(String(localized: "说话时间太短"))
@@ -842,12 +850,12 @@ struct ComposerView: View {
         for item in items {
             if item.isMovie {
                 // Videos go up as files, the way the web sends them; the card shows while the library reads one.
-                composer.readMovie { started in try await item.loadMovie(started: started) }
+                composer.readMovie(origin: .library) { started in try await item.loadMovie(started: started) }
                 composer.noteLibraryAsset(item.itemIdentifier)
                 continue
             }
             guard let data = try? await item.loadTransferable(type: Data.self) else { continue }
-            if let reason = composer.addImage(data: data) { refusal = reason } else { composer.noteLibraryAsset(item.itemIdentifier) }
+            if let reason = composer.addImage(data: data, origin: .library) { refusal = reason } else { composer.noteLibraryAsset(item.itemIdentifier) }
         }
         photos = []
         if let refusal { app.showToast(refusal) }

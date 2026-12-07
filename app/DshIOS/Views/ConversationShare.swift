@@ -87,7 +87,7 @@ struct ConversationShareSheet: View {
                     saving = true
                     Task {
                         defer { saving = false }
-                        await PhotoAlbum.add(image, app: app)
+                        await PhotoAlbum.add(aiPicture: image, app: app)
                     }
                 } label: { Label("保存到相册", systemImage: "square.and.arrow.down") }
                     .buttonStyle(.capsule(.secondary))
@@ -113,18 +113,21 @@ struct ConversationShareSheet: View {
     }
 }
 
-/// A picture handed to the share sheet as a PNG file named after the conversation, so it keeps
-/// that name in Files, AirDrop and chat apps.
+/// A picture the app drew, handed on as a PNG file named after what it shows, so it keeps that
+/// name in Files, AirDrop and chat apps, and carries the AI label in its metadata (`AIMark.png`).
 struct SharedPicture {
     let name: String
     let image: UIImage
 
     /// The PNG file, written to the temporary folder when shared; the bare image if it cannot be written.
-    var shareItems: [Any] {
+    var shareItems: [Any] { file.map { [$0] } ?? [image] }
+
+    /// The PNG, written to the temporary folder; nil if it cannot be written.
+    var file: URL? {
         let safe = name.replacingOccurrences(of: "/", with: "-").replacingOccurrences(of: ":", with: "-")
         let url = FileManager.default.temporaryDirectory.appendingPathComponent(safe.isEmpty ? "Fish Pocket" : String(safe.prefix(60))).appendingPathExtension("png")
-        guard let data = image.pngData(), (try? data.write(to: url, options: .atomic)) != nil else { return [image] }
-        return [url]
+        guard let data = AIMark.png(image), (try? data.write(to: url, options: .atomic)) != nil else { return nil }
+        return url
     }
 }
 
@@ -260,16 +263,25 @@ struct ConversationShareCard: View {
         }
     }
 
+    /// The AI label, as large as a label in any picture that leaves the app (`AIPictureMark`: the
+    /// card's width is its shorter side), and the site beside it, or under it if there is no room.
     private var footer: some View {
-        HStack(spacing: 6) {
-            Image(systemName: "sparkles").font(.caption2)
-            Text("内容由 AI 生成")
-            Spacer(minLength: 8)
-            Text(verbatim: AppLinks.site.host() ?? "")
+        let mark = AIPictureMark(shorterSide: Self.width)
+        let site = Text(verbatim: AppLinks.site.host() ?? "")
+            .font(.caption)
+            .foregroundStyle(Palette.secondary)
+            .lineLimit(1)
+        return ViewThatFits(in: .horizontal) {
+            HStack(alignment: .lastTextBaseline, spacing: 8) {
+                mark.fixedSize()
+                Spacer(minLength: 8)
+                site
+            }
+            VStack(alignment: .leading, spacing: 6) {
+                mark
+                site
+            }
         }
-        .font(.caption)
-        .foregroundStyle(Palette.secondary)
-        .lineLimit(1)
     }
 
     @ViewBuilder

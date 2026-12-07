@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// 设置 → 安全使用 → 未成年人模式: what it does and the way to turn it on; once on, the guardian's
-/// page behind their passcode (the day's limit, the last seven days, blocked Bots).
+/// page behind their passcode (the day's limit on the whole app, the last seven days, blocked Bots).
 struct MinorModePage: View {
     @Environment(AppModel.self) private var app
     @State private var unlocked = false
@@ -72,7 +72,11 @@ struct MinorModePage: View {
                     .foregroundStyle(Palette.ink)
                     .disabled(minor.resetAt != nil)
             } footer: {
-                Text("误开了未成年人模式，或有其他问题，可以通过 App 里的「问题反馈」联系我们。")
+                if ContentReports.shared.available {
+                    Text("误开了未成年人模式，或有其他问题，可以在「设置 → 关于 → 投诉举报」里联系我们。")
+                } else {
+                    Text("误开了未成年人模式，或有其他问题，可以通过 App 里的「问题反馈」联系我们。")
+                }
             }
         }
         .onChange(of: entry) { _, code in
@@ -86,7 +90,9 @@ struct MinorModePage: View {
             }
             entry = ""
         }
-        .confirmationDialog("重置监护人密码？", isPresented: $askReset, titleVisibility: .visible) {
+        // An alert, not a confirmation dialog: from iOS 26 that is a popover on the button, without
+        // its 取消.
+        .alert("重置监护人密码？", isPresented: $askReset) {
             Button("申请重置") { wellbeing.requestReset() }
             Button("取消", role: .cancel) {}
         } message: {
@@ -117,7 +123,7 @@ struct MinorModePage: View {
                     LabeledContent("年龄", value: String(localized: "不满 14 周岁，监护人已同意"))
                 }
             } footer: {
-                Text("Bot 聊天、群聊和语音通话合在一起算，每用 30 分钟提醒一次，到了就不能再用，第二天恢复。")
+                Text("整个 App 的使用时间都算，语音通话在后台也算。每用 30 分钟提醒一次，到了对话、Bot、Mini Apps 和语音通话都不能再用，第二天恢复。")
             }
 
             Section {
@@ -157,7 +163,7 @@ struct MinorModePage: View {
                 Button("关闭未成年人模式", role: .destructive) { askOff = true }
             }
         }
-        .confirmationDialog("关闭未成年人模式？", isPresented: $askOff, titleVisibility: .visible) {
+        .alert("关闭未成年人模式？", isPresented: $askOff) {
             Button("关闭", role: .destructive) {
                 wellbeing.disableMinor()
                 unlocked = false
@@ -173,7 +179,7 @@ struct MinorModePage: View {
 private struct MinorModeEffects: View {
     var body: some View {
         line("heart.slash", "Bot 不扮演恋人、伴侣、亲属等亲密关系")
-        line("hourglass", "每天的使用时长有上限，每用 30 分钟提醒一次")
+        line("hourglass", "每天使用 App 的时长有上限，每用 30 分钟提醒一次")
         line("cart.badge.minus", "不能购买积分和订阅")
         line("chart.bar", "监护人能看到近 7 天的使用时长，能屏蔽指定的 Bot")
     }
@@ -232,7 +238,7 @@ struct MinorSetupPage: View {
             Section {
                 Toggle("孩子不满 14 周岁", isOn: $under14.animation())
                 if under14 {
-                    Toggle("我是孩子的监护人，同意孩子在未成年人模式下使用 Bot", isOn: $consent)
+                    Toggle("我是孩子的监护人，同意孩子在未成年人模式下使用 Fish Pocket", isOn: $consent)
                 }
                 Picker("每天可以使用", selection: $limit) {
                     ForEach(MinorLimit.choices(including: limit), id: \.self) { Text(MinorLimit.label($0)).tag($0) }
@@ -391,7 +397,8 @@ enum MinorLimit {
     }
 }
 
-private struct Shake: GeometryEffect {
+/// A sideways shake, once per step of `times`: a wrong passcode, a box left unticked.
+struct Shake: GeometryEffect {
     var times: CGFloat
     var animatableData: CGFloat {
         get { times }

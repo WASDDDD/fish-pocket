@@ -132,6 +132,9 @@ final class NodeEngine: ObservableObject {
         if let url = FishPocketAPI.baseURL { setenv("FISH_POCKET_API_URL", url.absoluteString, 1) }
         // Which app the route's requests name (`x-client-bundle`): the service offers each edition its own models.
         setenv("FISH_POCKET_CLIENT_BUNDLE", FishPocketAPI.clientBundle, 1)
+        // The mainland edition holds the model and image services the user set up with their own key
+        // to a signed-in account and the service's review (engine/plugins/fish-pocket/own-keys.mjs).
+        setenv("FISH_POCKET_EDITION", Edition.current.rawValue, 1)
         // The agent ends an iCTRL task by opening this app's own link (references/phone-control.md).
         // Not DSH_-prefixed: dsh keeps those to itself and strips them from every command's
         // environment (dsh-subprocess `scrubbedParentEnv`), so the agent would never see it.

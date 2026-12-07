@@ -256,6 +256,16 @@ final class AppModel {
         VolcSpeech.shared.onRuntimeKeyRefused = { [weak self] in
             Task { await self?.fishPocket.repairRuntimeKey() }
         }
+        // The mainland edition: speech on the user's own key waits for real-name verification.
+        VolcSpeech.shared.realNameVerified = { [weak self] in await self?.fishPocket.realNameVerified() ?? false }
+        VolcSpeech.shared.onRealNameRequired = { [weak self] in
+            guard let self else { return }
+            presentRealNameAlert(
+                signedIn: fishPocket.signedIn,
+                signIn: { [weak self] in self?.requestCredentials(.fishPocket) },
+                bind: { [weak self] in self?.fishPocket.phonePrompt = true }
+            )
+        }
         fishPocket.onRuntimeKeyChange = { [weak self] in
             guard let self else { return }
             Task { await FishPocketImageGen.sync(in: self.settings) }
@@ -591,6 +601,24 @@ final class AppModel {
     }
 
     // MARK: List changes from the engine and from this client
+
+    /// Conversations deleted for good (`SessionDeletion`): their rows go now, with their
+    /// subagents', whatever the engine says of them next, and so do their drafts.
+    func forgetDeleted(_ ids: Set<String>) {
+        guard !ids.isEmpty else { return }
+        var gone = ids
+        while true {
+            let more = Set(sessions.values.filter { $0.isSubagent && gone.contains($0.parentId ?? "") }.map(\.id)).subtracting(gone)
+            if more.isEmpty { break }
+            gone.formUnion(more)
+        }
+        for id in gone {
+            record(.remove(id))
+            DraftStore.shared.write(nil, for: id)
+        }
+        localSessions.forget(gone)
+        syncListed()
+    }
 
     private func handleListEvent(_ event: String, _ args: [JSON]) {
         switch event {

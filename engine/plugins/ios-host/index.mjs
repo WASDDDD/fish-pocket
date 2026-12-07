@@ -84,7 +84,7 @@ export default class IosHost {
     ctx.effect(() => watchStartup(ctx), 'ios-host start-up progress');
     // Markups reach the model as attachments, not through dsh-image-gen's canvas (image-gen-notes.mjs).
     ctx.inject(['systemPrompt'], (promptCtx) => installImageGenNotes(promptCtx));
-    // How a Bot looks after the user, in Bots' Sessions only (bot-care.mjs).
+    // How a Bot looks after the user, in Bots' Sessions; minor mode's line in every Session (bot-care.mjs).
     ctx.inject(['systemPrompt'], (promptCtx) => installBotCare(promptCtx));
     // A Mini App's model for its own conversations, without changing the default (session-model.mjs).
     ctx.inject(['connection'], (routeCtx) => installSessionModel(routeCtx));

@@ -50,6 +50,12 @@ if [ -n "${DSH_APPLE_MUSIC_AFFILIATE_TOKEN:-}" ]; then
   sed -i '' -E "s|^( *DSH_APPLE_MUSIC_AFFILIATE_TOKEN: ).*|\\1\"$DSH_APPLE_MUSIC_AFFILIATE_TOKEN\"|" project.yml
   grep -q "DSH_APPLE_MUSIC_AFFILIATE_TOKEN: \"$DSH_APPLE_MUSIC_AFFILIATE_TOKEN\"" project.yml || { echo "project.yml: DSH_APPLE_MUSIC_AFFILIATE_TOKEN not found" >&2; exit 1; }
 fi
+# Who made the pictures the app draws, written into their metadata (FISH_POCKET_CONTENT_PRODUCER).
+# Without it they name the app.
+if [ -n "${FISH_POCKET_CONTENT_PRODUCER:-}" ]; then
+  sed -i '' -E "s|^( *FISH_POCKET_CONTENT_PRODUCER: ).*|\\1\"$FISH_POCKET_CONTENT_PRODUCER\"|" project.yml
+  grep -q "FISH_POCKET_CONTENT_PRODUCER: \"$FISH_POCKET_CONTENT_PRODUCER\"" project.yml || { echo "project.yml: FISH_POCKET_CONTENT_PRODUCER not found" >&2; exit 1; }
+fi
 xcodegen generate --quiet
 # Xcode Cloud does not resolve package versions itself: it wants the pins inside the project.
 pins="DshIOS.xcodeproj/project.xcworkspace/xcshareddata/swiftpm"

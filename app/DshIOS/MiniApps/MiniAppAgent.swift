@@ -183,7 +183,7 @@ final class MiniAppAgent {
         let id = try await self.session(for: miniApp.id, continuing: session, in: app)
         try await choose(choice, for: id, in: app)
         let model = SessionModel(sessionId: id, app: app)
-        try await model.prompt(content: content(prompt, from: miniApp, images: images), steer: false, requestId: UUID().uuidString.lowercased())
+        try await model.prompt(content: content(prompt, from: miniApp, images: images), steer: false, requestId: PromptRequest.id(chat: "session", form: .app))
         return id
     }
 
@@ -258,7 +258,7 @@ final class MiniAppAgent {
             Task {
                 if let message {
                     do {
-                        try await model.prompt(content: message, steer: false, requestId: UUID().uuidString.lowercased())
+                        try await model.prompt(content: message, steer: false, requestId: PromptRequest.id(chat: "session", form: .app))
                     } catch {
                         turn.settle(.failure(error))
                         return

@@ -467,6 +467,14 @@ func presentShareSheet(_ items: [Any], from anchor: UIView? = nil) {
     top.present(controller, animated: true)
 }
 
+/// `controller` (an alert) presented from whatever is on top, as the share sheet is.
+@MainActor
+func presentOnTop(_ controller: UIViewController) {
+    guard var top = keyWindow()?.rootViewController else { return }
+    while let presented = top.presentedViewController, !presented.isBeingDismissed { top = presented }
+    top.present(controller, animated: true)
+}
+
 /// The window the user is working in: the app's key window, else the key window of a
 /// scene in front.
 @MainActor
@@ -502,15 +510,19 @@ struct ShareButton<Label: View>: View {
 final class SharedImage: NSObject, UIActivityItemSource {
     let image: UIImage
     let title: String
+    /// The picture's own file, when there is one: shared as it is, so what is written in it (the
+    /// AI label a generated picture carries among it) goes along. `image` is then the preview only.
+    let file: URL?
 
-    init(_ image: UIImage, title: String) {
+    init(_ image: UIImage, title: String, file: URL? = nil) {
         self.image = image
         self.title = title
+        self.file = file
     }
 
-    func activityViewControllerPlaceholderItem(_ controller: UIActivityViewController) -> Any { image }
+    func activityViewControllerPlaceholderItem(_ controller: UIActivityViewController) -> Any { file ?? image }
 
-    func activityViewController(_ controller: UIActivityViewController, itemForActivityType type: UIActivity.ActivityType?) -> Any? { image }
+    func activityViewController(_ controller: UIActivityViewController, itemForActivityType type: UIActivity.ActivityType?) -> Any? { file ?? image }
 
     func activityViewControllerLinkMetadata(_ controller: UIActivityViewController) -> LPLinkMetadata? {
         let metadata = LPLinkMetadata()
@@ -580,6 +592,17 @@ func clearFocusedSearchField() {
     guard let field = UIResponder.focused as? UISearchTextField else { return }
     field.unmarkText()
     field.text = ""
+}
+
+extension UIAlertController {
+    /// Alerts and action sheets don't take the app's accent, SwiftUI's `.alert` and
+    /// `.confirmationDialog` included: before iOS 26 their buttons come out the system blue. Ink,
+    /// for all of them, from launch. From iOS 26 the system draws plain capsules, left alone.
+    static func useInk() {
+        if #unavailable(iOS 26) {
+            UIView.appearance(whenContainedInInstancesOf: [UIAlertController.self]).tintColor = UIColor(named: "AccentColor")
+        }
+    }
 }
 
 extension UIResponder {

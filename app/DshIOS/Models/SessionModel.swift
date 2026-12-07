@@ -273,6 +273,8 @@ final class SessionModel {
                         if app.fishPocket.signedIn { Task { await app.fishPocket.refresh() } }
                         if failure.code == "ACCOUNT_QUOTA" { Task { await app.account.refreshDetails() } }
                     }
+                    // The card offers binding while the account reads as unbound (PhoneRequiredNotice).
+                    if failure.isPhoneRequired || failure.isRealNameRequired, app.fishPocket.signedIn { Task { await app.fishPocket.refresh() } }
                     // A key that stopped working is the conversation's card to explain; none at all is the first step.
                     if failure.credentialProblem == .missing {
                         app.requestCredentials(modelCatalog?.selection(self)?.provider == FishPocketAPI.provider ? .fishPocket : .start)
@@ -573,14 +575,16 @@ final class SessionModel {
 
     // MARK: Actions
 
-    /// Send a message; while a turn runs it is queued (or steers it when `steer`).
-    /// Failures land in `error`; the composer sends through `prompt` instead.
+    /// Send a message for the user (继续, regenerating, a resend); while a turn runs it is
+    /// queued (or steers it when `steer`). Failures land in `error`; the composer sends
+    /// through `prompt` instead.
     func send(text: String, images: [(mediaType: String, data: String, name: String)] = [], steer: Bool = false) async {
         var content: [JSON] = images.map { ["type": "image", "mediaType": .string($0.mediaType), "data": .string($0.data), "name": .string($0.name)] }
         if !text.isEmpty { content.append(["type": "text", "text": .string(text)]) }
         guard !content.isEmpty else { return }
         do {
-            try await prompt(content: content, steer: steer, requestId: UUID().uuidString.lowercased())
+            let requestId = PromptRequest.id(chat: PromptRequest.chat(of: self, app: app), form: .app, origins: images.map { _ in .unknown })
+            try await prompt(content: content, steer: steer, requestId: requestId)
         } catch let error as EngineError where error.code == "session/writer-held" {
             app.showToast(String(localized: "当前会话已被占用，可能是其他正在运行的 DSH 导致的（如其他 dsh web、桌面端），请退出其他正在运行的 DSH 后重试。"), duration: 6)
         } catch {
@@ -629,7 +633,7 @@ final class SessionModel {
     /// 继续生成: a prompt with no content, which the Host records as a retry of that turn.
     func continueGeneration() async {
         do {
-            try await prompt(content: [], steer: false, requestId: UUID().uuidString.lowercased())
+            try await prompt(content: [], steer: false, requestId: PromptRequest.id(chat: PromptRequest.chat(of: self, app: app), form: .app))
         } catch {
             self.error = error.localizedDescription
         }
@@ -857,14 +861,18 @@ final class SessionModel {
         return Data(base64Encoded: base64)
     }
 
+    /// An attachment's bytes as stored. An animation this device sent is its original: the engine
+    /// keeps only a still.
+    func original(_ attachment: Attachment) async -> Data? {
+        if let attachmentId = attachment.attachmentId, let sent = SentAnimations.data(for: attachmentId) { return sent }
+        return await loadAttachment(attachment)
+    }
+
     /// A decoded attachment image; attachments are immutable, so each is read once per session.
     func image(_ attachment: Attachment) async -> UIImage? {
         guard let attachmentId = attachment.attachmentId else { return nil }
         if let hit = imageCache.object(forKey: attachmentId as NSString) { return hit }
-        // An animation this device sent plays from its original; the engine keeps only a still.
-        var data = SentAnimations.data(for: attachmentId)
-        if data == nil { data = await loadAttachment(attachment) }
-        guard let data,
+        guard let data = await original(attachment),
               let image = await Task.detached(priority: .userInitiated, operation: { AnimatedPicture.picture(data) }).value else { return nil }
         imageCache.setObject(image, forKey: attachmentId as NSString, cost: AnimatedPicture.cost(image))
         return image

@@ -1003,6 +1003,51 @@ final class BotModel {
         }
     }
 
+    /// The archived sessions ds-bot does not count as the team's: its own archive page's list.
+    func archivedOutsideTeam() async throws -> [String] {
+        try await call("engine-archived-list")["sessions"].array.compactMap { $0["id"].string }
+    }
+
+    /// Delete a Bot, then its chat for good. ds-bot archives the Bot's sessions (its chat and
+    /// every earlier part) and stops counting them as the team's: they are what its archive list
+    /// has after and did not before, and `SessionDeletion` removes them. One still settling from
+    /// the turn ds-bot just stopped is tried again a moment later. What is left (the plugin off,
+    /// a failure) stays archived, in 设置 → 已归档会话, where it can be deleted.
+    func deleteBot(_ bot: BotInfo) async -> Bool {
+        let before: Set<String>
+        do {
+            before = Set(try await archivedOutsideTeam())
+            try await call("delete-bot", ["id": .string(bot.id)])
+        } catch {
+            app.showToast(error.localizedDescription, tone: .warning)
+            return false
+        }
+        await refreshState()
+        var pending: [String] = []
+        var left = 0
+        var reason: String?
+        do {
+            pending = try await archivedOutsideTeam().filter { !before.contains($0) }
+            let deletion = SessionDeletion(app: app)
+            for attempt in 0..<3 where !pending.isEmpty {
+                if attempt > 0 { try? await Task.sleep(for: .seconds(1)) }
+                let outcome = try await deletion.delete(pending)
+                left += outcome.failed.count
+                reason = outcome.failed.values.first ?? reason
+                pending = pending.filter(outcome.running.contains)
+            }
+        } catch {
+            reason = error.localizedDescription
+            left += max(pending.count, 1)
+            pending = []
+        }
+        left += pending.count
+        if left > 0 {
+            app.showToast(String(localized: "\(bot.name)已删除，但还有聊天记录没删掉，可以在「设置 → 已归档会话」里删除") + (reason.map { "（\($0)）" } ?? ""), tone: .warning)
+        }
+        return true
+    }
+
     /// Copy a Bot (its role, instructions, look and model). The plugin names the copy in
     /// English (`X copy`); it is renamed in the app's words, the next free one.
     func duplicate(_ bot: BotInfo) async -> Bool {

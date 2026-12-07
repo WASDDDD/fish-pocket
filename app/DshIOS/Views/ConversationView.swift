@@ -353,9 +353,9 @@ struct ConversationView: View {
         }
         .modifier(DeskPetTouchTracking())
         .modifier(ComposerDrop(composer: model.composer, enabled: model.subagentReadOnly(parentAvailable: parentAvailable(model)) == nil))
-        // A Bot's chat or a group: counted as Bot time, and closed (composer too) while the notice
-        // is unread, minor mode's day is used up, or the guardian blocked the Bot (`Wellbeing`).
-        .modifier(BotWellbeing(sessionId: sessionId, bot: bot != nil))
+        // Closed (composer too) once minor mode's day is used up; a Bot's chat or a group also while
+        // the notice is unread or the guardian blocked the Bot, and counted as Bot time (`Wellbeing`).
+        .modifier(ConversationWellbeing(sessionId: sessionId, bot: bot != nil))
         // Under the toolbar: what is inside an inspector's main view does not reach the navigation bar.
         .modifier(WorkbenchBeside(model: model, open: $workbenchOpen, tab: $workbenchTab, regular: workbenchBeside, inspector: !workbenchInSheet && !ThisDevice.isDuo))
         // It names the window in the iPad app switcher. Not drawn while the title is the principal
@@ -1436,6 +1436,10 @@ private struct TimelineRow: View, Equatable {
             CredentialNotice(id: item.id, problem: problem, reason: reason, model: model)
         case .quota(_, let text):
             QuotaNotice(id: item.id, text: text, model: model)
+        case .phoneRequired:
+            PhoneRequiredNotice(id: item.id, model: model)
+        case .realNameRequired:
+            RealNameNotice(id: item.id, model: model)
         case .questionReply(let reply):
             QuestionReplyBubble(reply: reply)
         case .trigger(let trigger):
@@ -2028,7 +2032,7 @@ private struct ReasoningView: View {
         .buttonStyle(.plain)
         .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 12, style: .continuous))
         .contextMenu {
-            Button { copyToPasteboard(text) } label: { Label("复制", systemImage: "doc.on.doc") }
+            Button { copyToPasteboard(AIMark.after(text)) } label: { Label("复制", systemImage: "doc.on.doc") }
             // Finished reasoning only: text still streaming is not settled enough to quote.
             if !live, let quote = actions.quote {
                 Button { quote(text) } label: { Label("引用", systemImage: "quote.opening") }
@@ -2070,7 +2074,7 @@ struct ReasoningSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button { copyToPasteboard(shown) } label: { Image(systemName: "doc.on.doc") }
+                    Button { copyToPasteboard(AIMark.after(shown)) } label: { Image(systemName: "doc.on.doc") }
                         .accessibilityLabel("复制")
                 }
             }

@@ -33,7 +33,7 @@ struct TurnMenu: ViewModifier {
     @ViewBuilder
     private var items: some View {
         if !closing.isEmpty {
-            Button { copyToPasteboard(closing) } label: { Label("复制", systemImage: "doc.on.doc") }
+            Button { copyToPasteboard(AIMark.after(closing)) } label: { Label("复制", systemImage: "doc.on.doc") }
             Button { actions.present(.text(closing, markdown: true)) } label: { Label("选择文本", systemImage: "selection.pin.in.out") }
         }
         // A reply cut short (stopped, interrupted, failed) is not one to quote, as on the web.
@@ -42,8 +42,8 @@ struct TurnMenu: ViewModifier {
         }
         if bot != nil, !closing.isEmpty {
             if let botTimeline, let turn { BotReactionMenu(key: BotReactions.key(session: botTimeline.sessionId, turn: turn)) }
-            Button { presentShareSheet([closing]) } label: { Label("分享", systemImage: "square.and.arrow.up") }
-            Button { presentShareSheet(MarkdownFile(name: String(closing.prefix(24)), text: closing).shareItems) } label: {
+            Button { presentShareSheet([AIMark.after(closing)]) } label: { Label("分享", systemImage: "square.and.arrow.up") }
+            Button { presentShareSheet(MarkdownFile(name: String(closing.prefix(24)), text: AIMark.after(closing)).shareItems) } label: {
                 Label("存为 Markdown 文件", systemImage: "arrow.down.doc")
             }
         }
@@ -60,6 +60,10 @@ struct TurnMenu: ViewModifier {
         }
         if let turn, bot == nil {
             Button { actions.fork(turn) } label: { Label("从这里分叉", systemImage: "arrow.triangle.branch") }
+        }
+        if !closing.isEmpty {
+            let kind: ContentReports.Kind = switch bot { case nil: .chat; case .bot?: .bot; case .room?: .group }
+            ContentReportButton { ContentReports.Subject(kind: kind, text: closing) }
         }
         if let usage {
             Section(info?.closingTime.map { TimelineFormat.clock($0) } ?? "") {

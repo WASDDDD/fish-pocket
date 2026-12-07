@@ -9,6 +9,7 @@ struct DshIOSApp: App {
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
+        UIAlertController.useInk()
         WhatsNew.noteLaunch()
         // Siri, Shortcuts and the Control Center button: the window in front follows the link.
         DshIntentBridge.open = { LinkInbox.shared.request = LinkRequest(link: $0) }
@@ -28,7 +29,9 @@ struct DshIOSApp: App {
             RootView(session: window?.session)
                 .environmentObject(engine)
                 .toggleStyle(.appSwitch)
-                .onAppear { engine.start() }
+                // The mainland edition starts nothing that goes online before the user agrees to
+                // its agreements (`PrivacyConsent`); `RootView` starts the engine then.
+                .onAppear { if !PrivacyConsent.shared.needed { engine.start() } }
         }
         .commands { ShellCommands() }
         .onChange(of: scenePhase) { _, phase in
@@ -98,8 +101,11 @@ struct RootView: View {
     /// is not up until the engine is, and follows it then.
     @State private var link: LinkRequest?
     @State private var petFile: URL?
+    /// A link that came before the agreements were agreed to: followed once they are.
+    @State private var held: LinkRequest?
     private let connection = EngineConnection.shared
     private let inbox = LinkInbox.shared
+    private let consent = PrivacyConsent.shared
 
     var body: some View {
         content
@@ -118,6 +124,14 @@ struct RootView: View {
                 inbox.request = nil
                 follow(request)
             }
+            .onChange(of: consent.needed) { _, needed in
+                guard !needed else { return }
+                engine.start()
+                if let request = held {
+                    held = nil
+                    follow(request)
+                }
+            }
             // A widget or Shortcuts may offer an app the agent made since the list was last written.
             .onChange(of: scenePhase) { _, phase in
                 if phase == .background { MiniAppStore.shared.refresh() }
@@ -131,6 +145,10 @@ struct RootView: View {
     /// An app of 我的应用 opens at once, over whatever is up: it needs no engine. The rest
     /// waits for the main view.
     private func follow(_ request: LinkRequest) {
+        if consent.needed {
+            held = request
+            return
+        }
         if case .app(let id) = request.link {
             MiniAppPresenter.open(id)
         } else {
@@ -140,6 +158,15 @@ struct RootView: View {
 
     @ViewBuilder
     private var content: some View {
+        if consent.needed {
+            PrivacyConsentView()
+        } else {
+            engineContent
+        }
+    }
+
+    @ViewBuilder
+    private var engineContent: some View {
         switch engine.phase {
         case .starting:
             // Long enough and it is not slow, it is stuck: say so and hand over the log.

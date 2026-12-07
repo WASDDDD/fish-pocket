@@ -630,6 +630,48 @@
           }
         }
       }
+    },
+    "NSLocalNetworkUsageDescription" : {
+      "comment" : "Privacy - Local Network Usage Description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连接你填写的局域网地址，比如家里电脑上的连接器（MCP 服务）或 ComfyUI。智能体按你的要求访问局域网里的设备时也会用到。"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connects to local network addresses you enter, such as a connector (MCP server) or ComfyUI on your computer at home. Also used when the agent reaches devices on your local network at your request."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連線到你填寫的區域網路位址，例如家裡電腦上的連接器（MCP 伺服器）或 ComfyUI。AI 代理依你的要求存取區域網路中的裝置時也會用到。"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permite conectarse a las direcciones de la red local que introduces, como un conector (servidor MCP) o ComfyUI en el ordenador de casa. También se usa cuando el agente accede a dispositivos de tu red local a petición tuya."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "入力したローカルネットワークのアドレス（自宅のコンピュータ上のコネクタ（MCP サーバー）や ComfyUI など）に接続します。リクエストに応じてエージェントがローカルネットワーク上のデバイスにアクセスするときにも使用します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "입력한 로컬 네트워크 주소(예: 집 컴퓨터의 커넥터(MCP 서버)나 ComfyUI)에 연결해요. 요청하면 에이전트가 로컬 네트워크의 기기에 접근할 때도 사용해요."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
