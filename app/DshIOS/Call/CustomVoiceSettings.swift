@@ -28,7 +28,7 @@ struct CustomVoiceSection: View {
                             Label("删除", systemImage: "trash")
                         }
                         // Left to the ink accent it is white on near white in dark mode.
-                        .tint(Palette.removed)
+                        .tint(Palette.swipeDestructive)
                         Button {
                             name = item.name
                             renaming = item

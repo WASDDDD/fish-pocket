@@ -347,6 +347,7 @@ struct BotMemoryPage: View {
                         }
                         .swipeActions {
                             Button("删除", role: .destructive) { Task { await forget(entry) } }
+                                .tint(Palette.swipeDestructive)
                         }
                         .contextMenu {
                             Button("删除", systemImage: "trash", role: .destructive) { Task { await forget(entry) } }
