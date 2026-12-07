@@ -37,31 +37,20 @@ struct DeviceCards: View {
     static func hidden(in calls: [ToolCall]) -> Set<String> {
         DeviceOutcome.hidden(in: calls.map { ($0.id, $0.device) })
     }
-
-    /// The refusal cards the turn draws, in order (`DeviceOutcome.refusals`).
-    static func refusals(in calls: [ToolCall], hidden: Set<String>) -> [DeviceRefusal] {
-        DeviceOutcome.refusals(in: calls.map { ($0.id, $0.device) }, hidden: hidden)
-    }
 }
 
-/// What a turn's cards need to know of each other: which to leave out, and which refusals it
-/// shows (one 「继续」 speaks for all of them).
+/// What a turn's cards need to know of each other: which to leave out.
 struct DeviceCardsOfTurn: ViewModifier {
     let calls: [ToolCall]
 
     func body(content: Content) -> some View {
-        let hidden = calls.isEmpty ? [] : DeviceCards.hidden(in: calls)
-        content
-            .environment(\.hiddenDeviceCards, hidden)
-            .environment(\.deviceRefusals, calls.isEmpty ? [] : DeviceCards.refusals(in: calls, hidden: hidden))
+        content.environment(\.hiddenDeviceCards, calls.isEmpty ? [] : DeviceCards.hidden(in: calls))
     }
 }
 
 extension EnvironmentValues {
     /// Cards of a turn a later or a weightier one made needless (`DeviceOutcome.hidden`).
     @Entry var hiddenDeviceCards: Set<String> = []
-    /// The turn's refusal cards, so that one 「继续」 speaks for all it fixed (`DeviceContinue`).
-    @Entry var deviceRefusals: [DeviceRefusal] = []
 }
 
 extension SessionModel {
@@ -84,6 +73,28 @@ extension SessionModel {
         }
         return false
     }
+
+    /// The refusals the agent is still waiting on, across the turns 「继续」 began
+    /// (`DeviceOutcome.waiting`): one 「继续」 speaks for all of them that are fixed.
+    var waitingRefusals: [DeviceRefusal] {
+        let steps: [DeviceStep] = items.compactMap { item in
+            switch item {
+            case .assistant(_, let blocks, _, _):
+                let calls = blocks.compactMap { block -> (callId: String, outcomes: [DeviceOutcome])? in
+                    if case .tool(let call) = block, !call.device.isEmpty { return (call.id, call.device) }
+                    return nil
+                }
+                return calls.isEmpty ? nil : .work(calls)
+            case .user(_, let text, let attachments, _):
+                return .said(attachments.isEmpty ? text : nil)
+            case .trigger, .questionReply, .moderated:
+                return .said(nil)
+            default:
+                return nil
+            }
+        }
+        return DeviceOutcome.waiting(in: steps, naming: NativeCapability.title(of:))
+    }
 }
 
 // MARK: - Switching a capability on
@@ -91,15 +102,15 @@ extension SessionModel {
 /// A capability the agent found off. It says what is wrong as things stand now, not as they
 /// were when the agent ran (the user may have fixed it since), and offers the one step that
 /// fixes it: iOS's own prompt, this app's page in Settings, the Health app, or the capability's
-/// write setting. Once it is on, the latest turn offers 「继续」, which sends the agent a message
-/// to go on; an older turn's card is a grey line. When the turn was refused several, the last
-/// card fixed offers it for all that are fixed (`DeviceContinue`) and the others are grey lines.
+/// write setting. Once it is on, it offers 「继续」, which sends the agent a message to go on, while
+/// the agent is still waiting on it: it was refused since the user last wrote anything of their own
+/// (`SessionModel.waitingRefusals`). Of several fixed, the last offers it for all of them
+/// (`DeviceContinue`); the others, and those the agent no longer waits on, are grey lines.
 private struct PermissionCard: View {
     let callId: String
     let refusal: DeviceRefusal
     @Environment(\.sessionModel) private var model
     @Environment(\.conversationActions) private var actions
-    @Environment(\.deviceRefusals) private var refusals
     @State private var asking = false
     /// The user said no to iOS's prompt from this card just now.
     @State private var declined = false
@@ -136,23 +147,20 @@ private struct PermissionCard: View {
 
     private var done: Bool { states.fixed(refusal) }
 
-    /// The turn's 「继续」, if any of its refusals is fixed. A card drawn outside a turn's
-    /// list goes on its own.
+    /// The 「继续」, if any refusal the agent waits on is fixed.
     private var going: DeviceContinue? {
-        let turn = refusals.contains { $0.key == refusal.key } ? refusals : [refusal]
-        return DeviceContinue(turn, fixed: states.fixed)
+        model.flatMap { DeviceContinue($0.waitingRefusals, fixed: states.fixed) }
     }
 
     @ViewBuilder
     private var content: some View {
         if done {
             let title: Text = readOnly ? Text("\(name)可以修改了") : Text("\(name)已开启")
-            if let send = actions.send, let model, !model.running, let going, going.host == refusal.key,
-               model.isLatestTurn(holding: callId) {
+            if let send = actions.send, let model, !model.running, let going, going.host == refusal.key {
                 ConversationCard(title: title, detail: Text("点继续，智能体接着做刚才的事。"), icon: icon) {
                     Button("继续") {
                         Haptics.tap()
-                        send(going.message)
+                        send(going.message(naming: NativeCapability.title(of:)))
                     }
                     .buttonStyle(.capsule(.primary, height: 36, fill: false))
                 }
@@ -228,26 +236,6 @@ private struct PermissionCard: View {
 
     private func refresh() async {
         await states.refresh(refusal)
-    }
-}
-
-extension DeviceContinue {
-    /// What 「继续」 sends: each capability it speaks for by name, so the agent tries them all again.
-    var message: String {
-        func names(_ ids: [String]) -> String {
-            ids.map { NativeCapability.named($0)?.title ?? $0 }.formatted(.list(type: .and))
-        }
-        let on = names(switchedOn), changes = names(writable)
-        switch (switchedOn.count, writable.count) {
-        case (1, 0): return String(localized: "\(on)已开启，继续。")
-        case (_, 0): return String(localized: "\(on)都已开启，继续。")
-        case (0, 1): return String(localized: "\(changes)可以修改了，继续。")
-        case (0, _): return String(localized: "\(changes)都可以修改了，继续。")
-        default:
-            let first = switchedOn.count == 1 ? String(localized: "\(on)已开启") : String(localized: "\(on)都已开启")
-            let second = writable.count == 1 ? String(localized: "\(changes)可以修改了") : String(localized: "\(changes)都可以修改了")
-            return String(localized: "\(first)，\(second)，继续。")
-        }
     }
 }
 

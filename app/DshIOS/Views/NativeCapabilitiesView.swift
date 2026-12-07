@@ -439,6 +439,9 @@ struct NativeCapability: Identifiable {
     /// 能力表里 id 是这个的那一项。
     static func named(_ id: String) -> NativeCapability? { all.first { $0.id == id } }
 
+    /// id 是这个的那一项的名字；表里没有就是 id 本身。
+    static func title(of id: String) -> String { named(id)?.title ?? id }
+
     /// addon 的能力表。表在二进制里是固定的，读一次就够——设置页那行计数会随
     /// SwiftUI 每次重绘求值，不该每次都过一遍桥。
     static let all: [NativeCapability] = DshNativeCapabilityList().map { entry in
