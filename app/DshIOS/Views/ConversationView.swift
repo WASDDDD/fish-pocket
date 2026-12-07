@@ -398,7 +398,7 @@ struct ConversationView: View {
                                 .accessibilityLabel("返回父会话")
                         }
                     }
-                    ToolbarItem(placement: titlePlacement) { SubagentSwitcher(sessionId: sessionId) }
+                    ToolbarItem(placement: titlePlacement) { SubagentSwitcher(sessionId: sessionId).fixedSize(horizontal: titleBesideWorkbench, vertical: false) }
                 } else if blank || (!model.loaded && app.sessions[sessionId]?.blank == true) {
                     ToolbarItem(placement: .principal) { ModelPicker(model: model, context: context) }
                 } else {
@@ -412,6 +412,8 @@ struct ConversationView: View {
                             shareImage: { sharing = ShareFocus(turn: nil) },
                             chooseVoice: { headerSheet = .voice }
                         ) { headerSheet = .logExport }
+                        // Beside the workbench, as the Bot's title above: at its full length.
+                        .fixedSize(horizontal: titleBesideWorkbench, vertical: false)
                     }
                 }
             }
