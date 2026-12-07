@@ -110807,6 +110807,40 @@
         }
       }
     },
+    "该账号已停用，如有疑问请联系 Fish Pocket。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This account has been suspended. If you have any questions, please contact Fish Pocket."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta cuenta está suspendida. Si tienes alguna pregunta, ponte en contacto con Fish Pocket."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このアカウントは停止されています。ご不明な点は Fish Pocket までお問い合わせください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 계정은 정지됐어요. 궁금한 점이 있으면 Fish Pocket에 문의하세요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此帳號已停用，如有疑問請聯絡 Fish Pocket。"
+          }
+        }
+      }
+    },
     "该路径不是普通文件，没有可显示的内容" : {
       "localizations" : {
         "en" : {

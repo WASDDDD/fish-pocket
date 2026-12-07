@@ -42,6 +42,10 @@ struct FishPocketError: LocalizedError {
 
     var errorDescription: String? { message }
 
+    /// The code of an account the service has stopped serving: signing in and every account call
+    /// answer it, and the app signs out.
+    static let suspended = "account_suspended"
+
     static func transport(_ error: Error) -> FishPocketError {
         FishPocketError(status: 0, code: "network", message: String(localized: "网络连接失败，请稍后再试。"))
     }
@@ -76,10 +80,14 @@ struct FishPocketHTTP: Sendable {
         let reply = (try? JSONDecoder().decode(JSON.self, from: data)) ?? .null
         guard (200..<300).contains(status) else {
             let error = reply["error"]
+            let code = error["code"].string ?? "HTTP_\(status)"
             throw FishPocketError(
                 status: status,
-                code: error["code"].string ?? "HTTP_\(status)",
-                message: error["message"].string ?? String(localized: "请求失败（HTTP \(status)）"),
+                code: code,
+                // The service words it in Chinese only.
+                message: code == FishPocketError.suspended
+                    ? String(localized: "该账号已停用，如有疑问请联系 Fish Pocket。")
+                    : error["message"].string ?? String(localized: "请求失败（HTTP \(status)）"),
                 resendAt: error["resendAt"].double.map { Date(timeIntervalSince1970: $0 / 1000) }
             )
         }
