@@ -49,6 +49,9 @@ settings:
     # two can be told apart on one home screen; docs/design/brand/make-icons.py draws AppIconGlobal.
     DSH_DISPLAY_NAME: Fish Pocket
     DSH_APP_ICON: AppIcon
+    # The launch screen's mark, which the engine start-up screen keeps in place (AppStoreApp.launchMark):
+    # the main icon with rounded corners, drawn for each edition by the same script.
+    DSH_LAUNCH_MARK: LaunchMark
     # The container the app and the widget extension share (widget snapshot). Rename it with the bundle ID.
     DSH_APP_GROUP: group.com.wsw.dsh-ios
     # The app's link scheme (Shared/DshLink.swift): every link the app makes uses it, the widgets and
@@ -87,6 +90,7 @@ settingGroups:
     DSH_EDITION: global
     DSH_DISPLAY_NAME: Fish Pocket Global
     DSH_APP_ICON: AppIconGlobal
+    DSH_LAUNCH_MARK: LaunchMarkGlobal
     DSH_APP_GROUP: group.com.wsw.fishpocket.global
     DSH_URL_SCHEME: fishpocketglobal
     DSH_LEGACY_URL_SCHEME: ""
@@ -223,7 +227,7 @@ targetTemplates:
         # Launch: the page colour and the mark, which the engine start-up screen keeps in place.
         UILaunchScreen:
           UIColorName: Background
-          UIImageName: LaunchMark
+          UIImageName: $(DSH_LAUNCH_MARK)
           UIImageRespectsSafeAreaInsets: false
         # iPhone: upright only. Turned upright from sideways on a big iPhone, iOS 26 and 27 crashed in
         # the system's rotation (a tab out of sight held the conversation's inspector), and the phone
