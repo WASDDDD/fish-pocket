@@ -117,8 +117,10 @@ struct BotNoticeSheet: View {
         }
         .buttonStyle(.capsule())
         .disabled(adult == nil)
-        // The capsule style looks the same disabled: until an age is picked it is faded.
+        // The capsule style looks the same disabled: until an age is picked it is faded, over a
+        // capsule of the page's own colour so the text scrolling under it does not show through.
         .opacity(adult == nil ? 0.35 : 1)
+        .background(Palette.grouped, in: Capsule())
         .frame(maxWidth: 440)
         .padding(.horizontal, 24)
         .padding(.top, 28)
