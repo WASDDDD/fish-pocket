@@ -83,6 +83,48 @@ struct DeviceOutcome: Hashable {
     }
 
     static func key(_ callId: String, _ index: Int) -> String { "\(callId)#\(index)" }
+
+    /// The refusal cards a turn draws, in its order: the ones `hidden` leaves in.
+    static func refusals(in turn: [(callId: String, outcomes: [DeviceOutcome])], hidden: Set<String>) -> [DeviceRefusal] {
+        turn.flatMap { callId, outcomes in
+            outcomes.enumerated().compactMap { index, outcome in
+                let key = key(callId, index)
+                guard let kind = outcome.refused, !hidden.contains(key) else { return nil }
+                return DeviceRefusal(key: key, capability: outcome.capability, kind: kind)
+            }
+        }
+    }
+}
+
+/// A refusal card in a turn: which outcome it is (`DeviceOutcome.key`) and what it is about.
+struct DeviceRefusal: Hashable {
+    let key: String
+    let capability: String
+    /// As `DeviceOutcome.refused`.
+    let kind: String
+    /// What fixes it is the capability's write setting, not switching it on.
+    var writable: Bool { kind == "read-only" }
+}
+
+/// The 「继续」 of a turn whose agent was refused more than one capability. The user may fix
+/// several before going on, so one 「继续」 speaks for all that are fixed and the agent tries each
+/// again: the last fixed card offers it, the others fixed are a line saying so.
+struct DeviceContinue: Equatable {
+    /// The card that offers it.
+    let host: String
+    /// Capabilities switched on, in the turn's order.
+    let switchedOn: [String]
+    /// Capabilities that may change things now.
+    let writable: [String]
+
+    /// Nil while none of the turn's refusals is fixed.
+    init?(_ refusals: [DeviceRefusal], fixed: (DeviceRefusal) -> Bool) {
+        let ready = refusals.filter(fixed)
+        guard let last = ready.last else { return nil }
+        host = last.key
+        switchedOn = ready.filter { !$0.writable }.map(\.capability)
+        writable = ready.filter(\.writable).map(\.capability)
+    }
 }
 
 /// A point a card showed with a name: a place a search found, or where the phone was (`name` nil).

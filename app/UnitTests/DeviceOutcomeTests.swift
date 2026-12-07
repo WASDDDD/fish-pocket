@@ -99,6 +99,34 @@ enum DeviceOutcomeTests {
         ])
         expect(offered == ["a#0", "b#1"], "the earlier card for the same service goes; the other service stays")
 
+        // The refusal cards a turn draws: in order, the ones left out not among them.
+        let refused: [(callId: String, outcomes: [DeviceOutcome])] = [
+            ("a", [record("calendar", refused: "off")]),
+            ("b", [record("reminders", refused: "off"), record("alarm", refused: "off")]),
+            ("c", [record("alarm", card: alarmSet), record("photos", refused: "read-only")]),
+        ]
+        let drawn = DeviceOutcome.refusals(in: refused, hidden: DeviceOutcome.hidden(in: refused))
+        expect(drawn.map(\.key) == ["a#0", "b#0", "c#1"], "the turn's refusal cards, in order, without the one the agent got past")
+        expect(drawn.map(\.writable) == [false, false, true], "a read-only refusal is fixed by its write setting")
+
+        // Calendar and reminders both off, both switched on: one 「继续」 for both, on the last card.
+        let both = Array(drawn.prefix(2))
+        let all = DeviceContinue(both) { _ in true }
+        expect(all?.host == "b#0", "the last fixed card offers 「继续」")
+        expect(all?.switchedOn == ["calendar", "reminders"] && all?.writable == [], "it speaks for every capability switched on, in order")
+
+        // Only the first switched on: it offers 「继续」 for itself alone.
+        let first = DeviceContinue(both) { $0.capability == "calendar" }
+        expect(first?.host == "a#0" && first?.switchedOn == ["calendar"], "with one fixed, that one offers it for itself")
+        let second = DeviceContinue(both) { $0.capability == "reminders" }
+        expect(second?.host == "b#0" && second?.switchedOn == ["reminders"], "the other way round, likewise")
+        expect(DeviceContinue(both) { _ in false } == nil, "nothing fixed, no 「继续」")
+
+        // One switched on and one allowed to change things: both said, each as what was fixed.
+        let mixed = DeviceContinue(drawn) { _ in true }
+        expect(mixed?.host == "c#1", "a write setting fixed last offers it")
+        expect(mixed?.switchedOn == ["calendar", "reminders"] && mixed?.writable == ["photos"], "switched on and writable kept apart")
+
         print(failures == 0 ? "all passed" : "\(failures) failed")
         exit(failures == 0 ? 0 : 1)
     }
