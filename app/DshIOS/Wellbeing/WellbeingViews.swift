@@ -10,8 +10,12 @@ struct BotNoticeSheet: View {
     @State private var name = ""
     @State private var phone = ""
     @State private var path: [Step] = []
+    /// The age choices outlined in ink for a moment, after 「先选择你的年龄」 brought them into view.
+    @State private var nudged = false
+    @AccessibilityFocusState private var ageFocused: Bool
 
     private enum Step: Hashable { case minor }
+    private static let ageAnchor = "age"
 
     private var contact: Wellbeing.Contact? {
         let phone = phone.trimmingCharacters(in: .whitespaces)
@@ -22,38 +26,43 @@ struct BotNoticeSheet: View {
 
     var body: some View {
         NavigationStack(path: $path) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 28) {
-                    BotNoticeContent()
-                    age
-                    if adult == false { emergencyContact }
-                    Link("隐私政策", destination: AppLinks.privacyPolicy)
-                        .font(.footnote.weight(.medium))
-                        .foregroundStyle(Palette.ink)
-                        .frame(maxWidth: .infinity)
+            ScrollViewReader { scroller in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 28) {
+                        BotNoticeContent()
+                        age.id(Self.ageAnchor)
+                        if adult == false { emergencyContact }
+                        Link("隐私政策", destination: AppLinks.privacyPolicy)
+                            .font(.footnote.weight(.medium))
+                            .foregroundStyle(Palette.ink)
+                            .frame(maxWidth: .infinity)
+                    }
+                    .frame(maxWidth: 520)
+                    .padding(.horizontal, 20)
+                    .padding(.bottom, 24)
+                    .frame(maxWidth: .infinity)
                 }
-                .frame(maxWidth: 520)
-                .padding(.horizontal, 20)
-                .padding(.bottom, 24)
-                .frame(maxWidth: .infinity)
-            }
-            .scrollDismissesKeyboard(.interactively)
-            .background(Palette.grouped)
-            .safeAreaInset(edge: .bottom) { start }
-            .closeButton { Wellbeing.shared.closeNotice() }
-            .navigationDestination(for: Step.self) { _ in
-                MinorSetupPage(guardianFirst: true) {
-                    Wellbeing.shared.acceptNotice(adult: false, contact: contact)
-                    Wellbeing.shared.closeNotice()
+                .scrollDismissesKeyboard(.interactively)
+                .background(Palette.grouped)
+                .safeAreaInset(edge: .bottom) { start(scroller) }
+                .closeButton { Wellbeing.shared.closeNotice() }
+                .navigationDestination(for: Step.self) { _ in
+                    MinorSetupPage(guardianFirst: true) {
+                        Wellbeing.shared.acceptNotice(adult: false, contact: contact)
+                        Wellbeing.shared.closeNotice()
+                    }
+                    .settingsStyle()
                 }
-                .settingsStyle()
             }
         }
     }
 
     private var age: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("你的年龄").font(.headline).foregroundStyle(Palette.ink)
+            Text("你的年龄")
+                .font(.headline)
+                .foregroundStyle(Palette.ink)
+                .accessibilityFocused($ageFocused)
             HStack(spacing: 10) {
                 choice("已满 18 周岁", picked: adult == true) { adult = true }
                 choice("未满 18 周岁", picked: adult == false) { adult = false }
@@ -75,7 +84,11 @@ struct BotNoticeSheet: View {
                 .frame(maxWidth: .infinity)
                 .frame(height: 44)
                 .background {
-                    if picked { Capsule().fill(Palette.ink) } else { Capsule().strokeBorder(Palette.stroke) }
+                    if picked {
+                        Capsule().fill(Palette.ink)
+                    } else {
+                        Capsule().strokeBorder(nudged ? Palette.ink : Palette.stroke, lineWidth: nudged ? 1.5 : 1)
+                    }
                 }
                 .contentShape(Capsule())
         }
@@ -105,20 +118,30 @@ struct BotNoticeSheet: View {
         }
     }
 
-    private var start: some View {
-        Button(adult == false ? "下一步：请监护人设置" : "我已了解，开始使用") {
+    private var startTitle: LocalizedStringKey {
+        switch adult {
+        case nil: "先选择你的年龄"
+        case false?: "下一步：请监护人设置"
+        case true?: "我已了解，开始使用"
+        }
+    }
+
+    /// Until an age is picked the button says so, in the quiet style, and takes the reader to the
+    /// choices: on an iPad, or in a large text size, the sheet ends above them.
+    private func start(_ scroller: ScrollViewProxy) -> some View {
+        Button(startTitle) {
             Haptics.tap()
-            if adult == false {
+            switch adult {
+            case nil:
+                showAge(scroller)
+            case false?:
                 path.append(.minor)
-            } else {
+            case true?:
                 Wellbeing.shared.acceptNotice(adult: true, contact: nil)
                 Wellbeing.shared.closeNotice()
             }
         }
-        .buttonStyle(.capsule())
-        .disabled(adult == nil)
-        // The capsule style looks the same disabled: until an age is picked it is faded.
-        .opacity(adult == nil ? 0.35 : 1)
+        .buttonStyle(.capsule(adult == nil ? .secondary : .primary))
         .frame(maxWidth: 440)
         .padding(.horizontal, 24)
         .padding(.top, 28)
@@ -130,6 +153,18 @@ struct BotNoticeSheet: View {
                                    .init(color: Palette.grouped, location: 0.4)],
                            startPoint: .top, endPoint: .bottom)
                 .ignoresSafeArea()
+        }
+    }
+
+    private func showAge(_ scroller: ScrollViewProxy) {
+        withAnimation(.smooth) {
+            scroller.scrollTo(Self.ageAnchor, anchor: .center)
+            nudged = true
+        }
+        ageFocused = true
+        Task {
+            try? await Task.sleep(for: .seconds(1.2))
+            withAnimation(.smooth) { nudged = false }
         }
     }
 }
