@@ -84,8 +84,10 @@ struct TurnMenu: ViewModifier {
             } else {
                 // Laid out at its own height and cut by the frame below. Held to the preview's height, its
                 // paragraphs share that out and one is cut short (`RoomMessage`); even a two-line reply came
-                // out as one line and an ellipsis over a blank line.
-                MarkdownView(text: String(closing.prefix(500)), selectable: false)
+                // out as one line and an ellipsis over a blank line. More text than the frame can show,
+                // so it's the frame that cuts it: cut short of that, the cut shows, and one inside inline
+                // code or a link leaves its opening mark standing (「、`pytho」).
+                MarkdownView(text: String(closing.prefix(2000)), selectable: false)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
