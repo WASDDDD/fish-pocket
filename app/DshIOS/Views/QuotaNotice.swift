@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// A turn that ran out of balance. It is said here in the conversation, never as a popup: someone
 /// on their own key did not come to buy anything. Where Fish Pocket credits can be bought (the App
@@ -271,4 +272,26 @@ struct RealNameNotice: View {
         }
         if let resendText { await model.send(text: resendText) }
     }
+}
+
+/// Speech on the user's own Volcengine key that the mainland edition held back
+/// (`VolcSpeech.synthesisAllowed`): a call, reading aloud, a voice message, trying a voice. The
+/// same explanation as a conversation's card (`RealNameNotice`), over whatever is on top, with
+/// signing in, or binding a number when signed in. Nothing is sent again by itself: the user tries
+/// once more when they are verified. DeepSeek's own sign-in is not offered here: it has no voice
+/// for these.
+@MainActor
+func presentRealNameAlert(signedIn: Bool, signIn: @escaping () -> Void, bind: @escaping () -> Void) {
+    let alert = UIAlertController(
+        title: String(localized: "需要实名"),
+        message: CallError.realNameRequired.localizedDescription,
+        preferredStyle: .alert
+    )
+    if signedIn {
+        alert.addAction(UIAlertAction(title: String(localized: "绑定手机号"), style: .default) { _ in bind() })
+    } else {
+        alert.addAction(UIAlertAction(title: String(localized: "登录 Fish Pocket"), style: .default) { _ in signIn() })
+    }
+    alert.addAction(UIAlertAction(title: String(localized: "取消"), style: .cancel))
+    presentOnTop(alert)
 }

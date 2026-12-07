@@ -467,6 +467,14 @@ func presentShareSheet(_ items: [Any], from anchor: UIView? = nil) {
     top.present(controller, animated: true)
 }
 
+/// `controller` (an alert) presented from whatever is on top, as the share sheet is.
+@MainActor
+func presentOnTop(_ controller: UIViewController) {
+    guard var top = keyWindow()?.rootViewController else { return }
+    while let presented = top.presentedViewController, !presented.isBeingDismissed { top = presented }
+    top.present(controller, animated: true)
+}
+
 /// The window the user is working in: the app's key window, else the key window of a
 /// scene in front.
 @MainActor

@@ -152759,6 +152759,40 @@
           }
         }
       }
+    },
+    "根据国家规定，使用生成式人工智能服务需要实名。登录 Fish Pocket 账号并绑定手机号后，就能继续用自己的火山引擎 API Key 合成语音。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Under national regulations, generative AI services require real-name verification. Sign in to a Fish Pocket account and link a phone number to keep generating speech with your own Volcengine API key."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por normativa nacional, los servicios de IA generativa requieren verificación con nombre real. Inicia sesión en una cuenta de Fish Pocket y vincula un número de teléfono para seguir generando voz con tu propia clave de API de Volcengine."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "国の規定により、生成 AI サービスの利用には実名認証が必要です。Fish Pocket アカウントにサインインして電話番号を登録すると、自分の Volcengine API Key で引き続き音声を合成できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "국가 규정에 따라 생성형 AI 서비스를 이용하려면 실명 인증이 필요해요. Fish Pocket 계정에 로그인하고 전화번호를 등록하면 내 Volcengine API Key로 계속 음성을 합성할 수 있어요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "根據國家規定，使用生成式人工智慧服務需要實名。登入 Fish Pocket 帳號並綁定手機號碼後，就能繼續用自己的火山引擎 API Key 合成語音。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
