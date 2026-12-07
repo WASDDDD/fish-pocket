@@ -161,6 +161,19 @@ enum RenderedText {
         return result
     }
 
+    /// A table as a copy gives it: its cells as written, a tab between them, a line for each row.
+    static func table(_ rows: [[String]], dark: Bool) -> String {
+        let style = Style(font: font(.callout), color: .label, lineSpacing: 4, dark: dark, linkMarks: false)
+        return rows.map { row in
+            row.map { cell in
+                let shown = inline(MarkdownCache.inline(cell), style)
+                return written(shown, range: NSRange(location: 0, length: shown.length))
+            }
+            .joined(separator: "\t")
+        }
+        .joined(separator: "\n")
+    }
+
     /// The text of a range as written: a formula as its source, icons left out.
     static func written(_ text: NSAttributedString, range: NSRange) -> String {
         var out = ""
