@@ -155,8 +155,35 @@ extension View {
     /// text view lie over it, so the message neither moves nor changes size. (Laid out on its own,
     /// a text view sets Chinese in taller lines and breaks lines around a formula differently.)
     /// `tint`: the selection's colour where the app's ink would not show (a Bot's coloured bubble).
-    func pickedOver(_ text: NSAttributedString, lineLimit: Int? = nil, tint: UIColor? = nil) -> some View {
-        PickedOver(content: self, text: text, lineLimit: lineLimit, tint: tint)
+    /// `byAI`: a reply's text, copied with 「内容由 AI 生成」 after it (`AIMark.copied`).
+    func pickedOver(_ text: NSAttributedString, lineLimit: Int? = nil, tint: UIColor? = nil, byAI: Bool = false) -> some View {
+        PickedOver(content: self, text: text, lineLimit: lineLimit, tint: tint, byAI: byAI)
+    }
+
+    /// Text that may be picked from in place (`pickedOver`), set in lines before it is picked as it
+    /// is while picked. Picked, the `Text` is drawn by a `TextRenderer` to learn where its lines are,
+    /// and laid out for a renderer, text in more than one font (inline code, a bold word, a link's
+    /// icon) breaks its lines otherwise than plain `Text` does (iOS 18 to 26: a word or a comma further
+    /// on, or back). Drawn so from the start, no line of a reply moves when a word in it is picked.
+    /// On iOS 27 plain `Text` keeps its own lines, and the text view sets its lines as TextKit 2
+    /// does (`PickingTextView.balancedStarts`); before iOS 18 there is no renderer.
+    @ViewBuilder
+    func setAsPicked(_ pickable: Bool) -> some View {
+        if #available(iOS 27, *) {
+            self
+        } else if #available(iOS 18, *), pickable {
+            textRenderer(PlainLines())
+        } else {
+            self
+        }
+    }
+}
+
+/// Draws the lines as `Text` would: only so that they are set as a renderer sets them (`setAsPicked`).
+@available(iOS 18, *)
+private struct PlainLines: TextRenderer {
+    func draw(layout: Text.Layout, in context: inout GraphicsContext) {
+        for line in layout { context.draw(line) }
     }
 }
 
@@ -183,6 +210,7 @@ private struct PickedOver<Content: View>: View {
     let text: NSAttributedString
     let lineLimit: Int?
     let tint: UIColor?
+    let byAI: Bool
     @State private var lines = TextLines()
 
     var body: some View {
@@ -195,7 +223,7 @@ private struct PickedOver<Content: View>: View {
             }
         }
         .overlay(alignment: .topLeading) {
-            PickableText(text: text, lineLimit: lineLimit, tint: tint, lines: lines)
+            PickableText(text: text, lineLimit: lineLimit, tint: tint, lines: lines, byAI: byAI)
         }
     }
 }
@@ -281,6 +309,7 @@ struct PickableText: UIViewRepresentable {
     var lineLimit: Int?
     var tint: UIColor?
     var lines: TextLines?
+    var byAI = false
     @Environment(\.inlineSelection) private var selection
     @Environment(\.conversationActions) private var actions
     @Environment(\.openURL) private var openURL
@@ -290,7 +319,14 @@ struct PickableText: UIViewRepresentable {
     func makeUIView(context: Context) -> PickingTextView {
         // TextKit 1: it keeps to the line height given; TextKit 2 sets a line with Chinese in it
         // as tall as the fallback font's line, and the lines would drift from the `Text` below.
-        let view = PickingTextView(usingTextLayoutManager: false)
+        // In a container that can give each line its own width (`LineWidthsContainer`).
+        let storage = NSTextStorage()
+        let manager = NSLayoutManager()
+        storage.addLayoutManager(manager)
+        let container = LineWidthsContainer(size: CGSize(width: 0, height: CGFloat.greatestFiniteMagnitude))
+        container.widthTracksTextView = true
+        manager.addTextContainer(container)
+        let view = PickingTextView(frame: .zero, textContainer: container)
         view.delegate = context.coordinator
         view.isEditable = false
         view.isSelectable = true
@@ -308,6 +344,7 @@ struct PickableText: UIViewRepresentable {
         view.textContainer.maximumNumberOfLines = lineLimit ?? 0
         view.textContainer.lineBreakMode = lineLimit == nil ? .byWordWrapping : .byTruncatingTail
         view.tintColor = tint
+        view.byAI = byAI
         view.selection = selection
         if let lines {
             view.textLines = lines
@@ -386,10 +423,29 @@ struct PickableText: UIViewRepresentable {
     }
 }
 
+/// A text container that gives a line the width set for the character it starts with (`widths`),
+/// and itself as wide as it is to any other.
+final class LineWidthsContainer: NSTextContainer {
+    var widths: [Int: CGFloat] = [:]
+
+    override var isSimpleRectangularTextContainer: Bool { widths.isEmpty && super.isSimpleRectangularTextContainer }
+
+    override func lineFragmentRect(forProposedRect proposedRect: CGRect, at characterIndex: Int,
+                                   writingDirection baseWritingDirection: NSWritingDirection,
+                                   remaining remainingRect: UnsafeMutablePointer<CGRect>?) -> CGRect {
+        var rect = super.lineFragmentRect(forProposedRect: proposedRect, at: characterIndex,
+                                          writingDirection: baseWritingDirection, remaining: remainingRect)
+        if let width = widths[characterIndex], !rect.isEmpty { rect.size.width = width }
+        return rect
+    }
+}
+
 /// A text view whose copy and quote give the text as written (`RenderedText.written`).
 final class PickingTextView: UITextView, UIEditMenuInteractionDelegate, NSLayoutManagerDelegate {
     weak var selection: InlineSelection?
     var textLines: TextLines?
+    /// A reply's text: a copy carries 「内容由 AI 生成」 after it, as a copy of the whole reply does.
+    var byAI = false
     /// The lines of the `Text` under it, by where they start, if they are of this text. (Optional:
     /// `init(usingTextLayoutManager:)` leaves a subclass's stored properties zeroed, not at their
     /// initial values.)
@@ -399,6 +455,9 @@ final class PickingTextView: UITextView, UIEditMenuInteractionDelegate, NSLayout
     private var balancedWidth: CGFloat = 0
     /// The width the lines were last set at (`textLinesChanged`). (Zeroed: no width yet.)
     private var linesWidth: CGFloat = 0
+    /// How much wider than the view a line is laid out that `LineWidthsContainer` has no width for
+    /// (`textLinesChanged`). (Zeroed: as wide as the view.)
+    private var reach: CGFloat = 0
     private var menu: UIEditMenuInteraction?
 
     private struct Placement {
@@ -417,6 +476,7 @@ final class PickingTextView: UITextView, UIEditMenuInteractionDelegate, NSLayout
         // puts the first baseline on a whole pixel), and TextKit leaves out a line that would
         // reach past the container, as a text view that doesn't scroll makes it as high as itself.
         if textContainer.size.height != .greatestFiniteMagnitude { textContainer.size.height = .greatestFiniteMagnitude }
+        fitContainer()
         // Its width known, or changed: the lines start again where `Text` starts them at that width.
         // Once for each width, whether or not the lines turn out to be of this text: setting them
         // lays the view out again, and each pass would set them again (the app hung on a double tap).
@@ -426,6 +486,13 @@ final class PickingTextView: UITextView, UIEditMenuInteractionDelegate, NSLayout
         }
         // Not before the lines are where `Text` had them: the word to select is under the finger there.
         if textLines?.ready ?? true { selection?.laidOut(self) }
+    }
+
+    /// The container as wide as the view and `reach`; as wide as the view again when that is gone.
+    private func fitContainer() {
+        guard textLines != nil, bounds.width > 0 else { return }
+        let width = bounds.width - textContainerInset.left - textContainerInset.right + reach
+        if textContainer.size.width != width { textContainer.size.width = width }
     }
 
     /// Lines `Text.Layout` breaks other than `Text` does (`balancedStarts`).
@@ -496,6 +563,9 @@ final class PickingTextView: UITextView, UIEditMenuInteractionDelegate, NSLayout
         }
         lineFragmentRect.pointee.origin.y = placement.top
         lineFragmentRect.pointee.size.height = placement.height
+        // As wide as the view: it was laid out as wide as its words (`lineWidths`), or wider
+        // (`reach`), and a selection to the end of the line ends there.
+        lineFragmentRect.pointee.size.width = max(bounds.width, lineFragmentUsedRect.pointee.maxX)
         lineFragmentUsedRect.pointee.origin.y = placement.top
         lineFragmentUsedRect.pointee.size.height = placement.used
         baselineOffset.pointee = placement.baseline
@@ -571,11 +641,55 @@ final class PickingTextView: UITextView, UIEditMenuInteractionDelegate, NSLayout
             }
             self.placed = placed
         }
+        // Each line as wide as TextKit sets the words `Text` put in it, and half the next line's first
+        // character: by its own rules TextKit can end a line short of where `Text` ended it (`Text` fits
+        // a closing 「，」 in at the end, TextKit would not) or go on past it, and then breaks there
+        // all the same. So wide, the next line's first character is the one that doesn't fit, and
+        // the line breaks before it, as in `Text`. A paragraph's last line a little wider than the
+        // view, unless it ends a folded message (cut off there): it has all the room it may need.
+        var widths: [Int: CGFloat] = [:]
+        if #unavailable(iOS 27), let placed, placed.count > 1 { widths = lineWidths(placed.keys.sorted()) }
+        (textContainer as? LineWidthsContainer)?.widths = widths
+        reach = !widths.isEmpty && textContainer.maximumNumberOfLines == 0
+            ? 2 * ((textStorage.attribute(.font, at: 0, effectiveRange: nil) as? UIFont)?.pointSize ?? 17) : 0
+        textContainer.widthTracksTextView = reach == 0
+        fitContainer()
         // As an edit of the text's attributes: invalidating the layout alone leaves the glyphs where they were.
         textStorage.beginEditing()
         textStorage.edited(.editedAttributes, range: NSRange(location: 0, length: length), changeInLength: 0)
         textStorage.endEditing()
         setNeedsLayout()
+    }
+
+    /// How wide TextKit sets each line starting at `starts` (where `Text` started its lines): up to
+    /// where the next line starts, and half that line's first character more. None for the last
+    /// line of a paragraph.
+    private func lineWidths(_ starts: [Int]) -> [Int: CGFloat] {
+        let storage = NSTextStorage(attributedString: textStorage)
+        let manager = NSLayoutManager()
+        storage.addLayoutManager(manager)
+        // Each paragraph in one line.
+        let container = NSTextContainer(size: CGSize(width: 1e7, height: 1e7))
+        container.lineFragmentPadding = 0
+        manager.addTextContainer(container)
+        let string = storage.string as NSString
+        // Where the character at `index` starts, and on which line.
+        func place(_ index: Int) -> (x: CGFloat, line: CGFloat) {
+            let glyph = manager.glyphIndexForCharacter(at: index)
+            let line = manager.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil)
+            return (line.minX + manager.location(forGlyphAt: glyph).x, line.minY)
+        }
+        var widths: [Int: CGFloat] = [:]
+        for (start, next) in zip(starts, starts.dropFirst()) where next < string.length {
+            let from = place(start), to = place(next)
+            // The next line in another paragraph: this one ends where its own does.
+            guard to.line == from.line, to.x > from.x else { continue }
+            let after = NSMaxRange(string.rangeOfComposedCharacterSequence(at: next))
+            let past: (x: CGFloat, line: CGFloat) = after < string.length ? place(after)
+                : (manager.lineFragmentUsedRect(forGlyphAt: manager.glyphIndexForCharacter(at: next), effectiveRange: nil).maxX, to.line)
+            widths[start] = to.x - from.x + (past.line == to.line ? max(past.x - to.x, 0) / 2 : 0)
+        }
+        return widths
     }
 
     /// The lines with their starts counted from the start of the text, and just past the last
@@ -606,7 +720,7 @@ final class PickingTextView: UITextView, UIEditMenuInteractionDelegate, NSLayout
     }
 
     override func copy(_ sender: Any?) {
-        UIPasteboard.general.string = writtenSelection
+        UIPasteboard.general.string = AIMark.copied(writtenSelection, byAI: byAI)
     }
 
     /// 「引用」 for what is selected; it lets the message go back to drawn text.
