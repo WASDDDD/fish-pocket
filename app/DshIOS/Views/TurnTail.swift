@@ -82,7 +82,11 @@ struct TurnMenu: ViewModifier {
             if closing.isEmpty {
                 Text("这一轮没有文字回复").font(.callout).foregroundStyle(Palette.secondary)
             } else {
+                // Laid out at its own height and cut by the frame below. Held to the preview's height, its
+                // paragraphs share that out and one is cut short (`RoomMessage`); even a two-line reply came
+                // out as one line and an ellipsis over a blank line.
                 MarkdownView(text: String(closing.prefix(500)), selectable: false)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(16)

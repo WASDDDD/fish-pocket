@@ -228,6 +228,12 @@ struct RoomMessage: View {
                 }
                 if let reactionKey { BotReactionChip(key: reactionKey) }
             }
+            // The column is as tall as its messages need. The row places it at the row's own height, and
+            // a stack held to a height shares it out from its least flexible part up, each an even share
+            // of what is left: a message of two short paragraphs (little to give, but taller than its
+            // share) came out as one line and an ellipsis, a line left blank under it (iPhone Duo's outer
+            // screen), while the longer messages after it did not use theirs.
+            .fixedSize(horizontal: false, vertical: true)
         }
         .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16, style: .continuous))
         .contextMenu {
