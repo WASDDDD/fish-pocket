@@ -66,4 +66,18 @@ extension Edition {
         _ = try? await mirror.mutate(ImageGenModel.namespace, [.set(["provider"], .string(ImageGenProvider.seedream.rawValue))],
                                      expectedRevision: namespace["revision"].int)
     }
+
+    /// Seedream on the user's own key draws its 「AI 生成」 mark unless told not to, and the mainland
+    /// edition no longer offers not to. A choice made before is turned back once, here; what the web UI
+    /// or the agent sets later is the user's, as above.
+    @MainActor static func settleImageWatermark(_ mirror: SettingsMirror) async {
+        let settled = "edition.seedreamWatermarkSettled"
+        guard isMainland, !UserDefaults.standard.bool(forKey: settled), mirror.writable,
+              mirror.serves(ImageGenModel.namespace), let namespace = mirror.namespace(ImageGenModel.namespace) else { return }
+        if namespace["value"]["seedreamWatermark"].bool == false {
+            guard (try? await mirror.mutate(ImageGenModel.namespace, [.set(["seedreamWatermark"], .bool(true))],
+                                            expectedRevision: namespace["revision"].int)) != nil else { return }
+        }
+        UserDefaults.standard.set(true, forKey: settled)
+    }
 }

@@ -169,6 +169,19 @@ enum PhotoAlbum {
     /// Only adds to the album, so it asks for nothing more than that. Says how it went in a toast.
     @MainActor
     static func add(_ image: UIImage, app: AppModel) async {
+        await add(app: app) { PHAssetChangeRequest.creationRequestForAsset(from: image) }
+    }
+
+    /// A picture the app drew from AI's words: saved as the PNG `AIMark.png` makes, as it is, so
+    /// the label in its metadata goes with it.
+    @MainActor
+    static func add(aiPicture image: UIImage, app: AppModel) async {
+        guard let picture = AIMark.png(image) else { return await add(image, app: app) }
+        await add(app: app) { PHAssetCreationRequest.forAsset().addResource(with: .photo, data: picture, options: nil) }
+    }
+
+    @MainActor
+    private static func add(app: AppModel, change: @escaping @Sendable () -> Void) async {
         let status = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
         guard status == .authorized || status == .limited else {
             app.showToast(String(localized: "没有相册权限，可以在系统设置里允许 Fish Pocket 添加照片"))
@@ -176,7 +189,7 @@ enum PhotoAlbum {
             return
         }
         do {
-            try await PHPhotoLibrary.shared().performChanges { PHAssetChangeRequest.creationRequestForAsset(from: image) }
+            try await PHPhotoLibrary.shared().performChanges(change)
             app.showToast(String(localized: "已保存到相册"))
             Haptics.success()
         } catch {

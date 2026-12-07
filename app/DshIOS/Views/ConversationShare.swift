@@ -87,7 +87,7 @@ struct ConversationShareSheet: View {
                     saving = true
                     Task {
                         defer { saving = false }
-                        await PhotoAlbum.add(image, app: app)
+                        await PhotoAlbum.add(aiPicture: image, app: app)
                     }
                 } label: { Label("保存到相册", systemImage: "square.and.arrow.down") }
                     .buttonStyle(.capsule(.secondary))
@@ -113,18 +113,21 @@ struct ConversationShareSheet: View {
     }
 }
 
-/// A picture handed to the share sheet as a PNG file named after the conversation, so it keeps
-/// that name in Files, AirDrop and chat apps.
+/// A picture the app drew, handed on as a PNG file named after what it shows, so it keeps that
+/// name in Files, AirDrop and chat apps, and carries the AI label in its metadata (`AIMark.png`).
 struct SharedPicture {
     let name: String
     let image: UIImage
 
     /// The PNG file, written to the temporary folder when shared; the bare image if it cannot be written.
-    var shareItems: [Any] {
+    var shareItems: [Any] { file.map { [$0] } ?? [image] }
+
+    /// The PNG, written to the temporary folder; nil if it cannot be written.
+    var file: URL? {
         let safe = name.replacingOccurrences(of: "/", with: "-").replacingOccurrences(of: ":", with: "-")
         let url = FileManager.default.temporaryDirectory.appendingPathComponent(safe.isEmpty ? "Fish Pocket" : String(safe.prefix(60))).appendingPathExtension("png")
-        guard let data = image.pngData(), (try? data.write(to: url, options: .atomic)) != nil else { return [image] }
-        return [url]
+        guard let data = AIMark.png(image), (try? data.write(to: url, options: .atomic)) != nil else { return nil }
+        return url
     }
 }
 
