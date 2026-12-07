@@ -621,7 +621,7 @@ struct SupportLink: Identifiable {
 
     static var all: [SupportLink] {
         let site = AppLinks.site.host() ?? ""
-        return [
+        var links = [
             // The App Store page, from any install: rating it there is what helps most now.
             SupportLink(title: "给个评分", symbol: "star", glyph: .rate, value: "App Store",
                         detail: Text("在 App Store 打分、写评价"), url: AppLinks.appStore, rates: true),
@@ -629,14 +629,20 @@ struct SupportLink: Identifiable {
                         detail: Text(verbatim: site), url: AppLinks.site),
             SupportLink(title: "问题反馈", symbol: "exclamationmark.bubble", glyph: .feedback, value: "GitHub Issues",
                         detail: Text("在 GitHub Issues 提问题和建议"), url: AppLinks.repository.appending(path: "issues")),
-            // The site's picture is swapped in place when the 7-day code expires: always the current one.
-            SupportLink(title: "微信交流群", symbol: "bubble.left.and.bubble.right", glyph: .wechat,
-                        value: String(localized: "扫码加群"), detail: Text("扫码加群"), url: AppLinks.wechatGroupCode),
-            SupportLink(title: "Discord 社区", symbol: "person.2.circle", glyph: .discord, value: "discord.gg",
-                        detail: Text(verbatim: "discord.gg"), url: AppLinks.discord),
             SupportLink(title: "关注我们", symbol: "at", glyph: .follow, value: "imsai.cc",
                         detail: Text(verbatim: "imsai.cc"), url: URL(string: "https://imsai.cc")!),
         ]
+        // One community per edition: the WeChat group in the mainland edition, Discord in the global one.
+        if Edition.isMainland {
+            // The site's picture is swapped in place when the 7-day code expires: always the current one.
+            links.insert(SupportLink(title: "微信交流群", symbol: "bubble.left.and.bubble.right", glyph: .wechat,
+                                     value: String(localized: "扫码加群"), detail: Text("扫码加群"),
+                                     url: AppLinks.wechatGroupCode), at: 3)
+        } else {
+            links.insert(SupportLink(title: "Discord 社区", symbol: "person.2.circle", glyph: .discord, value: "discord.gg",
+                                     detail: Text(verbatim: "discord.gg"), url: AppLinks.discord), at: 3)
+        }
+        return links
     }
 
     static let footer = Text("觉得好用的话，去 App Store 给个评分 ⭐️，这是对项目最大的支持。")
