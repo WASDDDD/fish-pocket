@@ -139,6 +139,8 @@ final class MiniAppBridge: NSObject, WKScriptMessageHandlerWithReply {
     weak var webView: WKWebView?
     /// The open page's data folder, followed for changes made elsewhere (the user's app only).
     @MainActor private var watcher: MiniAppDataWatcher?
+    /// The Music app's player, for an app that declares `music` (`music.onChange`).
+    @MainActor private var musicWatcher: MiniAppMusicWatcher?
 
     init(_ context: Context) {
         self.context = context
@@ -152,11 +154,19 @@ final class MiniAppBridge: NSObject, WKScriptMessageHandlerWithReply {
             self?.page?.report(String(localized: "数据文件 .data/\(key).json 不是有效的 JSON，页面仍用原来的数据。"))
         })
         watcher?.start()
+        if app.permissions[MiniAppPermission.music.rawValue] != nil {
+            musicWatcher = MiniAppMusicWatcher(app: app) { [weak self] state in
+                self?.emit("music.change", "{\"state\":\(MiniAppServer.jsString(state))}")
+            }
+            musicWatcher?.start()
+        }
     }
 
     @MainActor func stopWatching() {
         watcher?.stop()
         watcher = nil
+        musicWatcher?.stop()
+        musicWatcher = nil
     }
 
     /// An event to the page's listeners (`fishpocket.storage.onChange`, an agent's progress).

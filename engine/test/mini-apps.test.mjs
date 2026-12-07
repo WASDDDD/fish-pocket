@@ -138,9 +138,13 @@ function loadSdk({ preview = false, reply } = {}) {
 test('the injected SDK offers exactly the methods sdk.json lists', () => {
   const { fishpocket } = loadSdk();
   const offered = [];
-  for (const [module, value] of Object.entries(fishpocket)) {
-    if (value && typeof value === 'object') for (const [name, fn] of Object.entries(value)) if (typeof fn === 'function') offered.push(`${module}.${name}`);
-  }
+  const walk = (object, prefix) => {
+    for (const [name, value] of Object.entries(object)) {
+      if (typeof value === 'function') { if (prefix) offered.push(`${prefix}${name}`); }
+      else if (value && typeof value === 'object') { assert.ok(Object.isFrozen(value), `${prefix}${name} is not frozen`); walk(value, `${prefix}${name}.`); }
+    }
+  };
+  walk(fishpocket, '');
   assert.deepEqual(offered.sort(), Object.keys(sdk.methods).sort());
   assert.equal(fishpocket.version, sdk.version);
   assert.equal(fishpocket.canUse('storage.get'), true);

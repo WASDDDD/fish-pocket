@@ -56343,36 +56343,36 @@
         }
       }
     },
-    "在你的音乐资料库里找歌和歌单，并按你设的写入方式播放、暂停、切歌" : {
+    "在你的音乐资料库和 Apple Music 里找歌，并按你设的写入方式播放、暂停、切歌" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Finds songs and playlists in your music library, and plays, pauses or skips the way you set below"
+            "value" : "Finds songs in your music library and Apple Music, and plays, pauses or skips the way you set below"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Busca canciones y listas en tu biblioteca musical, y reproduce, pausa o cambia de canción según lo que configures abajo"
+            "value" : "Busca canciones en tu biblioteca musical y en Apple Music, y reproduce, pausa o cambia de canción según lo que configures abajo"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ミュージックライブラリから曲やプレイリストを探し、下で設定した書き込み方法に従って再生、一時停止、スキップします"
+            "value" : "ミュージックライブラリと Apple Music から曲を探し、下で設定した書き込み方法に従って再生、一時停止、スキップします"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "음악 보관함에서 노래와 재생목록을 찾고, 아래에서 설정한 쓰기 방식에 따라 재생, 일시정지, 건너뛰기를 해요"
+            "value" : "음악 보관함과 Apple Music에서 노래를 찾고, 아래에서 설정한 쓰기 방식에 따라 재생, 일시정지, 건너뛰기를 해요"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在你的音樂資料庫裡找歌和播放列表，並按你設的寫入方式播放、暫停、切歌"
+            "value" : "在你的音樂資料庫和 Apple Music 裡找歌，並按你設的寫入方式播放、暫停、切歌"
           }
         }
       }
@@ -150342,6 +150342,108 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在套用外掛變更，重新啟動引擎…"
+          }
+        }
+      }
+    },
+    "播放这些 Apple Music 歌曲？" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play these Apple Music songs?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Reproducir estas canciones de Apple Music?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "これらの Apple Music の曲を再生しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 Apple Music 노래를 재생할까요?"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "播放這些 Apple Music 歌曲？"
+          }
+        }
+      }
+    },
+    "「%@」想使用你的音乐资料库和 Apple Music" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” wants to use your music library and Apple Music"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%@» quiere usar tu biblioteca musical y Apple Music"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」がミュージックライブラリと Apple Music の使用を求めています"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%@’에서 음악 보관함과 Apple Music을 사용하려고 해요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」想使用你的音樂資料庫和 Apple Music"
+          }
+        }
+      }
+    },
+    "允许后，它可以查看你资料库里的歌和歌单、正在播放什么，在 Apple Music 里搜歌，并在「音乐」App 里播放和切歌。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you allow it, it can see the songs and playlists in your library and what’s playing, search Apple Music, and play and skip songs in the Music app."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si lo permites, podrá ver las canciones y listas de tu biblioteca y lo que suena, buscar en Apple Music, y reproducir y cambiar de canción en la app Música."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "許可すると、ライブラリの曲やプレイリスト、再生中の曲を確認し、Apple Music で曲を検索して、ミュージック App で再生やスキップができるようになります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "허용하면 보관함의 노래와 플레이리스트, 지금 재생 중인 곡을 보고, Apple Music에서 노래를 찾고, 음악 앱에서 재생하고 곡을 넘길 수 있어요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允許後，它可以查看你資料庫裡的歌曲和播放列表、正在播放什麼，在 Apple Music 裡搜尋歌曲，並在「音樂」App 裡播放和切歌。"
           }
         }
       }

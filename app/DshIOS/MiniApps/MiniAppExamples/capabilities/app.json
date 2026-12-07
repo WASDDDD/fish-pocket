@@ -50,6 +50,14 @@
       "ja": "デモで描いた画像を写真ライブラリに保存するため",
       "ko": "데모에서 그린 그림을 사진 보관함에 저장하려고 해요",
       "es": "Para guardar en tu fototeca una imagen dibujada en la demostración"
+    },
+    "music": {
+      "zh-Hans": "在演示里搜歌、看正在播放什么，并在「音乐」App 里放一首",
+      "zh-Hant": "在示範裡搜尋歌曲、看正在播放什麼，並在「音樂」App 裡播一首",
+      "en": "To search songs, see what is playing and play one in the Music app in the demo",
+      "ja": "デモで曲を検索し、再生中の曲を確認し、ミュージック App で 1 曲再生するため",
+      "ko": "데모에서 노래를 찾고, 지금 재생 중인 곡을 보고, 음악 앱에서 한 곡 재생하려고 해요",
+      "es": "Para buscar canciones, ver qué suena y reproducir una en la app Música en la demostración"
     }
   },
   "description": {

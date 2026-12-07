@@ -190,6 +190,9 @@ targetTemplates:
       # native/ios-native 的 weather：某个坐标的天气和预报。要 App ID 开了 WeatherKit
       # 才答得出来，见 docs/native-services.md。
       - sdk: WeatherKit.framework
+      # music 的 Apple Music 曲库那一半（MusicCatalogProvider.swift）。不要 entitlement，
+      # 但 App ID 要开 MusicKit 这项 App Service，不然拿不到开发者令牌。
+      - sdk: MusicKit.framework
       - sdk: libz.tbd
       - sdk: libiconv.tbd
       - package: SwiftTerm
@@ -275,7 +278,7 @@ targetTemplates:
         # 本机能力「通讯录」。只读，所以最后一句和照片那条一样是实情。
         NSContactsUsageDescription: 让智能体在你要求时按名字、电话或邮箱查找联系人，比如替你写邮件前查对方的地址。为回答你的问题，查到的联系人信息会随对话发送给你选择的模型服务商。App 不会添加、修改或删除任何联系人。
         # 本机能力「音乐」。键名里有 AppleMusic，管的其实是整个媒体资料库。
-        NSAppleMusicUsageDescription: 让智能体按你的要求在音乐资料库里找歌和歌单，并控制播放。为回答你的问题，歌曲和歌单的名称会随对话发送给你选择的模型服务商。
+        NSAppleMusicUsageDescription: 让智能体和你允许的 Mini App 在你的音乐资料库和 Apple Music 里找歌、播放和控制播放。智能体为回答你的问题，会把歌曲和歌单的名称随对话发送给你选择的模型服务商。
         # Only standard TLS/HTTPS through Security.framework and Node's OpenSSL; no proprietary crypto.
         ITSAppUsesNonExemptEncryption: false
         # The engine serves plain HTTP on 127.0.0.1 only.
@@ -329,6 +332,8 @@ targetTemplates:
         DshGlobalAppStoreID: $(DSH_GLOBAL_APP_STORE_ID)
         # Core/Edition.swift: `cn` or `global`.
         DshEdition: $(DSH_EDITION)
+        # Apple Music's subscription offer (MiniApps/MiniAppMusic.swift): the affiliate token; empty: none.
+        DshAppleMusicAffiliateToken: $(DSH_APPLE_MUSIC_AFFILIATE_TOKEN)
         # 本机能力 → 操控其他 App asks whether iCTRL is installed (Views/PhoneControlView.swift).
         LSApplicationQueriesSchemes: [ictrl]
         # The messages it reports sending to Bots and groups (DshIOS/ShareSuggestions.swift).
@@ -345,6 +350,9 @@ targetTemplates:
         # 本机能力「智能家居」。没有它 HomeKit 返回零个家，而那个「零」和「用户
         # 真的没配过家」长得一模一样——会把配置问题伪装成代码问题。
         com.apple.developer.homekit: true
+        # 本机能力「天气」和 Mini App 的 weather.*。没有它 WeatherKit 每次都拒绝
+        # （App ID 上也要开 WeatherKit，Capabilities 和 App Services 两处）。
+        com.apple.developer.weatherkit: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(DSH_BUNDLE_ID)
@@ -352,6 +360,9 @@ targetTemplates:
         # The Fish Pocket API origin (https://…). Empty in source builds: forks and local
         # builds run without the service; the release build sets it.
         FISH_POCKET_API_URL: ""
+        # The Apple Services Performance Partners token for Apple Music's subscription offer.
+        # Empty in source builds; the release build sets it, like FISH_POCKET_API_URL.
+        DSH_APPLE_MUSIC_AFFILIATE_TOKEN: ""
         # Design tokens (docs/design/README.md §3) live in Assets.xcassets; the accent is the ink colour.
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         # The icons people can switch to in Settings (DshIOS/Views/AppIconPage.swift); drawn by docs/design/brand (make-icons.py and the make-*-icons.swift scripts).

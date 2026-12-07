@@ -165,15 +165,17 @@ function checkSdk() {
   const need = (permission, what, file) => { if (!needs.has(permission)) needs.set(permission, { what, file }); };
   for (const { file, code } of sources) {
     const text = code.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
-    for (const match of text.matchAll(/\bfishpocket\s*\.\s*([A-Za-z_$][\w$]*)\s*\.\s*([A-Za-z_$][\w$]*)/g)) {
-      const name = `${match[1]}.${match[2]}`;
+    for (const match of text.matchAll(/\bfishpocket\s*\.\s*([A-Za-z_$][\w$]*)\s*\.\s*([A-Za-z_$][\w$]*)(?:\s*\.\s*([A-Za-z_$][\w$]*))?/g)) {
+      // `music.catalog.search` is three deep; `music.catalog` alone is the group, not a method.
+      const three = match[3] && `${match[1]}.${match[2]}.${match[3]}`;
+      const name = three && (sdk.methods[three] || !sdk.methods[`${match[1]}.${match[2]}`]) ? three : `${match[1]}.${match[2]}`;
       if (!used.has(name)) used.set(name, file);
     }
     // The same calls through another name (`const fp = window.fishpocket`, `const { calendar } =
     // fishpocket`). Only for what needs a permission: missing it, the app fails when it runs.
     for (const [name, method] of Object.entries(sdk.methods)) {
       if (!method.permission) continue;
-      const [space, call] = name.split('.');
+      const [space, call] = name.split('.').slice(-2);
       if (new RegExp(`\\b${space}\\s*\\.\\s*${call}\\b`).test(text)) need(method.permission, `fishpocket.${name}`, file);
     }
     // Options a method gained later (`agent.run(prompt, {images})`): an older Fish Pocket ignores them.

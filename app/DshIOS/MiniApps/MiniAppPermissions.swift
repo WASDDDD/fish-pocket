@@ -3,6 +3,7 @@ import AVFoundation
 import CoreLocation
 import EventKit
 import ImageIO
+import MediaPlayer
 import Photos
 import SwiftUI
 import UniformTypeIdentifiers
@@ -13,7 +14,7 @@ import WebKit
 /// (`permissions`, with its reason); the first time it uses one, the app's own card asks the user,
 /// and the answer is kept for that app. Whoever wrote the app, the user's own agent included.
 enum MiniAppPermission: String, CaseIterable, Identifiable {
-    case location, calendar, camera, microphone, photos
+    case location, calendar, camera, microphone, photos, music
 
     var id: String { rawValue }
 
@@ -24,6 +25,7 @@ enum MiniAppPermission: String, CaseIterable, Identifiable {
         case .camera: String(localized: "相机")
         case .microphone: String(localized: "麦克风")
         case .photos: String(localized: "存到相册")
+        case .music: String(localized: "音乐")
         }
     }
 
@@ -34,6 +36,7 @@ enum MiniAppPermission: String, CaseIterable, Identifiable {
         case .camera: "camera.fill"
         case .microphone: "mic.fill"
         case .photos: "photo.badge.plus"
+        case .music: "music.note"
         }
     }
 
@@ -45,6 +48,7 @@ enum MiniAppPermission: String, CaseIterable, Identifiable {
         case .camera: String(localized: "「\(app.name)」想使用相机")
         case .microphone: String(localized: "「\(app.name)」想使用麦克风")
         case .photos: String(localized: "「\(app.name)」想把图片存到你的相册")
+        case .music: String(localized: "「\(app.name)」想使用你的音乐资料库和 Apple Music")
         }
     }
 
@@ -57,6 +61,7 @@ enum MiniAppPermission: String, CaseIterable, Identifiable {
         case .camera: [.denied, .restricted].contains(AVCaptureDevice.authorizationStatus(for: .video))
         case .microphone: AVAudioApplication.shared.recordPermission == .denied
         case .photos: [.denied, .restricted].contains(PHPhotoLibrary.authorizationStatus(for: .addOnly))
+        case .music: [.denied, .restricted].contains(MPMediaLibrary.authorizationStatus())
         }
     }
 
@@ -68,6 +73,7 @@ enum MiniAppPermission: String, CaseIterable, Identifiable {
         case .camera: String(localized: "允许后，它可以在页面里打开相机，看到相机拍到的画面。")
         case .microphone: String(localized: "允许后，它可以在页面里打开麦克风，听到并录下你说的话。")
         case .photos: String(localized: "允许后，它可以把图片和视频存进你的相册，但看不到相册里原有的照片。")
+        case .music: String(localized: "允许后，它可以查看你资料库里的歌和歌单、正在播放什么，在 Apple Music 里搜歌，并在「音乐」App 里播放和切歌。")
         }
     }
 }
@@ -188,6 +194,10 @@ enum MiniAppNative {
             guard let page else { throw MiniAppSDKError("unavailable", "The app is not on screen.") }
             page.keepScreenOn(args["on"].bool ?? true)
             return .null
+        case _ where method.hasPrefix("music."):
+            return try await music(method, args, app: app, page: page)
+        case _ where method.hasPrefix("weather."):
+            return try await weather(method, args, app: app)
         default:
             throw MiniAppSDKError("unsupported", "fishpocket.\(method) is not in this version of Fish Pocket.")
         }
@@ -249,6 +259,13 @@ enum MiniAppNative {
             case .notDetermined: guard await PHPhotoLibrary.requestAuthorization(for: .addOnly) == .authorized else { throw refused }
             default: throw refused
             }
+        case .music:
+            // One switch for the library and Apple Music (Media & Apple Music).
+            switch MPMediaLibrary.authorizationStatus() {
+            case .authorized: return
+            case .notDetermined: guard await request("music") else { throw refused }
+            default: throw refused
+            }
         }
     }
 
@@ -285,7 +302,7 @@ enum MiniAppNative {
         return ["id": .string(result["id"] as? String ?? "")]
     }
 
-    private static func invoke(_ capability: String, _ op: String, _ args: [String: Any], app: MiniApp) async throws -> [String: Any] {
+    static func invoke(_ capability: String, _ op: String, _ args: [String: Any], app: MiniApp) async throws -> [String: Any] {
         try await withCheckedThrowingContinuation { continuation in
             DshNativeInvokeFromApp(capability, op, args, source(app)) { result, error in
                 if let error { continuation.resume(throwing: MiniAppSDKError("failed", error)) }

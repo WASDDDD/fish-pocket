@@ -507,7 +507,7 @@ struct NativeCapability: Identifiable {
         case "contacts": return String(localized: "按名字、电话或邮箱查联系人。只读，不增不改不删")
         case "compose": return String(localized: "把邮件或短信替你填好，弹出系统的发送页。发不发由你点，智能体自己发不出去")
         case "files": return String(localized: "请你从「文件」里挑文件交给智能体，或把它做好的文件存到你选的位置。它只拿得到你挑的那几个")
-        case "music": return String(localized: "在你的音乐资料库里找歌和歌单，并按你设的写入方式播放、暂停、切歌")
+        case "music": return String(localized: "在你的音乐资料库和 Apple Music 里找歌，并按你设的写入方式播放、暂停、切歌")
         case "weather": return String(localized: "查某个地点的实时天气和预报，数据来自 Apple 天气。不读你的位置")
         case "browser": return String(localized: "在会话工作台的浏览器里打开网页、读内容、截图、点按钮和填表，还能带着登录状态发请求、读写 Cookie、下载和上传文件、给网页加常驻脚本，你可以在工作台里看着它操作。登录过的网站会一直记住，和 Safari 分开；智能体读得到这些网站的登录凭据")
         case "call": return String(localized: "语音通话里，智能体说完道别后挂断电话")

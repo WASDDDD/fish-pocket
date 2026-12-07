@@ -19,7 +19,21 @@
     "photos.save": { "since": "1.0", "kind": "native", "permission": "photos" },
     "vibrate.short": { "since": "1.0", "kind": "native" },
     "vibrate.long": { "since": "1.0", "kind": "native" },
-    "screen.keepOn": { "since": "1.0", "kind": "native" }
+    "screen.keepOn": { "since": "1.0", "kind": "native" },
+    "music.search": { "since": "1.1", "kind": "native", "permission": "music" },
+    "music.playlists": { "since": "1.1", "kind": "native", "permission": "music" },
+    "music.nowPlaying": { "since": "1.1", "kind": "native", "permission": "music" },
+    "music.play": { "since": "1.1", "kind": "native", "permission": "music" },
+    "music.control": { "since": "1.1", "kind": "native", "permission": "music" },
+    "music.onChange": { "since": "1.1", "kind": "native", "permission": "music" },
+    "music.catalog.search": { "since": "1.1", "kind": "native", "permission": "music" },
+    "music.catalog.charts": { "since": "1.1", "kind": "native", "permission": "music" },
+    "music.catalog.play": { "since": "1.1", "kind": "native", "permission": "music" },
+    "music.subscription": { "since": "1.1", "kind": "native", "permission": "music" },
+    "music.subscribe": { "since": "1.1", "kind": "native", "permission": "music" },
+    "weather.current": { "since": "1.1", "kind": "native" },
+    "weather.hourly": { "since": "1.1", "kind": "native" },
+    "weather.daily": { "since": "1.1", "kind": "native" }
   },
   "options": {
     "$comment": "Options a method gained after it came. `images` is taken by agent.start too.",
@@ -31,5 +45,5 @@
     "getUserMedia({audio})": { "permission": "microphone" },
     "DeviceMotionEvent": {}
   },
-  "permissions": ["location", "calendar", "camera", "microphone", "photos"]
+  "permissions": ["location", "calendar", "camera", "microphone", "photos", "music"]
 }

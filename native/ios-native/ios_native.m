@@ -137,11 +137,13 @@ static const dsh_capability CAPABILITIES[] = {
   // The system picker is the consent: the engine sees only what the user picks,
   // as a copy, and `export` only reaches where the user points it.
   {"files",    dsh_native_files,    {"pick", "export", NULL}, NULL, {NULL}, false},
-  // The user's own library and the system player. Searching Apple Music's
-  // catalogue is MusicKit, a different service, and is not here. Starting or
-  // stopping playback is audible to the whole room, so it obeys the write policy.
-  {"music",    dsh_native_music,    {"search", "playlists", "play", "pause", "next", "previous", "now", NULL},
-   "music", {"play", "pause", "next", "previous", NULL}, false},
+  // The user's own library, the Apple Music catalogue (MusicKit, Swift behind
+  // DshMusicBridge.h) and the system player. One iOS permission covers both
+  // sources. Starting or stopping playback is audible to the whole room, so it
+  // obeys the write policy.
+  {"music",    dsh_native_music,    {"search", "playlists", "play", "pause", "next", "previous", "now",
+                                     "catalog", "charts", "subscription", "play-catalog", NULL},
+   "music", {"play", "pause", "next", "previous", "play-catalog", NULL}, false},
   // Apple's forecast for a coordinate the caller already has. It never reads
   // the user's position — "weather here" is `location` first, then this — so
   // there is no permission to grant. Swift behind DshWeatherBridge.h.

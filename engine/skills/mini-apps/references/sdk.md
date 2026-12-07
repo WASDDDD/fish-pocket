@@ -18,7 +18,7 @@
 ```
 
 - `sdk`: the version the app was written for: `"1.1"` for a new app. A Fish Pocket older than that shows an update screen instead of the app. 1.1 added `images` to `agent.run` and `agent.start`, and `agent.reply`; an app that uses none of them still works with `"1.0"`.
-- `permissions`: each capability the app uses, with one sentence the user reads on the card that asks them (in the user's language; or `{"zh-Hans": …, "en": …}` by language). `location` for `location.getCurrent` and `navigator.geolocation`; `calendar` for `calendar.getEvents`; `camera` for `getUserMedia` video; `microphone` for `getUserMedia` audio; `photos` for `photos.save`. `calendar.addEvent` and `camera.scanCode` need none: the user sees the system's editor or the scanner and decides there. Vibration, keeping the screen on and the motion sensors need none either.
+- `permissions`: each capability the app uses, with one sentence the user reads on the card that asks them (in the user's language; or `{"zh-Hans": …, "en": …}` by language). `location` for `location.getCurrent` and `navigator.geolocation`; `calendar` for `calendar.getEvents`; `camera` for `getUserMedia` video; `microphone` for `getUserMedia` audio; `photos` for `photos.save`; `music` for every `music.*` method. `calendar.addEvent` and `camera.scanCode` need none: the user sees the system's editor or the scanner and decides there. Vibration, keeping the screen on, the motion sensors and `weather.*` need none either.
 
 ## Calling
 
@@ -36,6 +36,9 @@ Every method returns a promise. A failure is a `fishpocket.FishPocketError` with
 | `engine-unavailable` | the agent did not start in time |
 | `turn-failed` | the agent's turn ended in an error |
 | `unsupported` | a method this Fish Pocket does not have |
+| `no-subscription` | playing from the Apple Music catalogue needs a subscription this account does not have |
+| `signed-out` | no Apple Account is signed in for media on this device |
+| `privacy` | the user has not yet accepted Apple Music's privacy notice (opening the Music app once shows it) |
 | `failed` | anything else; the message says what |
 
 A user who cancels (closes the scanner, cancels the editor) is not an error: the method resolves `null`.
@@ -95,6 +98,39 @@ The messages go to you, in conversations of the app's own, listed with the user'
 - Neither throws on a device without a vibration motor (iPad); nothing happens.
 - `screen.keepOn(on)`: `true` keeps the screen from dimming and locking while the app is open (a timer, a recipe, a game watched without touching); `false` lets it sleep again. It ends by itself when the app closes or reloads.
 - Motion sensors: `DeviceMotionEvent` and `DeviceOrientationEvent`, nothing to declare. On iOS, call `DeviceMotionEvent.requestPermission()` from a tap first; in Fish Pocket it resolves `'granted'` without asking. Then listen for `devicemotion` (`rotationRate` from the gyroscope in degrees per second, `acceleration` and `accelerationIncludingGravity` in m/s²) or `deviceorientation` (`alpha`, `beta`, `gamma` in degrees).
+
+## music
+
+Needs `music`. One card asks for the user's music library and Apple Music together, then iOS asks once (Media & Apple Music). Playing hands the queue to the Music app: it keeps playing after the app closes, shows on the lock screen and uses the user's own AirPods and speakers. `artwork` in the options is a cover size in pixels, 300 when left out, `0` for none; covers come as URLs (catalogue) or `data:` URLs (library), `null` when there is none.
+
+The user's own library (what they added or bought; works without a subscription):
+
+- `music.search(query, {kind, limit, artwork})`: `{kind, results, total, truncated}`. `kind` is `'song'` (the default), `'album'`, `'artist'` or `'playlist'`. A song is `{id, title, artist, album, duration, cloud, artwork}` (`cloud`: in iCloud, not on the phone); an album `{id, title, artist, count}`, an artist `{id, name, count}`, a playlist `{id, name, …}`. `limit` defaults to 10.
+- `music.playlists({artwork})`: `{playlists, total, truncated}`.
+- `music.nowPlaying({artwork})`: `{state, item}`: `state` is `playing`, `paused`, `stopped`, `interrupted` or `seeking`; `item` a song with `position` in seconds, or `null`.
+- `music.play({songs: [id…]} | {album: id} | {artist: id} | {playlist: id}, shuffle)`: replaces the Music app's queue with library ids from `search` or `playlists` and plays: `{played: true, …}`, or `{played: false}` when the user turned it down at Fish Pocket's confirmation (shown only if they set music to ask first). Ids are strings; keep them as strings. `shuffle` true or false, left out to keep the user's setting.
+- `music.control(action)`: `'pause'`, `'resume'`, `'next'` or `'previous'`.
+- `music.onChange(fn)`: `fn({state})` whenever the Music app's player changes song or state, whoever changed it. Call `nowPlaying` for the song. Returns a function that stops listening.
+
+The Apple Music catalogue (everything on Apple Music; searching needs no subscription, playing does):
+
+- `music.catalog.search(query, {types, limit, artwork})`: `{songs, albums, artists, playlists}`, only the types asked for (`types` is an array; default `['songs']`). A song is `{id, title, artist, album, duration, explicit, artwork, preview, url}`: `preview` is a 30-second clip any `<audio>` can play without a subscription, `url` its Apple Music page. `limit` 1–25, default 10.
+- `music.catalog.charts({types, limit, artwork})`: the storefront's most-played charts: `{songs: [{title, items}], albums: …, playlists: …}` (no artists).
+- `music.catalog.play({songs: [id…]} | {album: id} | {playlist: id}, shuffle)`: plays catalogue ids in the Music app, like `music.play`. Throws `no-subscription` when the account cannot play the catalogue.
+- `music.subscription()`: `{canPlay, canSubscribe, cloudLibrary}`. Check `canPlay` before offering full playback; play `preview` otherwise.
+- `music.subscribe()`: Apple's own Apple Music subscription offer over the app (a trial where Apple has one). `{canPlay}` once the user closes it. Offer it from a button the user taps, when `canSubscribe` is true; never on opening.
+
+Apple's terms for apps that show its music: show the cover as it comes (do not crop or tint it), keep a link to Apple Music (`url`) beside catalogue items and previews, and label previews as previews. Do not save the catalogue's audio or covers.
+
+## weather
+
+Apple Weather for a point the app gives (`{latitude, longitude}`, as `location.getCurrent` returns it, or a city's coordinates). No permission: a forecast for coordinates says nothing about the user.
+
+- `weather.current(place)`: `{units, timeZone, attribution, current}`: `current` has `temperature`, `apparentTemperature`, `condition` (WeatherKit's own name, like `mostlyCloudy`), `conditionDescription` (words in the phone's language), `symbolName` (an SF Symbol name, not an image a page can show), `humidity` (0–1), `wind`, `uvIndex` and the rest; temperatures in °C, speeds in km/h.
+- `weather.hourly(place, {hours})`: `{…, hours, total, truncated}`, the next `hours` (default 24, at most 240).
+- `weather.daily(place, {days})`: `{…, days, total, truncated}`, the next `days` (default 7, at most 10), each with `high`, `low`, `precipitationChance`, sunrise and sunset.
+
+Apple requires its mark wherever the data is shown: `attribution` is `{service, legalURL, markLight, markDark}`. Show the mark (`markLight` on a light background, `markDark` on a dark one) and link it, or the words "Apple Weather" beside it, to `legalURL`. When weather is not enabled for this build, the methods throw `unavailable`.
 
 ## Not in the SDK
 

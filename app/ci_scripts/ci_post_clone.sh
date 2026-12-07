@@ -44,6 +44,12 @@ if [ -n "${FISH_POCKET_API_URL:-}" ]; then
   sed -i '' -E "s|^( *FISH_POCKET_API_URL: ).*|\\1\"$FISH_POCKET_API_URL\"|" project.yml
   grep -q "FISH_POCKET_API_URL: \"$FISH_POCKET_API_URL\"" project.yml || { echo "project.yml: FISH_POCKET_API_URL not found" >&2; exit 1; }
 fi
+# Apple Music's affiliate token for the subscription offer Mini Apps show
+# (DSH_APPLE_MUSIC_AFFILIATE_TOKEN). Without it the offer is made without one.
+if [ -n "${DSH_APPLE_MUSIC_AFFILIATE_TOKEN:-}" ]; then
+  sed -i '' -E "s|^( *DSH_APPLE_MUSIC_AFFILIATE_TOKEN: ).*|\\1\"$DSH_APPLE_MUSIC_AFFILIATE_TOKEN\"|" project.yml
+  grep -q "DSH_APPLE_MUSIC_AFFILIATE_TOKEN: \"$DSH_APPLE_MUSIC_AFFILIATE_TOKEN\"" project.yml || { echo "project.yml: DSH_APPLE_MUSIC_AFFILIATE_TOKEN not found" >&2; exit 1; }
+fi
 xcodegen generate --quiet
 # Xcode Cloud does not resolve package versions itself: it wants the pins inside the project.
 pins="DshIOS.xcodeproj/project.xcworkspace/xcshareddata/swiftpm"

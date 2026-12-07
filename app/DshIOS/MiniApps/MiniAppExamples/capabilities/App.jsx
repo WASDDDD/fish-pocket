@@ -21,6 +21,8 @@ export default function App() {
           <Camera />
           <Microphone />
           <Device />
+          <Music />
+          <Weather />
           <Methods />
         </>
       ) : (
@@ -655,15 +657,221 @@ function Device() {
   );
 }
 
+// MARK: music
+
+/// Songs as a list: cover, title, the 30-second preview when there is one and the Apple Music
+/// link (Apple asks for the link beside catalogue items and previews).
+function Songs({ songs }) {
+  if (!songs?.length) return null;
+  return (
+    <ul className="songs">
+      {songs.slice(0, 5).map((song) => (
+        <li key={song.id}>
+          {song.artwork ? <img src={song.artwork} alt="" /> : <span className="cover" />}
+          <div>
+            <b>{song.title}</b>
+            <span>{song.artist}</span>
+            {song.preview && (
+              <>
+                <audio controls preload="none" src={song.preview} />
+                <span className="hint">{t.preview}</span>
+              </>
+            )}
+            {song.url && <a href={song.url}>{t.inAppleMusic}</a>}
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Music() {
+  const [subscription, readSubscription] = useCall();
+  const [offered, offer] = useCall();
+  const [catalogQuery, setCatalogQuery] = useState(t.catalogQuery);
+  const [catalog, searchCatalog] = useCall();
+  const [charts, readCharts] = useCall();
+  const [catalogPlayed, playCatalog] = useCall();
+  const [libraryQuery, setLibraryQuery] = useState('');
+  const [library, searchLibrary] = useCall();
+  const [playlists, readPlaylists] = useCall();
+  const [played, play] = useCall();
+  const [controlled, control] = useCall();
+  const [now, readNow] = useCall();
+  const [changes, setChanges] = useState([]);
+
+  useEffect(() => {
+    if (!fp.canUse('music.onChange')) return undefined;
+    return fp.music.onChange((change) => {
+      setChanges((earlier) => [{ ...change, at: new Date().toLocaleTimeString() }, ...earlier].slice(0, 6));
+    });
+  }, []);
+
+  const firstCatalogSong = catalog?.value?.songs?.[0];
+  const firstLibrarySong = library?.value?.results?.[0];
+  const chartSongs = charts?.value?.songs?.[0]?.items;
+
+  return (
+    <Section title={t.sections.music} note={t.musicNote}>
+      <Card method="music.subscription" note={t.subscriptionNote}>
+        <Button result={subscription} onClick={() => readSubscription(() => fp.music.subscription())}>{t.get}</Button>
+        <Output result={subscription} />
+      </Card>
+      <Card method="music.subscribe" note={t.subscribeNote}>
+        <Button result={offered} onClick={() => offer(() => fp.music.subscribe())}>{t.subscribe}</Button>
+        <Output result={offered} />
+      </Card>
+      <Card method="music.catalog.search" note={t.catalogSearchNote}>
+        <div className="fields">
+          <input value={catalogQuery} onChange={(event) => setCatalogQuery(event.target.value)} />
+        </div>
+        <Button result={catalog} onClick={() => searchCatalog(() => fp.music.catalog.search(catalogQuery, { types: ['songs', 'albums'], limit: 5 }))}>{t.search}</Button>
+        <Output result={catalog}>
+          <Songs songs={catalog?.value?.songs} />
+        </Output>
+      </Card>
+      <Card method="music.catalog.charts" note={t.chartsNote}>
+        <Button result={charts} onClick={() => readCharts(() => fp.music.catalog.charts({ types: ['songs'], limit: 5 }))}>{t.get}</Button>
+        <Output result={charts}>
+          <Songs songs={chartSongs} />
+        </Output>
+      </Card>
+      <Card method="music.catalog.play" note={t.catalogPlayNote}>
+        <Button
+          result={catalogPlayed}
+          disabled={!firstCatalogSong}
+          onClick={() => playCatalog(() => fp.music.catalog.play({ songs: [firstCatalogSong.id] }))}
+        >
+          {firstCatalogSong ? t.playThis(firstCatalogSong.title) : t.searchFirst}
+        </Button>
+        <Output result={catalogPlayed} />
+      </Card>
+      <Card method="music.search" note={t.librarySearchNote}>
+        <div className="fields">
+          <input value={libraryQuery} placeholder={t.libraryQuery} onChange={(event) => setLibraryQuery(event.target.value)} />
+        </div>
+        <Button result={library} disabled={!libraryQuery.trim()} onClick={() => searchLibrary(() => fp.music.search(libraryQuery, { limit: 5 }))}>{t.search}</Button>
+        <Output result={library}>
+          <Songs songs={library?.value?.results} />
+        </Output>
+      </Card>
+      <Card method="music.playlists" note={t.playlistsNote}>
+        <Button result={playlists} onClick={() => readPlaylists(() => fp.music.playlists({ artwork: 0 }))}>{t.get}</Button>
+        <Output result={playlists} />
+      </Card>
+      <Card method="music.play" note={t.libraryPlayNote}>
+        <Button
+          result={played}
+          disabled={!firstLibrarySong}
+          onClick={() => play(() => fp.music.play({ songs: [firstLibrarySong.id] }))}
+        >
+          {firstLibrarySong ? t.playThis(firstLibrarySong.title) : t.searchFirst}
+        </Button>
+        <Output result={played} />
+      </Card>
+      <Card method="music.control" note={t.controlNote}>
+        <div className="row">
+          {['pause', 'resume', 'previous', 'next'].map((action) => (
+            <Button key={action} result={controlled} onClick={() => control(() => fp.music.control(action))}>{t[action]}</Button>
+          ))}
+        </div>
+        <Output result={controlled} />
+      </Card>
+      <Card method="music.nowPlaying" note={t.nowNote}>
+        <Button result={now} onClick={() => readNow(() => fp.music.nowPlaying({ artwork: 120 }))}>{t.get}</Button>
+        <Output result={now}>
+          <Songs songs={now?.value?.item ? [now.value.item] : null} />
+        </Output>
+      </Card>
+      <Card method="music.onChange" note={t.musicChangeNote}>
+        {changes.length ? (
+          <div className="out">
+            <pre>{changes.map((change) => `${change.at}  ${change.state}`).join('\n')}</pre>
+          </div>
+        ) : (
+          <div className="out waiting">{t.noChanges}</div>
+        )}
+      </Card>
+    </Section>
+  );
+}
+
+// MARK: weather
+
+/// Where the weather cards ask: a city to start with, or where the phone is.
+const cities = { beijing: { latitude: 39.9042, longitude: 116.4074 }, here: null };
+
+/// Apple's mark, linked to its legal page: Apple asks for it beside the data.
+function WeatherMark({ attribution }) {
+  if (!attribution) return null;
+  return (
+    <a className="weather-mark" href={attribution.legalURL}>
+      {attribution.markLight ? (
+        <picture>
+          <source srcSet={attribution.markDark} media="(prefers-color-scheme: dark)" />
+          <img src={attribution.markLight} alt={attribution.service} />
+        </picture>
+      ) : (
+        attribution.service
+      )}
+    </a>
+  );
+}
+
+function Weather() {
+  const [place, setPlace] = useState('beijing');
+  const [current, readCurrent] = useCall();
+  const [hourly, readHourly] = useCall();
+  const [daily, readDaily] = useCall();
+
+  const point = async () => {
+    if (cities[place]) return cities[place];
+    const found = await fp.location.getCurrent();
+    return { latitude: found.latitude, longitude: found.longitude };
+  };
+
+  const now = current?.value?.current;
+  return (
+    <Section title={t.sections.weather} note={t.weatherNote}>
+      <div className="segments">
+        {Object.keys(cities).map((choice) => (
+          <button key={choice} className={place === choice ? 'on' : ''} onClick={() => setPlace(choice)}>
+            {t[choice]}
+          </button>
+        ))}
+      </div>
+      <Card method="weather.current" note={t.currentNote}>
+        <Button result={current} onClick={() => readCurrent(async () => fp.weather.current(await point()))}>{t.get}</Button>
+        <Output result={current}>
+          {now && <p className="weather-now">{`${Math.round(now.temperature)}°  ${now.conditionDescription}`}</p>}
+          <WeatherMark attribution={current?.value?.attribution} />
+        </Output>
+      </Card>
+      <Card method="weather.hourly" note={t.hourlyNote}>
+        <Button result={hourly} onClick={() => readHourly(async () => fp.weather.hourly(await point(), { hours: 6 }))}>{t.get}</Button>
+        <Output result={hourly}>
+          <WeatherMark attribution={hourly?.value?.attribution} />
+        </Output>
+      </Card>
+      <Card method="weather.daily" note={t.dailyNote}>
+        <Button result={daily} onClick={() => readDaily(async () => fp.weather.daily(await point(), { days: 3 }))}>{t.get}</Button>
+        <Output result={daily}>
+          <WeatherMark attribution={daily?.value?.attribution} />
+        </Output>
+      </Card>
+    </Section>
+  );
+}
+
 // MARK: every method
 
 /// The SDK's own list, so a method a newer Fish Pocket adds shows up here too.
 function Methods() {
-  const methods = Object.entries(fp).flatMap(([module, value]) =>
-    value && typeof value === 'object'
-      ? Object.entries(value).filter(([, member]) => typeof member === 'function').map(([name]) => `${module}.${name}`)
-      : [],
-  );
+  const names = (object, prefix) =>
+    Object.entries(object).flatMap(([name, value]) =>
+      typeof value === 'function' ? (prefix ? [`${prefix}${name}`] : []) : value && typeof value === 'object' ? names(value, `${prefix}${name}.`) : [],
+    );
+  const methods = names(fp, '');
   return (
     <Section title={t.sections.all} note={t.allNote}>
       <ul className="methods">

@@ -105,6 +105,7 @@ final class NodeEngine: ObservableObject {
         // 同样要在引擎起来之前登记。
         AlarmProvider.install()
         WeatherProvider.install()
+        MusicCatalogProvider.install()
         // 浏览器能力驱动的是工作台里那个 WKWebView，也在 Swift 侧。
         BrowserAgent.install()
         // 通话里的 `end-call`：挂断的是 Swift 侧的 VoiceCall。

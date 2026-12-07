@@ -1,3 +1,4 @@
+import MusicKit
 import SwiftUI
 import WebKit
 
@@ -150,6 +151,12 @@ struct MiniAppScreen: View {
         .cardSheet(item: Bindable(page).ask) { ask in
             MiniAppPermissionCard(ask: ask) { page.ask = nil }
         }
+        .musicSubscriptionOffer(isPresented: Bindable(page).musicOffer, options: MusicOffer.options) { error in
+            if let error { page.report(error.localizedDescription) }
+        }
+        .onChange(of: page.musicOffer) { _, shown in
+            if !shown { page.musicOfferDismissed() }
+        }
     }
 
     /// In place of the app: it needs a newer Fish Pocket.
@@ -215,6 +222,9 @@ final class MiniAppPage {
     private(set) var errors: [String] = []
     /// A capability the app wants, on the card until the user answers.
     var ask: MiniAppPermissionAsk?
+    /// Apple Music's subscription offer (`fishpocket.music.subscribe`), up until closed.
+    var musicOffer = false
+    @ObservationIgnored var musicOfferClosed: (() -> Void)?
     @ObservationIgnored weak var webView: WKWebView?
 
     func report(_ message: String) {

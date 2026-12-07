@@ -512,37 +512,37 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lets the agent find songs and playlists in your music library and control playback when you ask. To answer you, the names of songs and playlists are sent with the conversation to the model provider you chose."
+            "value" : "Lets the agent and the Mini Apps you allow find songs, play them and control playback in your music library and Apple Music. To answer you, the agent sends the names of songs and playlists with the conversation to the model provider you chose."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "让智能体按你的要求在音乐资料库里找歌和歌单，并控制播放。为回答你的问题，歌曲和歌单的名称会随对话发送给你选择的模型服务商。"
+            "value" : "让智能体和你允许的 Mini App 在你的音乐资料库和 Apple Music 里找歌、播放和控制播放。智能体为回答你的问题，会把歌曲和歌单的名称随对话发送给你选择的模型服务商。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "讓 AI 代理依你的要求在音樂資料庫裡找歌曲和播放列表，並控制播放。為回答你的問題，歌曲和播放列表的名稱會隨對話傳送給你選擇的模型服務供應商。"
+            "value" : "讓 AI 代理和你允許的 Mini App 在你的音樂資料庫和 Apple Music 裡找歌曲、播放並控制播放。為回答你的問題，AI 代理會把歌曲和播放列表的名稱隨對話傳送給你選擇的模型服務供應商。"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permite que el agente busque canciones y listas en tu biblioteca de música y controle la reproducción cuando se lo pides. Para responderte, los nombres de las canciones y las listas se envían con la conversación al proveedor de modelos que hayas elegido."
+            "value" : "Permite que el agente y las Mini Apps que autorices busquen canciones, las reproduzcan y controlen la reproducción en tu biblioteca de música y en Apple Music. Para responderte, el agente envía los nombres de las canciones y las listas con la conversación al proveedor de modelos que hayas elegido."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "リクエストに応じて、エージェントがミュージックライブラリから曲やプレイリストを探し、再生を操作します。質問に答えるため、曲やプレイリストの名前は会話と一緒に、選択したモデルプロバイダへ送信されます。"
+            "value" : "エージェントと許可したミニアプリが、ミュージックライブラリや Apple Music で曲を探して再生し、再生を操作できるようにします。質問に答えるため、エージェントは曲やプレイリストの名前を会話と一緒に、選択したモデルプロバイダへ送信します。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "요청하면 에이전트가 음악 보관함에서 노래와 플레이리스트를 찾고 재생을 제어해요. 질문에 답하기 위해 노래와 플레이리스트 이름이 대화와 함께 선택한 모델 제공업체로 전송돼요."
+            "value" : "에이전트와 허용한 미니 앱이 음악 보관함과 Apple Music에서 노래를 찾고 재생하며 재생을 제어할 수 있어요. 질문에 답하기 위해 에이전트는 노래와 플레이리스트 이름을 대화와 함께 선택한 모델 제공업체로 전송해요."
           }
         }
       }
