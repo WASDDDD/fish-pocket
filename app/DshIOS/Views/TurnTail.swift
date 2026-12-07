@@ -63,7 +63,10 @@ struct TurnMenu: ViewModifier {
         }
         if !closing.isEmpty {
             let kind: ContentReports.Kind = switch bot { case nil: .chat; case .bot?: .bot; case .room?: .group }
-            ContentReportButton { ContentReports.Subject(kind: kind, text: closing) }
+            // The provider and model the turn ran on, as its usage names them, so a report says
+            // what made it (a picture's report already does).
+            let model = info?.usage?.routes.joined(separator: ", ").nonEmpty
+            ContentReportButton { ContentReports.Subject(kind: kind, text: closing, model: model) }
         }
         if let usage {
             Section(info?.closingTime.map { TimelineFormat.clock($0) } ?? "") {
