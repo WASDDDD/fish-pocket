@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import './style.css';
 import { t } from './i18n.js';
+import { useSaved } from './saved.js';
 
 const KEY = 'pomodoro.v1';
 const MODES = ['focus', 'short', 'long'];
@@ -11,11 +12,8 @@ const todayKey = () => new Date().toDateString();
 
 /// Everything is kept as it changes: the user may leave at any moment. A running timer is kept as
 /// the time it ends, so it is right again after the page was closed or put away.
-function load() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(KEY));
-    if (saved && saved.lengths) return saved;
-  } catch {}
+function read(saved) {
+  if (saved && saved.lengths) return saved;
   return { lengths: DEFAULTS, mode: 'focus', endsAt: null, left: DEFAULTS.focus * 60, streak: 0, day: todayKey(), done: 0 };
 }
 
@@ -47,7 +45,11 @@ function chime() {
 }
 
 export default function App() {
-  const [state, setState] = useState(load);
+  const [state, setState, ready] = useSaved(KEY, read);
+  return ready ? <Timer state={state} setState={setState} /> : null;
+}
+
+function Timer({ state, setState }) {
   const [now, setNow] = useState(Date.now());
   const [message, setMessage] = useState('');
   const [tuning, setTuning] = useState(false);
@@ -59,10 +61,6 @@ export default function App() {
   const total = state.lengths[state.mode] * 60;
   const left = running ? Math.max(0, Math.ceil((state.endsAt - now) / 1000)) : state.left;
   const progress = 1 - left / total;
-
-  useEffect(() => {
-    localStorage.setItem(KEY, JSON.stringify(state));
-  }, [state]);
 
   useEffect(() => {
     if (!running) return;

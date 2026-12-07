@@ -65,13 +65,25 @@ struct MiniAppScreen: View {
     /// The published copy is in place (made now the first time, or after the agent changed it).
     @State private var ready = false
     @State private var addingToHome = false
+    @State private var showing: Sheet?
+
+    private enum Sheet: String, Identifiable {
+        case sessions, permissions
+        var id: String { rawValue }
+    }
+
+    /// The app asks for a newer SDK than this Fish Pocket has: it is not run.
+    private var tooNew: Bool { !MiniAppSDK.supports(app.sdk) }
 
     var body: some View {
         NavigationStack {
             Group {
-                if ready { MiniAppWebView(page: page, app: app) } else { Color(uiColor: .systemBackground) }
+                if tooNew { updateNeeded }
+                else if ready { MiniAppWebView(page: page, app: app) } else { Color(uiColor: .systemBackground) }
             }
                 .task {
+                    MiniAppSDK.prepare()
+                    guard !tooNew else { page.loaded = true; return }
                     await MiniAppPublisher.shared.prepare(app, agentBusy: MiniAppPublisher.agentBusy)
                     ready = true
                 }
@@ -101,6 +113,8 @@ struct MiniAppScreen: View {
                         Menu {
                             Button("重新载入", systemImage: "arrow.clockwise") { page.reload() }
                             Button("让 Agent 修改", systemImage: "wand.and.stars") { MiniAppPresenter.askAgent(MiniAppPresenter.editDraft(app)) }
+                            Button("miniapp.sessions", systemImage: "bubble.left.and.bubble.right") { showing = .sessions }
+                            Button("miniapp.permissions", systemImage: "hand.raised") { showing = .permissions }
                             Button("添加到主屏幕", systemImage: "plus.square.on.square") { addingToHome = true }
                         } label: {
                             Image(systemName: "ellipsis")
@@ -112,6 +126,45 @@ struct MiniAppScreen: View {
                 }
         }
         .sheet(isPresented: $addingToHome) { AddToHomeScreenSheet(target: .miniApp(app)) }
+        .sheet(item: $showing) { sheet in
+            NavigationStack {
+                Group {
+                    switch sheet {
+                    case .sessions:
+                        MiniAppSessionsView(app: app) { next in
+                            showing = nil
+                            MiniAppPresenter.close(then: next)
+                        }
+                    case .permissions:
+                        MiniAppPermissionsView(app: app)
+                    }
+                }
+                .toolbar {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button { showing = nil } label: { Image(systemName: "xmark") }.accessibilityLabel("关闭")
+                    }
+                }
+            }
+        }
+        // The app's own question before it uses one of the phone's capabilities.
+        .cardSheet(item: Bindable(page).ask) { ask in
+            MiniAppPermissionCard(ask: ask) { page.ask = nil }
+        }
+    }
+
+    /// In place of the app: it needs a newer Fish Pocket.
+    private var updateNeeded: some View {
+        VStack(spacing: 14) {
+            MiniAppIcon(app, size: 76)
+            Text("需要更新 Fish Pocket").font(.title3.weight(.semibold))
+            Text("这个 Mini App 用到了新版 Fish Pocket 才有的功能（SDK \(app.sdk ?? "")），当前版本支持到 \(MiniAppSDK.version.description)。更新 App 后再打开。")
+                .font(.subheadline)
+                .foregroundStyle(Palette.secondary)
+                .multilineTextAlignment(.center)
+        }
+        .padding(32)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color(uiColor: .systemBackground))
     }
 
     private static var underBar: Bool {
@@ -160,6 +213,8 @@ final class MiniAppPage {
     var backdrop: Color?
     /// Every error since the page loaded, for the agent.
     private(set) var errors: [String] = []
+    /// A capability the app wants, on the card until the user answers.
+    var ask: MiniAppPermissionAsk?
     @ObservationIgnored weak var webView: WKWebView?
 
     func report(_ message: String) {
@@ -171,8 +226,16 @@ final class MiniAppPage {
     func reload() {
         errors = []
         error = nil
+        keepScreenOn(false)
         webView?.reload()
     }
+
+    /// `screen.keepOn`, until the page asks otherwise, reloads or closes.
+    func keepScreenOn(_ on: Bool) {
+        if on { ScreenAwake.hold(screenHolder) } else { ScreenAwake.release(screenHolder) }
+    }
+
+    @ObservationIgnored private let screenHolder = "miniapp-\(UUID().uuidString)"
 }
 
 /// The app's page in a web view of its own: its own storage, nothing of the user's sign-ins,
@@ -181,13 +244,18 @@ private struct MiniAppWebView: UIViewRepresentable {
     let page: MiniAppPage
     let app: MiniApp
 
-    func makeCoordinator() -> Coordinator { Coordinator(page: page, appId: app.id) }
+    func makeCoordinator() -> Coordinator { Coordinator(page: page, app: app) }
 
     func makeUIView(context: Context) -> WKWebView {
         let configuration = WKWebViewConfiguration()
         configuration.websiteDataStore = WKWebsiteDataStore(forIdentifier: app.dataStoreId)
         configuration.setURLSchemeHandler(MiniAppServer(app: app), forURLScheme: MiniAppServer.scheme)
         configuration.userContentController.add(context.coordinator.messages, name: MiniAppServer.messageName)
+        // The SDK's way in (`window.fishpocket`), and no position for frames inside the page: the
+        // page's own asks go through the app's card (the SDK), a frame's would go around it.
+        let bridge = context.coordinator.bridge
+        configuration.userContentController.addScriptMessageHandler(bridge, contentWorld: .page, name: MiniAppBridge.name)
+        configuration.userContentController.addUserScript(WKUserScript(source: Self.framesWithoutPosition, injectionTime: .atDocumentStart, forMainFrameOnly: false))
         configuration.allowsInlineMediaPlayback = true
         configuration.mediaTypesRequiringUserActionForPlayback = []
         let view = PageWebView(frame: .zero, configuration: configuration)
@@ -197,6 +265,9 @@ private struct MiniAppWebView: UIViewRepresentable {
         view.isInspectable = true
         #endif
         page.webView = view
+        bridge.page = page
+        bridge.webView = view
+        bridge.startWatching()
         context.coordinator.backdrop = view.observe(\.underPageBackgroundColor, options: [.initial, .new]) { [weak page] view, _ in
             MainActor.assumeIsolated { page?.backdrop = Color(uiColor: view.underPageBackgroundColor) }
         }
@@ -212,17 +283,28 @@ private struct MiniAppWebView: UIViewRepresentable {
 
     static func dismantleUIView(_ view: WKWebView, coordinator: Coordinator) {
         view.configuration.userContentController.removeScriptMessageHandler(forName: MiniAppServer.messageName)
+        view.configuration.userContentController.removeScriptMessageHandler(forName: MiniAppBridge.name, contentWorld: .page)
+        coordinator.bridge.stopWatching()
+        coordinator.messages.page?.keepScreenOn(false)
     }
+
+    /// In a frame inside the page, `navigator.geolocation` that always says no.
+    private static let framesWithoutPosition = """
+    if (window !== window.top && navigator.geolocation) { try { var no = function (ok, fail) { if (fail) fail({ code: 1, message: 'Not allowed in a frame', PERMISSION_DENIED: 1, POSITION_UNAVAILABLE: 2, TIMEOUT: 3 }); return 0; }; Object.defineProperty(navigator, 'geolocation', { value: { getCurrentPosition: no, watchPosition: no, clearWatch: function () {} } }); } catch (e) {} }
+    """
 
     final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
         let messages: Messages
-        let appId: String
+        let app: MiniApp
+        var appId: String { app.id }
+        let bridge: MiniAppBridge
         /// Follows the page's background for `MiniAppPage.backdrop`, while the web view lives.
         var backdrop: NSKeyValueObservation?
 
-        init(page: MiniAppPage, appId: String) {
+        init(page: MiniAppPage, app: MiniApp) {
             messages = Messages(page: page)
-            self.appId = appId
+            self.app = app
+            bridge = MiniAppBridge(.user(app))
         }
 
         /// The content controller keeps its handlers: this one holds the page weakly.
@@ -270,9 +352,33 @@ private struct MiniAppWebView: UIViewRepresentable {
             MainActor.assumeIsolated { messages.page?.report(error.localizedDescription) }
         }
 
-        // No camera or microphone in this version.
+        /// The camera and the microphone, for the page itself and an app that declared them, after
+        /// the app's card for each; nothing for a frame inside the page.
         func webView(_ webView: WKWebView, requestMediaCapturePermissionFor origin: WKSecurityOrigin, initiatedByFrame frame: WKFrameInfo, type: WKMediaCaptureType, decisionHandler: @escaping @MainActor (WKPermissionDecision) -> Void) {
-            decisionHandler(.deny)
+            let needs: [MiniAppPermission]
+            switch type {
+            case .camera: needs = [.camera]
+            case .microphone: needs = [.microphone]
+            case .cameraAndMicrophone: needs = [.camera, .microphone]
+            @unknown default: needs = []
+            }
+            guard !needs.isEmpty, frame.isMainFrame, origin.protocol == MiniAppServer.scheme, origin.host == appId,
+                  needs.allSatisfy({ app.permissions[$0.rawValue] != nil }) else {
+                return decisionHandler(.deny)
+            }
+            let page = messages.page
+            Task { @MainActor [app] in
+                decisionHandler(await MiniAppNative.allowCapture(needs, app: app, page: page) ? .grant : .deny)
+            }
+        }
+
+        /// Motion and orientation (`DeviceMotionEvent`), for the page itself, without a card: iOS
+        /// asks nothing of an app for the gyroscope either, and WebKit's own question would name
+        /// the page's address, not the app.
+        func webView(_ webView: WKWebView, requestDeviceOrientationAndMotionPermissionFor origin: WKSecurityOrigin, initiatedByFrame frame: WKFrameInfo, decisionHandler: @escaping @MainActor (WKPermissionDecision) -> Void) {
+            // WebKit passes an empty `origin` here for the app's own scheme; the frame's own origin is right.
+            let own = frame.isMainFrame && frame.securityOrigin.protocol == MiniAppServer.scheme && frame.securityOrigin.host == appId
+            decisionHandler(own ? .grant : .deny)
         }
 
         func webView(_ webView: WKWebView, runJavaScriptAlertPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping @MainActor () -> Void) {

@@ -118,6 +118,8 @@ struct NativeCapabilitySections: View {
                 Text(failure ?? "")
             }
 
+            if !compact { MiniAppGrantsSection() }
+
             if needsPermission, !compact {
                 Section {
                     NavigationLink { NativeAuditView() } label: {

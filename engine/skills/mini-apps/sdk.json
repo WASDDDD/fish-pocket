@@ -1,0 +1,30 @@
+{
+  "$comment": "The Mini App SDK (`window.fishpocket`): every method, the SDK version it came in, and the permission an app must declare to call it. The app reads this file (MiniAppSDK.swift), the checker reads it (scripts/check.mjs), the tests read it. Within a major version methods are only ever added, never changed or removed.",
+  "version": "1.0",
+  "methods": {
+    "storage.get": { "since": "1.0" },
+    "storage.set": { "since": "1.0" },
+    "storage.remove": { "since": "1.0" },
+    "storage.keys": { "since": "1.0" },
+    "storage.onChange": { "since": "1.0" },
+    "agent.run": { "since": "1.0", "kind": "agent" },
+    "agent.start": { "since": "1.0", "kind": "agent" },
+    "agent.sessions": { "since": "1.0", "kind": "agent" },
+    "agent.open": { "since": "1.0", "kind": "agent" },
+    "location.getCurrent": { "since": "1.0", "kind": "native", "permission": "location" },
+    "calendar.getEvents": { "since": "1.0", "kind": "native", "permission": "calendar" },
+    "calendar.addEvent": { "since": "1.0", "kind": "native" },
+    "camera.scanCode": { "since": "1.0", "kind": "native" },
+    "photos.save": { "since": "1.0", "kind": "native", "permission": "photos" },
+    "vibrate.short": { "since": "1.0", "kind": "native" },
+    "vibrate.long": { "since": "1.0", "kind": "native" },
+    "screen.keepOn": { "since": "1.0", "kind": "native" }
+  },
+  "web": {
+    "navigator.geolocation": { "permission": "location" },
+    "getUserMedia({video})": { "permission": "camera" },
+    "getUserMedia({audio})": { "permission": "microphone" },
+    "DeviceMotionEvent": {}
+  },
+  "permissions": ["location", "calendar", "camera", "microphone", "photos"]
+}

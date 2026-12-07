@@ -39,7 +39,7 @@ Agent 能用的命令和本机工具，按「调用最后落到哪里」分成�
 | `browser` | shell 命令 | 本机桥 → App 里的浏览器（`app/DshIOS/Browser`） | 本机桥 |
 | `desk-pet` | shell 命令 | 本机桥 → App 的桌宠（`DeskPetAgent`），皮肤和键盘由 App 画桌宠的那个渲染页先检查；Agent 用 `browser` 打开 `fishpet://preview/`（`DeskPetPreviewServer`），看 App 会画成什么样 | 本机桥 |
 
-还有第三种「我们注入的东西」，不在底层：**给 App 用的中层插件**，比如 `ios-call`、`ios-speech`、`ios-voice-message`、`fish-pocket`。它们是普通的 DSH 插件，给 App 开 HTTP 接口、给模型加提示或工具，由 App 来调用或画出来（见「上层」和「语音」两张子图）。
+还有第三种「我们注入的东西」，不在底层：**给 App 用的中层插件**，比如 `ios-call`、`ios-speech`、`ios-voice-message`、`ios-connectors`、`fish-pocket`。它们是普通的 DSH 插件，给 App 开 HTTP 接口、给模型加提示、工具或命令，由 App 来调用或画出来（见「上层」和「语音」两张子图）。`connectors` 命令就是这种：连接器列表是 App 从 DS Bot 读来交给 `ios-connectors` 的，命令只在会话里记一张卡片，连接在 App 的连接器页里做，所以它不进上表的底层。
 
 新加一项时先想它属于哪种：只是让某个命令能跑，放底层的内嵌运行时；要用 iOS 或 App 的能力，走本机桥（`native/ios-native` 加一项能力，需要界面的在 App 里实现）；是 App 的某个功能需要引擎配合，写成 `engine/plugins/ios-*` 插件。不管哪种，只要 Agent 能做的事变了，都要同步更新 `engine/skills/ios-environment`。
 
@@ -85,10 +85,10 @@ App 和官方网页版说的是同一套协议：普通调用是 `POST /api/<方
 
 ### Mini Apps
 
-Agent 按 `mini-apps` skill 在 `~/apps/<id>/` 写文件，App 把它发布成快照再打开。打开 Mini App 不需要引擎。
+Agent 按 `mini-apps` skill 在 `~/apps/<id>/` 写文件，App 把它发布成快照再打开。打开 Mini App 不需要引擎。页面经 SDK（`window.fishpocket`）读写自己的数据（就是应用文件夹里的 `.data`，Agent 也直接读写），给 Agent 发消息（会话在单独的工作区），用户允许后用本机能力。
 
 <p align="center">
-  <img src="assets/architecture/mini-apps.svg" width="100%" alt="Mini Apps：Agent 写开发版，App 发布成快照，由 MiniAppServer 提供给全屏页面；Agent 的浏览器看的是现编译的开发版">
+  <img src="assets/architecture/mini-apps.svg" width="100%" alt="Mini Apps：Agent 写开发版，App 发布成快照，由 MiniAppServer 提供给全屏页面；页面经 MiniAppBridge 读写应用数据、调 Agent、在用户允许后用本机能力">
 </p>
 
 ### 语音

@@ -167,6 +167,8 @@ Debug 构建共用一份编译缓存（`app/project.yml` 的 `configs: Debug`）
 
 写法上保持现在的风格：英文、短句、先说能不能用再说替代办法；「Commands that exist」之外的命令都会被当成不存在，所以新增命令一定要列进去。
 
+改正文随时可以，但新增、删除、改名 skill 或改 description 会让每个老会话多带一整份 skill 目录，动之前先看「模型上下文」一节。所有自带 skill 的 frontmatter 都要能按 YAML 解析：description 里不加引号写了「: 」，DSH 会只记一行日志就把整个 skill 跳过，模型根本看不到它（`test/ios-environment.test.mjs` 会查）。
+
 ## 回复里的公式
 
 公式先用 SwiftMath 排（同步，`Views/MathFormula.swift`），它排不了的交给 KaTeX（`Views/MathKaTeX.swift`）：带中文的、`\xrightarrow`、公式中间的 `\boxed`、`\overset`、`\underbrace` 等等。网页版所有公式都用 KaTeX，所以原生用同一个版本，排出来和网页版一样。
@@ -176,19 +178,24 @@ Debug 构建共用一份编译缓存（`app/project.yml` 的 `configs: Debug`）
 - 公式图平时按文字颜色染色显示。带自己颜色的（`\color`、`\colorbox`，以及 KaTeX 标红的不支持命令）一律交给 KaTeX，按原色显示，深色模式另画一份；彩色底框里没指定颜色的字，按底色深浅选深色或浅色墨水。
 - KaTeX 的文件在 `Math/KaTeX`，由 `scripts/build-katex.sh` 生成并提交。**升级 `@deepseek-ai/dsh` 后看一眼网页版用的 KaTeX 版本**（`dsh-web-frontend/dist/assets/vendor-*.js` 里的 `"0.x.y"`），变了就改脚本里的版本重跑，更新 `THIRD_PARTY_NOTICES.md`，再用 `-dshOpen timeline` 看一遍样例里的公式，iOS 17 也看（字体没加载完时 iOS 17 会漏画字符）。
 
-## 模型的工具列表：整个会话固定不变
+## 模型上下文：改工具、skill、提示之前先想缓存
 
-工具定义排在每次请求的最前面，中途哪怕增减一个，后面的整段对话都要按未命中价重读一遍。陪伴用户常常一个会话用很久，几十万 token 的历史断一次缓存，比工具定义本身贵得多。所以我们自己注入的东西照这三条做（DSH 和 DS Bot 自带的不动）：
+请求按前缀命中缓存。工具定义排在最前面，然后是系统提示，再往后是整段历史，skill 目录、加载过的 skill、我们加的提示和命令的输出都在历史里。前面哪一处变了，它后面的整段都要按未命中价重读；往历史里加的东西，以后每次请求都要带着。陪伴用户常常一个会话用很久，几十万 token 的历史断一次缓存，比改动本身贵得多。
+
+所以改我们自己注入、模型看得到的东西要谨慎：工具、skill、系统提示里补的文字、会话里加的提示、命令的输出都算。动手前先想清楚老会话升级后会怎样（DSH 和 DS Bot 自带的不动）：
 
 - **工具列表在会话里不变。**一个工具出不出现，只能看在会话里不会变的条件（设置开关、群聊、子智能体）。每轮都可能变的条件（通话中、这一轮从 IM 来）不决定出不出现，而是在调用时拒绝。
 - **本机能力走命令，不做成工具。**手机能力是 `bash` 里的 `device` 命令，浏览器是 `browser` 命令，模型从 skill 目录里的一句话知道有它们，用到时再看帮助。例外只有「模型做决定时必须看得到、否则会被别的工具抢走」的小能力，比如 `notify`（不然「20 分钟后提醒我」会被 `schedule_create` 抢走），它们常驻在列表里。见 `docs/action-catalog.md`。
 - **一次性的提示只加一次。**加进历史的东西以后每次请求都要带着，不要每轮重复加（比如通话提示）。
+- **系统提示里我们补的文字不随手改。**系统提示排在历史前面，我们在 `ios-host` 里改的生图说明（`image-gen-notes.mjs`）、给 Bot 的 `bot-care.mjs` 都在这里。改一个字，老会话升级后的下一次请求就整段重读。也不要让这些文字跟着每轮都会变的状态变。
+- **skill 的 description 一次写准。**每个 skill 的名字和 description 都在会话的 skill 目录里。加、删、改名一个 skill，或者改它的 description，DSH 不改历史里原来那份目录，而是在老会话的下一轮追加一整份新目录（全部 skill 的说明），以后每次请求都带着，改几次就多几份。所以这类改动攒到一起，description 不零碎地调。skill 的正文（`SKILL.md` 的正文和 `references/`）只在加载时读进历史，改它不影响老会话已有的内容，正常改就行。
+- **命令和工具的输出要短。**输出留在历史里，以后每轮都带着。只给模型下一步要用的，细节放进 `--help` 或 skill 的 `references/`。
 
-改工具描述、加减常驻工具都会让所有老会话断一次缓存，攒在同一个版本里改。
+改工具描述、加减常驻工具、改系统提示里的文字、增删 skill 或改它的 description，都攒在同一个版本里改。PR 说明和给用户的汇报里写明这次改动对老会话的缓存有什么影响。
 
 ## 浏览器能力
 
-Agent 通过 `bash` 里的 `browser` 命令操作工作台浏览器（用法在 `browser-cli` Skill），不是一个模型看得到的工具，原因见「模型的工具列表」一节。`browser` 有哪些动作、各要什么参数、给模型看的说明，全写在 `app/DshIOS/Browser/BrowserCatalog.swift` 一处：引擎按它生成定义（`describe`）和命令的帮助，原生层按它放行动作，参数也按它检查。
+Agent 通过 `bash` 里的 `browser` 命令操作工作台浏览器（用法在 `browser-cli` Skill），不是一个模型看得到的工具，原因见「模型上下文」一节。`browser` 有哪些动作、各要什么参数、给模型看的说明，全写在 `app/DshIOS/Browser/BrowserCatalog.swift` 一处：引擎按它生成定义（`describe`）和命令的帮助，原生层按它放行动作，参数也按它检查。
 
 - 加一个浏览器能力：在 `BrowserCatalog` 里登记动作和参数，在 `BrowserAgent.perform` 里接上实现（多数写在 `BrowserAbilities.swift`）。引擎的 `tools.mjs` 和 `caps_browser.m` 都不用改。
 - 返回值里带 `image: {data, mediaType}` 的，引擎会自动存成附件给模型看；会出图的动作在清单里标 `image`，引擎先确认模型能看图再执行。
@@ -200,19 +207,26 @@ Agent 通过 `bash` 里的 `browser` 命令操作工作台浏览器（用法在 
 
 用户在对话里让 Agent 做的小工具、小游戏。每个应用是 `~/apps/<id>/` 下的一个文件夹（引擎路径，磁盘上在 `EnginePaths.real("/home/dsh/apps")`），`app.json` 写名字、emoji 图标和颜色，入口是 `App.jsx`（React 组件）或 `index.html`。打开应用不需要引擎。
 
+**用户做的 Mini App 要一直能打开，存下的数据不能丢。**这是长期的约束：以后改 Mini App 的任何东西（加载方式、SDK、数据存放、运行时、示例换新），都要向前兼容，用户以前做的应用照旧能用，存下的数据照旧读得出来。SDK 在同一个大版本里只加方法，不改不删；`.data` 和应用文件夹里不是代码的东西（`.git` 等）只在用户删掉应用时才删。自带示例的旧数据尽量兼容，简单的就迁过去，但不保证。
+
+- **SDK**：页面里的 `window.fishpocket`（`MiniApps/SDK/miniapp-sdk.js`），`MiniAppServer` 把它注入每个页面，排在 import map 和错误上报之后。调用经 `fishpocket` 消息通道到 `MiniAppBridge`（`MiniAppSDK.swift`），只认主框架、本应用自己的 `fishapp://<id>`，参数和结果都以 JSON 文本传递。有哪些方法、哪个版本加的、要什么权限，只写在 `engine/skills/mini-apps/sdk.json` 一处，App、检查脚本、测试都读它。应用在 `app.json` 写 `"sdk": "1.0"`，App 版本不够时显示「需要更新」，不打开坏掉的页面。加方法：在 sdk.json 登记（`since` 写新版本号，`version` 升一个小版本），`miniapp-sdk.js` 和 `MiniAppBridge.handle` 接上，写进 `references/sdk.md`，再在示例「能力演示」（`MiniAppExamples/capabilities`，每个方法一张卡片，单独点着试）里加一张卡片，测试都会查；这个示例发出去以后再改，照下面「示例」一条升 `revision`。
+- **数据**：`fishpocket.storage` 存在 `~/apps/<id>/.data/<key>.json`，一个键一个文件，纯 JSON（`MiniAppData.swift`）。Agent 直接读写这些文件，就是读写应用的数据。页面开着时每秒看一次，别人改了就推给页面（`storage.onChange`），页面自己写的不回推。Agent 浏览器里用的是一份拷贝（临时目录的 `fishapp-preview`），用户的数据变了才重拷。发布版不带 `.data`（隐藏文件不进 `.build`）。
+- **调用 Agent**：`fishpocket.agent.run`、`start` 把话原样发给 Agent，不限内容和工具（`MiniAppAgent.swift`）。会话都开在一个单独的工作区（目录是 `/home/dsh/apps`，照 DS Bot 的做法），会话列表、待处理数里都不出现（`AppModel.workspaces` 滤掉了它，`allWorkspaces` 是全部），在应用 ··· 菜单的「会话」里看。哪个会话属于哪个应用记在 `mini-app-sessions.json`。消息末尾有一行注明来自哪个 Mini App、文件夹在哪；放在末尾，是因为 Agent 起好标题之前（那一轮失败了就一直是）会话标题取的是消息开头几个字，那应该是应用自己的话。删应用时它的会话归档。
+- **本机能力**：不管应用是谁做的，都要用户点头。`app.json` 的 `permissions` 声明并写理由；第一次调用时先出 App 自己的卡片（`MiniAppPermissionCard`：哪个应用、要什么、应用自己写的理由，注明 Fish Pocket 无法确认是否属实），用户允许后再走系统授权。每个应用的允许、拒绝记在 `mini-app-grants.json`，应用 ··· 菜单的「权限」和「本机能力」页里都能改。调用走 `DshNativeInvokeFromApp`，和 Agent 用同一张能力表、同样的写入策略，使用记录写明来源（「Mini App · 名字」）。添加日程永远打开系统编辑器；扫码是 App 自己的扫描页；网页自己的 `getUserMedia` 只给本应用的主框架，摄像头、麦克风各要各的声明和卡片，语音通话中不给麦克风；`navigator.geolocation` 换成走同一张卡片。存到相册（`photos.save`）要声明 `photos`，iOS 只问「添加照片」的权限，应用看不到相册，写入照本机能力「照片」的写入策略。振动和屏幕常亮不用权限，常亮和语音通话共用 `ScreenAwake`，页面关掉或刷新就恢复；陀螺仪这类运动传感器（`DeviceMotionEvent`）只给本应用的主框架，直接放行不问。选照片不用权限，`<input type="file">` 打开系统选择器，应用只拿到用户选的；加上 `capture` 直接打开系统相机拍一张，也不用权限。`camera.scanCode` 只读码不拍照，打开前先要 iOS 的相机权限（不出 App 的卡片）。
+
 - **开发版和发布版**：Agent 写的文件是开发版；用户打开的是发布版，即应用文件夹里的 `.build`：所有文件的完整快照，JSX、TS 已经编译好，打开时不编译、不依赖系统会清理的缓存。发布在 Agent 一轮结束（会话列表里不再有运行中的会话）、读应用列表、第一次打开时进行（`MiniAppPublisher.swift`），按文件的路径、大小、修改时间判断是否过期；有 Agent 在跑时，打开的是上一次发布的版本，不会打开改到一半的应用。上一版留在 `.build-previous`。
 - **加载**：`app/DshIOS/MiniApps/MiniAppServer.swift` 用自定义协议 `fishapp://<id>/` 提供文件，只给本应用文件夹里的东西；用户那边提供发布版，Agent 浏览器那边提供开发版、返回时用 Sucrase（JavaScriptCore 里跑，没有 JIT，所以只在创作时编译）编译；页面开头注入 import map（`react` 等指向内置的 React）和错误上报脚本。
-- **隔离**：每个应用一个独立的 `WKWebsiteDataStore`（按 id 派生），删应用时一起删；能联网，但用内容规则拦掉 localhost、127.x 等本机地址；不开放相机、麦克风等本机能力。
+- **隔离**：每个应用一个独立的 `WKWebsiteDataStore`（按 id 派生），删应用时一起删；能联网，但用内容规则拦掉 localhost、127.x 等本机地址；本机能力只经 SDK 按上面「本机能力」一条开放。
 - **入口**：「探索」页「创作」一组的「Mini Apps」（iOS 17 的 iPad 侧边栏是「Mini Apps」一行，点开是弹出页）、聊天里单独一行的 `[名字](fishapp://<id>)` 链接会显示成卡片、`fishpocket://app/<id>` 链接（旧的 `dsh://app/<id>` 也认）、「Mini Apps」小组件（`app/LiveActivity/MiniAppsWidget.swift`）、快捷指令里的「打开 Mini App」（见「快捷指令和 Siri」）。
 - **放到主屏幕**：Mini App 和网页版的「添加到主屏幕」只给两种方式（`AddToHomeScreenSheet`）：小组件（「Mini Apps」「网页版」）、快捷指令（「打开 Mini App」「打开网页版」）。两种都直接进 App，不经过网页，但 App 没法替用户建好，只能写明步骤。以后加别的可放到主屏幕的东西，这两种都要有。原来的第三种 Safari 图标（`HomeScreenShortcut`，每次点开都要先加载官网的 `/add-to-home/` 页面）已经从界面上隐藏，代码留着；用户以前加到桌面的这种图标要一直能用，所以官网的 `/add-to-home/` 页面、它跳回 App 的链接（含 `scheme=dsh`）都不能动。
 - **叫法**：界面上叫 Mini App。探索页的那一行、页面标题、小组件这类指一整组的地方用复数 Mini Apps，指其中一个时用单数 Mini App（「删除 Mini App」「3 个 Mini App」）。简体、繁体中文都直接写英文，不译成「小工具」「應用」：繁体里「小工具」是系统对小组件的叫法，「应用」又会让人以为是我们提供的 App；其他语言用各自的写法（Miniapps、ミニアプリ、미니 앱）。替用户写好、发给 Agent 的话（「帮我做一个记账小工具」）照口语写，不受这条限制。
 - **图标**：默认是 `app.json` 里的 emoji 配底色；文件夹里有 `icon.png`（方形、铺满、不带圆角）时用它。小组件读不到应用文件夹，主 App 写 `mini-apps.json` 时把图标一起拷进 App Group 的 `mini-app-icons/`。示例的图标是 `icon.svg` 画的，改了要重新导出同目录的 `icon.png`（360 像素）。
 - **全屏页的顶栏**：iOS 26 起网页一直铺到系统的透明顶栏下面，滚上去的内容由系统虚化（`MiniAppScreen.swift` 的 `PageWebView`）；页面仍从顶栏下方开始排，`100dvh` 是顶栏以下的高度，顶栏后面是页面自己的底色。更早的系统顶栏是实底的，网页不铺上去。
-- **示例**：自带的几个示例（`MiniAppExamples`）在页面上单独放在「示例」一节，和用户自己做的分开，标题下一行小字「可能随版本更新或下架」；哪些是示例记在 UserDefaults 里，不写进应用文件夹。示例只在第一次拷进 `~/apps`，之后改了示例，老用户手里还是旧的：所以重做一个示例时，把它上一版三个源文件的指纹加进 `MiniAppExamples.shipped`，`revision` 加 1，没被改过的旧拷贝会换成新版，用户或 Agent 改过的不动。示例存的数据不会清，新版要读得了旧版存下的格式。小组件和快捷指令读 App Group 里的 `mini-apps.json`，主 App 每次读应用列表时写它。
+- **示例**：自带的几个示例（`MiniAppExamples`）在页面上单独放在「示例」一节，和用户自己做的分开，标题下一行小字「可能随版本更新或下架」；哪些是示例记在 UserDefaults 里，不写进应用文件夹。示例只在第一次拷进 `~/apps`，之后改了示例，老用户手里还是旧的：所以重做一个示例时，把它上一版三个源文件的指纹加进 `MiniAppExamples.shipped`，`revision` 加 1，没被改过的旧拷贝会换成新版，用户或 Agent 改过的不动。示例存的数据不会清，新版要读得了旧版存下的格式。换新时整个文件夹被替换，旧文件夹里的隐藏文件（`.data`、`.git`）先拷进新文件夹（`keepHidden`），拷不过去就不换。示例的数据用 `fishpocket.storage` 存（各自的 `saved.js`），第一次打开时把旧版存在 localStorage 里的搬过去。小组件和快捷指令读 App Group 里的 `mini-apps.json`，主 App 每次读应用列表时写它。
 - **示例的音效**：游戏和类似游戏的示例（有得分、连续纪录、通关庆祝这类反馈的，比如水果翻翻、习惯打卡）必须带音效；纯工具（日记）不加，用户另外要求的除外（倒数日就是）。音效用 Web Audio 现场合成，写在示例自己的 `sound.js` 里，不放音频文件：`navigator.audioSession.type = 'ambient'`，和用户正在放的音乐混在一起、跟随静音键；WebKit 只在点按时才放声音，所以每次点按都唤醒一下 `AudioContext`；页面上留一个关音效的按钮，开关存在示例自己的 `localStorage` 里。新做或重做一个示例时照这条判断要不要加。
-- **Agent 的浏览器**也能打开 `fishapp://<id>/`，看到的是开发版（现编译、结果放缓存），Agent 用它截图自查；那里的存储是浏览器的，不是用户那份。
+- **Agent 的浏览器**也能打开 `fishapp://<id>/`，看到的是开发版（现编译、结果放缓存），Agent 用它截图自查；那里的 localStorage 是浏览器的，`fishpocket.storage` 用的是用户数据的拷贝，调 Agent 和本机能力会报 `unavailable`。
 - **运行时**：`app/DshIOS/MiniApps/Runtime` 是 `scripts/build-mini-app-runtime.sh` 打出来的 React 18 和 Sucrase，提交进仓库，平时不用跑。升级版本时改脚本里的版本号重跑，并更新 `THIRD_PARTY_NOTICES.md`。
-- **skill**：`engine/skills/mini-apps/SKILL.md` 告诉 Agent 格式和限制，`scripts/check.mjs` 是给 Agent 自查用的检查脚本（`engine/test/mini-apps.test.mjs` 测它）。改了内置的库、能用的能力、文件格式或入口，同一个提交里更新这份 skill。
+- **skill**：`engine/skills/mini-apps/SKILL.md` 告诉 Agent 格式和限制，SDK 的细节在 `references/sdk.md`，`scripts/check.mjs` 是给 Agent 自查用的检查脚本，也按 sdk.json 查 SDK 的用法和权限声明（`engine/test/mini-apps.test.mjs` 测它）。改了内置的库、能用的能力、文件格式或入口，同一个提交里更新这份 skill。
 
 ## 手表 App
 
@@ -354,7 +368,7 @@ Bot 没有照片时显示的角色是 App 自己画的，形状和动作都写�
 
 AI 可以像微信那样回一条语音：对话里是一个语音气泡，点了才念。引擎不出声音，插件 `engine/plugins/ios-voice-message` 只提供 `send_voice_message` 工具（参数是要念的文字，发完这一轮就结束）；App 把这个工具调用画成气泡（`VoiceMessageBubble`），点的时候合成、播放（`Models/VoiceMessages.swift`）。
 
-- **在哪能发由用户定，什么时候发由 AI 定**：探索 → 模型设置 → 朗读和语音消息（和朗读同一页，在朗读的设置下面），会话和 Bot 聊天各一个开关，Bot 默认开、会话默认关（会话里多是干活）。下面那段「什么时候发」是给 AI 的规则，用户可以改，默认写的是闲聊时偶尔发、干活不发、用户要就发。App 连上引擎、开关或规则变了、Bot 列表变了、合成服务变了时，把这些发给插件，插件存在 `$DSH_IOS_DATA/voice-message.json`，引擎重启后照旧。开关关着的地方工具根本不出现，模型看不到；开着的地方它在整个会话里一直在（见「模型的工具列表」）。
+- **在哪能发由用户定，什么时候发由 AI 定**：探索 → 模型设置 → 朗读和语音消息（和朗读同一页，在朗读的设置下面），会话和 Bot 聊天各一个开关，Bot 默认开、会话默认关（会话里多是干活）。下面那段「什么时候发」是给 AI 的规则，用户可以改，默认写的是闲聊时偶尔发、干活不发、用户要就发。App 连上引擎、开关或规则变了、Bot 列表变了、合成服务变了时，把这些发给插件，插件存在 `$DSH_IOS_DATA/voice-message.json`，引擎重启后照旧。开关关着的地方工具根本不出现，模型看不到；开着的地方它在整个会话里一直在（见「模型上下文」）。
 - **永远不发的地方**：群聊（成员的话从 ds-bot 的群聊账本读，工具调用不在里面）、子智能体，以及没有可用合成服务时，这几处工具不出现。语音通话中、IM 渠道（微信、Telegram 等）发来的消息开的那一轮（ds-bot 只往回转文字），工具照样在列表里，调用时拒绝并让模型改用文字：这两个条件每轮都可能变，让工具跟着出现、消失会打断缓存。
 - **合成和朗读用同一家**：用户在「朗读和语音消息」页选的服务（`VoicePreferences.readingSource`，`SynthesisVoice.chosen` 直接取 `reading`），同一个 Bot 念回复和发语音是同一个声音。火山用通话的声音，接入方式（自己的 Key 或 Fish Pocket 账号）和通话共用；DeepSeek 用朗读的声音。选的那家没接好就算没有可用合成服务，不改用另一家；一家失败就报错，不换另一家重念：同一个对话里声音突然变了很割裂。
 - **声音跟着 Bot 和会话走**：用的是这个 Bot 或会话在「声音」页里单独选的通话声音（火山）或朗读声音（DeepSeek），没选才用全局的（`VoiceChoices`）。缓存按声音区分，改了声音会重新合成。
@@ -379,6 +393,7 @@ iOS 18 起，iPhone、iPhone Duo、iPad 共用一套系统 `TabView`，样式是
 - **iPhone 只支持竖屏**（`app/project.yml` 的 `UISupportedInterfaceOrientations`，iPad 四个方向照旧）。大屏 iPhone 横屏时会话 Tab 是分栏，会话页旁边的工作台在 iOS 26 起用的是系统的 inspector；切到别的 Tab 再转回竖屏，后台那个 inspector 在系统的转屏动画里被重排，App 闪退（`UISplitViewController internal inconsistency: unexpected column dimension for resizing`，栈里没有我们的代码）。横屏用得少，所以直接不支持。Duo 展开时系统不理会方向锁，照样会转，走长一点的路径（开过工作台、切过 Bot Tab、回过主屏）再转屏同样闪退，所以 Duo 上完全不用 inspector，工作台在会话旁边自己占一栏（`WorkbenchBeside` 的 `inspector`，和 iOS 26 以前的 iPad 同一套）。iPad 转屏、拖窄窗口按同样的长路径实测不会触发。不要再把 iPhone 横屏打开，要开先解决这个闪退。
 - **从一条会话换到另一条，导航栈不动，只换页里的内容。**会话 Tab 窄屏时推入的是固定的一页（`DrawerView.Route.conversation`），显示的是 `MainView.pushedSession`；在会话里点「新会话」（或分叉、从通知打开别的会话）只改 `pushedSession`，返回仍回到列表（`MainView.showInTabs`）。动导航栈的几种做法都试过，都不行：每条会话一页、把 `[旧会话]` 原地换成 `[新会话]`，真机上（iPhone 14 Pro Max、iOS 27.2.1）有时不重画，旧页面一直留着，像点了没反应；先推入新会话、再去掉下面的旧会话，去掉时系统会播一次返回动画，新页面闪出去又回来，不带动画则新页面被重建、空白一下；把下面那页换成列表的替身、返回后再清掉，清的那一步系统的栈没跟上，之后返回会落到空白页。会话页在会话已在列表里时，出现前就同步接上会话（`ConversationView.hold`），所以原地换内容时不会先空白一帧。
 - **会话 Tab**：窄屏是列表，点开会话推入新页面；宽屏是列表和会话并排的分栏（`sessionsSplit`），没有选中时自动开一个空白会话，和旧分栏一样。这层分栏照旧分栏的规矩：列宽固定、从 27.1 起保留系统侧栏按钮（`systemSidebarButton`，否则 Duo 会卡死）、Duo 半开时避开折痕（`PastTheFold`）。
+- **iPadOS 26 起，窗口从宽转回窄时，系统会清空新建的窄屏导航栈的路径。**会话 Tab、Bot Tab 宽时是分栏，窄时是导航栈；台前调度的窄窗口转到横屏再转回竖屏，系统新建窄屏的栈，在推入的会话或 Bot 聊天显示出来之前就把路径清空了。原先 `onChange(of: sessionsPath)` 把它当成用户返回，打开的会话连同上面弹着的卡片都没了。iPadOS 18 的分屏、拖窗口变窄、Duo 开合不会这样。`settle` 变窄时记下哪个栈推着页面（`NarrowedStacks`），页面显示出来之前路径被清空就放回去，显示过之后的清空才算用户返回。宽屏时分栏自己开的空白会话（`splitOpened`）变窄时回到列表，不推入。以后在 Tab 里再放「宽是分栏、窄是栈」的页面，也照这样处理，并在 iPadOS 26、27 上验证：窄窗口里点开一页，转横屏再转回。
 - **新增一个全局入口**（像插件、连接器、操控手机、远程控制、网页版这类），要同时加到 `ExploreTabView` 和 `DrawerView` 侧边栏的那几行里：后者是 iOS 17 上 iPad 的入口，漏了 iOS 17 的 iPad 用户就找不到。
 - **文案和给模型的说明里写入口位置时**，写成「探索 → …（iOS 17 的 iPad 上在侧边栏）」。原生拒绝消息（`native/ios-native`）和 ios-environment skill 里用的是英文 "the app's Explore tab (in the sidebar on an iPad before iOS 18)"。
 - **iPhone Duo 开合时 Tab 界面按尺寸重建**（`tabLayout` 上的 `.id(ThisDevice.isDuo ? layoutWidth : nil)`）。Duo 展开后，右侧那一列同时放 Tab 栏和导航栏按钮，系统只在 Tab 界面创建时安排这一列：合着启动、再展开，会话一侧的新会话和工作台按钮会丢。重建不丢状态，因为 Tab、各 Tab 的导航路径、当前会话和哪些会话开着工作台都存在外层：开着的工作台记在 `OpenWorkbenches`，重建出来的会话页按它重新打开，再按工作台的规则重新判断放在旁边还是弹出；关着的不会被打开。

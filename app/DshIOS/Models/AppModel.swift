@@ -120,7 +120,14 @@ final class AppModel {
     /// between visits as remote ones are. A new engine generation starts with none.
     @ObservationIgnored private(set) lazy var localSessions = SessionKeeper<SessionModel>()
 
-    private(set) var workspaces: [Workspace] = []
+    /// Every workspace the engine has, the Mini Apps one included.
+    private(set) var allWorkspaces: [Workspace] = []
+    /// The workspaces the user works in: all but the one Mini Apps' sessions go to (`MiniAppAgent`),
+    /// which an app's ··· menu lists instead.
+    var workspaces: [Workspace] {
+        guard let hidden = MiniAppAgent.shared.workspaceId else { return allWorkspaces }
+        return allWorkspaces.filter { $0.id != hidden }
+    }
     private(set) var pinned: [String] = []
     private(set) var archived: Set<String> = []
     private(set) var sessions: [String: SessionSummary] = [:]
@@ -276,8 +283,10 @@ final class AppModel {
                 await FishPocketImageGen.sync(in: settings)
             }
             botTeam.start()
+            MiniAppAgent.shared.attach(self)
             followChatApps()
             VoiceMessageSync.shared.attach(self)
+            ConnectorsSync.shared.attach(self)
             // Off screen the list keeps following the engine's events; the keeper only needs to
             // hear what is running now and then.
             BackgroundKeeper.shared.attach { [weak self] in self?.reportRunning() }
@@ -299,7 +308,7 @@ final class AppModel {
         if let workspace {
             members = workspace.sessionIds.compactMap { listed[$0] }
         } else {
-            let grouped = Set(workspaces.flatMap(\.sessionIds))
+            let grouped = Set(allWorkspaces.flatMap(\.sessionIds))
             members = listed.values.filter { !grouped.contains($0.id) }
         }
         // The Bot team's sessions (its Bots' chats, the groups and their members' hidden
@@ -783,20 +792,20 @@ final class AppModel {
     private func apply(_ frame: JSON) {
         switch frame["type"].string {
         case "baseline", "replace":
-            workspaces = frame["value"]["items"].array.map(Workspace.init)
+            allWorkspaces = frame["value"]["items"].array.map(Workspace.init)
             let before = archived
             archived = Set(frame["value"]["archivedSessionIds"].array.compactMap(\.string))
             BrowserModel.releasePages(of: archived.subtracting(before))
             pinned = frame["value"]["pinnedSessionIds"].array.compactMap(\.string)
         case "upsert":
             let workspace = Workspace(frame["workspace"])
-            if let index = workspaces.firstIndex(where: { $0.id == workspace.id }) { workspaces[index] = workspace }
-            else { workspaces.append(workspace) }
+            if let index = allWorkspaces.firstIndex(where: { $0.id == workspace.id }) { allWorkspaces[index] = workspace }
+            else { allWorkspaces.append(workspace) }
         case "remove":
-            workspaces.removeAll { $0.id == frame["workspaceId"].string }
+            allWorkspaces.removeAll { $0.id == frame["workspaceId"].string }
         case "order":
             let order = frame["workspaceIds"].array.compactMap(\.string)
-            workspaces.sort { (order.firstIndex(of: $0.id) ?? .max) < (order.firstIndex(of: $1.id) ?? .max) }
+            allWorkspaces.sort { (order.firstIndex(of: $0.id) ?? .max) < (order.firstIndex(of: $1.id) ?? .max) }
         case "archived":
             let before = archived
             archived = Set(frame["archivedSessionIds"].array.compactMap(\.string))
