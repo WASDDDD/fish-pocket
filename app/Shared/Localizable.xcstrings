@@ -44221,36 +44221,42 @@
         }
       }
     },
-    "全国心理援助热线 12356，反诈专线 96110，紧急情况拨 110、120。" : {
+    "全国心理援助热线 %@，反诈专线 %@，紧急情况拨 %@、%@。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In mainland China: mental health helpline 12356, anti-fraud line 96110, and 110 or 120 in an emergency."
+            "value" : "In mainland China: mental health helpline %1$@, anti-fraud line %2$@, and %3$@ or %4$@ in an emergency."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En China continental: línea de apoyo psicológico 12356, línea antifraude 96110 y, en caso de emergencia, 110 o 120."
+            "value" : "En China continental: línea de apoyo psicológico %1$@, línea antifraude %2$@ y, en caso de emergencia, %3$@ o %4$@."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "中国本土：心の相談ホットライン 12356、詐欺相談 96110、緊急時は 110・120。"
+            "value" : "中国本土：心の相談ホットライン %1$@、詐欺相談 %2$@、緊急時は %3$@・%4$@。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "중국 본토: 심리 상담 핫라인 12356, 사기 신고 96110, 긴급 상황에는 110, 120."
+            "value" : "중국 본토: 심리 상담 핫라인 %1$@, 사기 신고 %2$@, 긴급 상황에는 %3$@, %4$@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全国心理援助热线 %1$@，反诈专线 %2$@，紧急情况拨 %3$@、%4$@。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "全國心理援助熱線 12356，反詐專線 96110，緊急情況撥 110、120。"
+            "value" : "全國心理援助熱線 %1$@，反詐專線 %2$@，緊急情況撥 %3$@、%4$@。"
           }
         }
       }

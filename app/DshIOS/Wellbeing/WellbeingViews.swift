@@ -172,7 +172,7 @@ private struct BotNoticeContent: View {
                 point("sparkles", "它是 AI，不是真人", "Bot 的文字、语音消息和通话都由 AI 生成。它会犯错，说的话不一定对。")
                 point("person.2", "别让它代替身边的人", "有心事也和家人朋友说说。连续使用 2 小时，或聊得很久、很晚时，App 会提醒你休息。")
                 point("banknote", "钱和大事自己拿主意", "不要因为 Bot 的话转账、借钱或投资；看病、法律上的事请找专业人士。")
-                point("phone", "难受的时候，打个电话", "全国心理援助热线 12356，反诈专线 96110，紧急情况拨 110、120。")
+                point("phone", "难受的时候，打个电话", "全国心理援助热线 \(HelpLine.mentalHealth.number)，反诈专线 \(HelpLine.antiFraud.number)，紧急情况拨 \(HelpLine.police.number)、\(HelpLine.ambulance.number)。")
             }
         }
     }
@@ -293,6 +293,8 @@ struct EmergencyContactPage: View {
 
 // MARK: - The help lines
 
+/// The numbers, in one place: the notice, 设置 → 安全使用 and the card over the composer all list
+/// them from here, in the order of `all`.
 struct HelpLine: Identifiable {
     let number: String
     let name: LocalizedStringKey
@@ -306,11 +308,13 @@ struct HelpLine: Identifiable {
     static let ambulance = HelpLine(number: "120", name: "急救", symbol: "cross.case")
     static let all = [mentalHealth, antiFraud, police, ambulance]
 
+    /// Those that fit what was said, in the same order as the list in Settings.
     static func lines(for help: Wellbeing.Help) -> [HelpLine] {
-        switch help {
-        case .crisis: [mentalHealth, ambulance, police]
+        let fitting: [HelpLine] = switch help {
+        case .crisis: [mentalHealth, police, ambulance]
         case .fraud: [antiFraud, police]
         }
+        return all.filter { line in fitting.contains { $0.id == line.id } }
     }
 }
 
