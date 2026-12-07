@@ -90,7 +90,9 @@ struct MinorModePage: View {
             }
             entry = ""
         }
-        .confirmationDialog("重置监护人密码？", isPresented: $askReset, titleVisibility: .visible) {
+        // An alert, not a confirmation dialog: from iOS 26 that is a popover on the button, without
+        // its 取消.
+        .alert("重置监护人密码？", isPresented: $askReset) {
             Button("申请重置") { wellbeing.requestReset() }
             Button("取消", role: .cancel) {}
         } message: {
@@ -161,7 +163,7 @@ struct MinorModePage: View {
                 Button("关闭未成年人模式", role: .destructive) { askOff = true }
             }
         }
-        .confirmationDialog("关闭未成年人模式？", isPresented: $askOff, titleVisibility: .visible) {
+        .alert("关闭未成年人模式？", isPresented: $askOff) {
             Button("关闭", role: .destructive) {
                 wellbeing.disableMinor()
                 unlocked = false

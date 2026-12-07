@@ -586,6 +586,17 @@ func clearFocusedSearchField() {
     field.text = ""
 }
 
+extension UIAlertController {
+    /// Alerts and action sheets don't take the app's accent, SwiftUI's `.alert` and
+    /// `.confirmationDialog` included: before iOS 26 their buttons come out the system blue. Ink,
+    /// for all of them, from launch. From iOS 26 the system draws plain capsules, left alone.
+    static func useInk() {
+        if #unavailable(iOS 26) {
+            UIView.appearance(whenContainedInInstancesOf: [UIAlertController.self]).tintColor = UIColor(named: "AccentColor")
+        }
+    }
+}
+
 extension UIResponder {
     /// The text view holding the keyboard, if one does (a multi-line SwiftUI field is one).
     @MainActor static var focusedTextView: UITextView? { focused as? UITextView }
