@@ -125,9 +125,9 @@ enum RenderedText {
                 } else {
                     add(inline(MarkdownCache.inline(text), body))
                 }
-            case .list(let items, let ordered):
+            case .list(let items):
                 for (index, item) in items.enumerated() {
-                    let mark = item.checked.map { $0 ? "☑︎" : "☐" } ?? (ordered ? "\(item.number ?? index + 1)." : "•")
+                    let mark = item.mark
                     let line = NSMutableAttributedString(string: mark + " ", attributes: [.font: body.font, .foregroundColor: secondary, drawnOnly: true])
                     line.append(inline(MarkdownCache.inline(item.text), body))
                     let markWidth = (mark + " " as NSString).size(withAttributes: [.font: body.font]).width

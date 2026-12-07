@@ -70,11 +70,11 @@ struct MarkdownView: View {
             } else {
                 flowing(text, .body, false, false, inline)
             }
-        case .list(let items, let ordered):
+        case .list(let items):
             VStack(alignment: .leading, spacing: 4) {
-                ForEach(Array(items.enumerated()), id: \.offset) { index, item in
+                ForEach(Array(items.enumerated()), id: \.offset) { _, item in
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        Text(item.checked.map { $0 ? "☑︎" : "☐" } ?? (ordered ? "\(item.number ?? index + 1)." : "•"))
+                        Text(item.mark)
                             .foregroundStyle(Palette.secondary)
                             .monospacedDigit()
                         flowing(item.text, .body, false, false, inline)
@@ -508,10 +508,11 @@ struct SidewaysScroll<Content: View>: View {
 }
 
 enum MarkdownBlock {
-    struct Item { var text: String; var indent: Int; var checked: Bool?; var number: Int? }
+    typealias Item = MarkdownList.Item
     case heading(Int, String)
     case paragraph(String)
-    case list([Item], ordered: Bool)
+    /// The items of a list and of the lists inside it, each with its depth and mark.
+    case list([Item])
     case quote(String)
     case code(String?, String)
     case table([[String]])
@@ -573,15 +574,14 @@ enum MarkdownBlock {
                     rows.append(cells(row))
                 }
                 blocks.append(.table(rows))
-            } else if let item = listItem(line) {
+            } else if let item = MarkdownList.item(line) {
                 flush()
-                var items = [item.item]
-                let ordered = item.ordered
-                while let next = lines.first, let more = listItem(next) {
+                var items = [item]
+                while let next = lines.first, let more = MarkdownList.item(next) {
                     lines = lines.dropFirst()
-                    items.append(more.item)
+                    items.append(more)
                 }
-                blocks.append(.list(items, ordered: ordered))
+                blocks.append(.list(MarkdownList.numbered(items)))
             } else if line.contains("!["), let pieces = splitImages(line) {
                 for piece in pieces {
                     if case .paragraph(let text) = piece { paragraph.append(text) } else { flush(); blocks.append(piece) }
@@ -627,27 +627,5 @@ enum MarkdownBlock {
         if parts.first == "" { parts.removeFirst() }
         if parts.last == "" { parts.removeLast() }
         return parts
-    }
-
-    private static func listItem(_ line: String) -> (item: Item, ordered: Bool)? {
-        let indent = line.prefix(while: { $0 == " " }).count / 2
-        let trimmed = line.trimmingCharacters(in: .whitespaces)
-        var rest: Substring
-        var ordered = false
-        var number: Int?
-        if trimmed.hasPrefix("- ") || trimmed.hasPrefix("* ") || trimmed.hasPrefix("+ ") {
-            rest = trimmed.dropFirst(2)
-        } else if let dot = trimmed.firstIndex(of: "."), trimmed[..<dot].allSatisfy(\.isNumber), !trimmed[..<dot].isEmpty,
-                  trimmed.index(after: dot) < trimmed.endIndex, trimmed[trimmed.index(after: dot)] == " " {
-            rest = trimmed[trimmed.index(dot, offsetBy: 2)...]
-            ordered = true
-            number = Int(trimmed[..<dot])
-        } else {
-            return nil
-        }
-        var checked: Bool?
-        if rest.hasPrefix("[ ] ") { checked = false; rest = rest.dropFirst(4) }
-        else if rest.hasPrefix("[x] ") || rest.hasPrefix("[X] ") { checked = true; rest = rest.dropFirst(4) }
-        return (Item(text: String(rest), indent: indent, checked: checked, number: number), ordered)
     }
 }
