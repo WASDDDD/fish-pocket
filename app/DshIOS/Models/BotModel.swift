@@ -248,6 +248,9 @@ final class BotModel {
     @ObservationIgnored private var liveKey: String?
     @ObservationIgnored private var followTask: Task<Void, Never>?
     @ObservationIgnored private var refreshTask: Task<Void, Never>?
+    /// Group names being checked (`checkGroupNames`); `checkNamesAgain`: the list changed meanwhile.
+    @ObservationIgnored private var checkingNames = false
+    @ObservationIgnored private var checkNamesAgain = false
     @ObservationIgnored private var listeners: [UUID: (String, JSON) -> Void] = [:]
 
     init(app: AppModel) {
@@ -743,6 +746,7 @@ final class BotModel {
                 ConnectorsSync.shared.sync()
                 // Minor mode keeps chat apps paused, however they were switched on.
                 MinorChats.shared.settle()
+                checkGroupNames()
             }
             if !value["activity"].isNull, activity != value["activity"].object { activity = value["activity"].object }
             if !value["work"].isNull, work != value["work"] { work = value["work"]; announceApprovals() }
@@ -758,6 +762,32 @@ final class BotModel {
             liveKey = nil
         } catch {
             // The engine is restarting or the connection dropped: the next pass reads again.
+        }
+    }
+
+    /// A group name a Bot gave with its tools, or one given on the web page, was not checked before
+    /// it was saved (`NameCheck`). Each one is checked once the list brings it; one that cannot be
+    /// used is taken off, so the group is named after its members again, and the user is told.
+    /// Bot names are not: the Bots are asked to change those themselves.
+    private func checkGroupNames() {
+        guard Edition.isMainland, FishPocketAPI.available else { return }
+        if checkingNames { checkNamesAgain = true; return }
+        checkingNames = true
+        Task {
+            repeat {
+                checkNamesAgain = false
+                let groups = rooms.map { (id: $0.id, name: $0.name, named: $0.named) }
+                var renamed = 0
+                for id in await NameCheck.shared.groupsToRename(groups) {
+                    // An empty name: ds-bot names the group after its members again.
+                    if (try? await call("update-room", ["id": .string(id), "name": ""])) != nil { renamed += 1 }
+                }
+                if renamed > 0 {
+                    app.showToast(String(localized: "群名不能用，已改回用成员的名字"), tone: .warning)
+                    await refreshState()
+                }
+            } while checkNamesAgain
+            checkingNames = false
         }
     }
 

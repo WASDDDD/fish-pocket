@@ -109544,6 +109544,40 @@
         }
       }
     },
+    "群名不能用，已改回用成员的名字" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A group name can't be used, so the group is named after its members again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un nombre de grupo no se puede usar, así que el grupo vuelve a llamarse como sus miembros."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "グループ名が使えないため、メンバーの名前に戻しました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그룹 이름을 사용할 수 없어 멤버 이름으로 되돌렸어요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "群組名稱不能用，已改回用成員的名字"
+          }
+        }
+      }
+    },
     "群名，不填就用成员的名字" : {
       "localizations" : {
         "en" : {
@@ -121510,6 +121544,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "這個套件沒有宣告組合套件，無法作為外掛安裝：%@"
+          }
+        }
+      }
+    },
+    "这个名字不能用，换一个吧" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This name can't be used. Try another one."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este nombre no se puede usar. Prueba con otro."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この名前は使えません。別の名前にしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 이름은 사용할 수 없어요. 다른 이름으로 바꿔 주세요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這個名字不能用，換一個吧"
           }
         }
       }
