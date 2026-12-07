@@ -517,6 +517,8 @@ iOS 17、18 上，弹出页（sheet、全屏页）里的 `ShareLink` 会从窗�
 - 主仓库的 `docs/assets/wechat-group.png`：README 的「交流群」一节引用它。
 - 官网 `fish-pocket-site` 的 `web/public/wechat-group.png`：中文页顶部「微信群」按钮弹出的大图和页脚都用它，合进官网的 `main` 就自动部署。
 
+社区入口每个版本只列一个：大陆版只有「微信交流群」，国际版只有「Discord 社区」（`SupportLink.all` 按 `Edition.isMainland`）。
+
 App 不内置图片，设置页里「微信交流群」一行是个链接，在浏览器里打开官网的 `https://fish.deepseek1024.com/wechat-group.png`（`AppLinks.wechatGroupCode`）。所以换二维码只要更新官网，不用发版；反过来，官网上这个文件的名字和路径不能改，否则已经装好的 App 都会打开一个不存在的页面。
 
 ## 实物小店
