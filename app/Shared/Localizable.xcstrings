@@ -149228,40 +149228,6 @@
         }
       }
     },
-    "不在中国大陆？可以改用 Fish Pocket Global，账号和积分通用。" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Not in mainland China? Use Fish Pocket Global instead. Your account and credits work in both."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿No estás en China continental? Usa Fish Pocket Global: tu cuenta y tus créditos sirven en las dos."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "中国本土にいない場合は、Fish Pocket Global をお使いください。アカウントとクレジットは共通です。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "중국 본토 밖에 계신가요? Fish Pocket Global을 이용하세요. 계정과 크레딧은 함께 쓸 수 있어요."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "不在中國大陸？可以改用 Fish Pocket Global，帳號和積分通用。"
-          }
-        }
-      }
-    },
     "绑定手机号" : {
       "localizations" : {
         "en" : {
@@ -149836,6 +149802,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "綁定手機號碼後才能用 Fish Pocket 語音，請到探索 → 模型設定 → Fish Pocket 帳號綁定（iOS 17 的 iPad 上在側邊欄）"
+          }
+        }
+      }
+    },
+    "非中国大陆用户，请访问%@。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not a mainland China user? Please visit %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si no eres usuario de China continental, visita %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "中国本土以外のユーザーは、%@ をご利用ください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "중국 본토 사용자가 아니라면 %@을 방문해 주세요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "非中國大陸使用者，請前往%@。"
+          }
+        }
+      }
+    },
+    "国际版 Fish Pocket Global" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the International Edition, Fish Pocket Global"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la edición internacional, Fish Pocket Global"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "国際版の Fish Pocket Global"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "글로벌 버전 Fish Pocket Global"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "國際版 Fish Pocket Global"
           }
         }
       }

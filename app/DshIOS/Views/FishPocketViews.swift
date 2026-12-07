@@ -864,16 +864,18 @@ struct PhoneBindingSheet: View {
                                 .buttonStyle(.plain)
                                 .frame(minHeight: 32)
                         }
-                        // The mainland edition from an App Store elsewhere: the edition made for there.
-                        if GlobalEditionOffer.shared.applies, let page = AppStoreApp.globalPage {
+                        // Whoever is asked for a mainland number may not have one: the edition that does not ask.
+                        if current == nil, Edition.isMainland, let page = AppStoreApp.globalPage {
+                            let global = Text("国际版 Fish Pocket Global").underline().foregroundStyle(Palette.ink)
                             Button { openURL(page) } label: {
-                                Text("不在中国大陆？可以改用 Fish Pocket Global，账号和积分通用。")
-                                    .underline()
+                                Text("非中国大陆用户，请访问\(global)。")
+                                    .foregroundStyle(Palette.secondary)
                                     .multilineTextAlignment(.center)
+                                    .fixedSize(horizontal: false, vertical: true)
                             }
                             .font(.footnote)
-                            .foregroundStyle(Palette.ink)
                             .buttonStyle(.plain)
+                            .padding(.top, 10)
                         }
                     }
                     .frame(maxWidth: .infinity)
