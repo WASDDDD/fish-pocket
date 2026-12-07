@@ -47,8 +47,18 @@ enum AIMark {
     /// The field's value for one picture. The app both makes and hands on the picture, so it is
     /// named in both places, and the picture's own id in both.
     static func field(id: String) -> String {
-        let who = quoted(producer), id = quoted(id)
-        return #"{"AIGC":{"Label":"1","ContentProducer":"\#(who)","ProduceID":"\#(id)","ReservedCode1":"","ContentPropagator":"\#(who)","PropagateID":"\#(id)","ReservedCode2":""}}"#
+        let made = quoted(producer), handed = quoted(propagator(of: producer)), id = quoted(id)
+        return #"{"AIGC":{"Label":"1","ContentProducer":"\#(made)","ProduceID":"\#(id)","ReservedCode1":"","ContentPropagator":"\#(handed)","PropagateID":"\#(id)","ReservedCode2":""}}"#
+    }
+
+    /// The same provider as the one handing the picture on. A provider code (27 characters, "00"
+    /// first) names at its 23rd which service it stands for, 1 making and 2 handing on, as image
+    /// generation services write it in their pictures; a name stays as it is.
+    static func propagator(of producer: String) -> String {
+        var code = Array(producer)
+        guard code.count == 27, producer.hasPrefix("00"), code[22] == "1" else { return producer }
+        code[22] = "2"
+        return String(code)
     }
 
     /// Who made it: the service's code, which release builds carry (`FishPocketContentProducer`
