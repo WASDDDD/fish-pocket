@@ -190,7 +190,8 @@ final class FishPocketAccount {
         guard signedIn else { return try await http.send(method, path, body: body) }
         do {
             return try await authorized(method, path, body: body)
-        } catch let error as FishPocketError where error.status == 401 || error.code == "account_deleted" {
+        } catch let error as FishPocketError
+                    where error.status == 401 || error.code == "account_deleted" || error.code == FishPocketError.suspended {
             return try await http.send(method, path, body: body)
         }
     }
@@ -505,6 +506,9 @@ final class FishPocketAccount {
             // Deleted on another device: nothing here can work any more.
             await signedOutRemotely()
             throw error
+        } catch let error as FishPocketError where error.code == FishPocketError.suspended {
+            await signedOutRemotely(saying: error.message)
+            throw error
         }
     }
 
@@ -522,7 +526,7 @@ final class FishPocketAccount {
                 FishPocketKeychain.write(Stored.refresh, next)
                 return session
             } catch let error as FishPocketError where [401, 403].contains(error.status) {
-                await self.signedOutRemotely()
+                await self.signedOutRemotely(saying: error.code == FishPocketError.suspended ? error.message : nil)
                 return nil
             } catch {
                 return nil
@@ -534,10 +538,11 @@ final class FishPocketAccount {
         return session
     }
 
-    /// The refresh token stopped working (expired, revoked, account deleted elsewhere).
-    private func signedOutRemotely() async {
+    /// The refresh token stopped working (expired, revoked, account deleted elsewhere), or the
+    /// account was suspended (`saying` why).
+    private func signedOutRemotely(saying message: String? = nil) async {
         await forget()
-        toast = String(localized: "Fish Pocket 登录已失效，请重新登录")
+        toast = message ?? String(localized: "Fish Pocket 登录已失效，请重新登录")
     }
 
     // MARK: Sign-in options

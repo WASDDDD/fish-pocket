@@ -123,10 +123,11 @@ struct MarkdownFile {
 }
 
 extension SessionModel {
-    /// The loaded conversation as Markdown: who said what, without the work in between.
+    /// The loaded conversation as Markdown: who said what, without the work in between. Under the
+    /// title, the AI label.
     @MainActor
     func markdown(title: String, team: BotModel, botName: String?, hidden: Set<Int> = []) -> String {
-        var parts = ["# \(title)"]
+        var parts = ["# \(title)\n\n\(AIMark.words)"]
         let timeline = BotTimeline(hiddenTurns: hidden)
         for item in items where !timeline.hides(item) {
             switch item {

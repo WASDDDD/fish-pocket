@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// 「导出日志」: the engine zips this session, its sub-sessions and attachments
-/// (`api/session.export`); here the ZIP lands in a temporary file to share.
+/// (`api/session.export`); here the ZIP lands in a temporary file to share, with a small file
+/// beside the logs whose name is the AI label (`AIMark.label(zip:)`).
 struct SessionLogExportSheet: View {
     let sessionId: String
     @Environment(AppModel.self) private var app
@@ -58,6 +59,7 @@ struct SessionLogExportSheet: View {
             let target = FileManager.default.temporaryDirectory.appendingPathComponent(name)
             try? FileManager.default.removeItem(at: target)
             try FileManager.default.moveItem(at: temporary, to: target)
+            AIMark.label(zip: target)
             file = target
             Haptics.success()
         } catch is CancellationError {

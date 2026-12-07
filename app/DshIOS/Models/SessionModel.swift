@@ -66,6 +66,10 @@ final class SessionModel {
     private(set) var hasMoreHistory = false
     private(set) var loadingOlder = false
     private(set) var loaded = false
+    /// The stream is open and its snapshot is in: from here on each event comes as it happens.
+    /// A kept conversation resuming is `loaded` from before, while what happens until its stream
+    /// is back only arrives inside the next snapshot, which tells no one a turn started or ended.
+    @ObservationIgnored private(set) var following = false
     /// Every projection value of the latest snapshot or refresh, for the composer docks.
     @ObservationIgnored private var projectionValues: [String: Tracked<JSON?>] = [:]
     var error: String?
@@ -81,6 +85,9 @@ final class SessionModel {
     /// The voice call on this conversation hears its turns here: each start and end, and the
     /// answer's text as it streams, every delta as it comes (the view's own copy waits 80 ms).
     @ObservationIgnored var callListener: ((CallSignal) -> Void)?
+    /// Others that follow this conversation's turns the same way (a Mini App waiting on the agent,
+    /// `MiniAppAgent`), each under its own key.
+    @ObservationIgnored var turnObservers: [UUID: (CallSignal) -> Void] = [:]
 
     /// Durable events folded so far (the source of `items`).
     @ObservationIgnored private var timeline = TimelineBuilder()
@@ -133,6 +140,7 @@ final class SessionModel {
         noteBlankOrigin()
         followTask = Task { [weak self] in
             while let self, !Task.isCancelled {
+                self.following = false
                 do {
                     let stream = self.app.mux.open("session/follow", [
                         "request": [
@@ -210,6 +218,7 @@ final class SessionModel {
     func stop() {
         followTask?.cancel()
         followTask = nil
+        following = false
         waitClaims.values.forEach { $0.cancel() }
         waitClaims = [:]
         waitTimers.values.forEach { $0.cancel() }
@@ -234,6 +243,7 @@ final class SessionModel {
             snapshotThrough = timeline.items.reduce(0) { last, item in if case .user(let seq, _, _, _) = item { max(last, seq) } else { last } }
             publishTimeline()
             loaded = true
+            following = true
             error = nil
         case "event":
             let event = frame["event"]
@@ -272,11 +282,15 @@ final class SessionModel {
                     app.noteCompletedTurn()
                 }
             }
-            if let callListener {
-                switch event["type"].string {
-                case "turn/start": callListener(.turnStarted)
-                case "turn/end": callListener(.turnEnded(failed: TurnFailure(reason: event["data"]["reason"]) != nil))
-                default: break
+            if callListener != nil || !turnObservers.isEmpty {
+                let signal: CallSignal? = switch event["type"].string {
+                case "turn/start": .turnStarted
+                case "turn/end": .turnEnded(failed: TurnFailure(reason: event["data"]["reason"]) != nil)
+                default: nil
+                }
+                if let signal {
+                    callListener?(signal)
+                    for observer in turnObservers.values { observer(signal) }
                 }
             }
             switch event["type"].string {
@@ -311,7 +325,10 @@ final class SessionModel {
                 var partial = livePartials[index] ?? (kind, "", nil, nil)
                 partial.text += chunk["text"].string ?? ""
                 livePartials[index] = partial
-                if kind == "text", let text = chunk["text"].string, !text.isEmpty { callListener?(.text(text)) }
+                if kind == "text", let text = chunk["text"].string, !text.isEmpty {
+                    callListener?(.text(text))
+                    for observer in turnObservers.values { observer(.text(text)) }
+                }
             case "tool-call-delta":
                 var partial = livePartials[index] ?? ("tool", "", nil, nil)
                 partial.toolId = chunk["id"].string ?? partial.toolId
