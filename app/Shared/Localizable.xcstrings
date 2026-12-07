@@ -3232,6 +3232,7 @@
       }
     },
     "登录同一个 Fish Pocket 账号，余额和订阅两边都能用" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3606,6 +3607,7 @@
       }
     },
     "账号和积分通用" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
