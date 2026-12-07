@@ -33,9 +33,14 @@ struct MarkdownView: View {
         // would weigh on every reply in a long conversation, picked from or not (scrolling drops frames).
         Group {
             if pickable, PickingState(selection: selection, group: group).block(pickId) {
-                blocks(pickedInline)
+                // One text view over the whole block, so a selection runs on from one paragraph into the next.
+                let list = MarkdownCache.blocks(text)
+                blocks(list, starts: Self.partStarts(list), pickedInline) { PickedPart(index: $0) }
+                    .pickedBlock(pickParts(list), byAI: true)
             } else {
-                blocks(inline)
+                blocks(cached ? MarkdownCache.blocks(text) : MarkdownBlock.parse(text), starts: nil) { text, style, bold, secondary, _ in
+                    inline(text, style, bold, secondary)
+                } part: { _ in EmptyModifier() }
             }
         }
         .font(.body)
@@ -46,38 +51,43 @@ struct MarkdownView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// The blocks, their runs of text drawn by `inline`.
-    private func blocks<Inline: View>(_ inline: @escaping (String, UIFont.TextStyle, Bool, Bool) -> Inline) -> some View {
+    /// The blocks, their runs of text drawn by `inline`, what isn't text marked by `part` (`pickedBlock`).
+    /// `starts`: where each block's runs start among the parts of a block picked from (`partStarts`).
+    private func blocks<Inline: View, Part: ViewModifier>(_ list: [MarkdownBlock], starts: [Int]?,
+                                                         _ inline: @escaping (String, UIFont.TextStyle, Bool, Bool, Int) -> Inline,
+                                                         part: @escaping (Int) -> Part) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            ForEach(Array((cached ? MarkdownCache.blocks(text) : MarkdownBlock.parse(text)).enumerated()), id: \.offset) { _, block in
-                view(for: block, inline)
+            ForEach(Array(list.enumerated()), id: \.offset) { index, block in
+                view(for: block, at: starts?[index] ?? 0, inline, part)
             }
         }
     }
 
-    /// `inline(text, style, bold, secondary)`: `bold` and `secondary` say for a text view what the
-    /// modifiers around say for the `Text`.
+    /// `inline(text, style, bold, secondary, part)`: `bold` and `secondary` say for a text view what the
+    /// modifiers around say for the `Text`; `part` is the run's place among the block's parts, from `first`.
     @ViewBuilder
-    private func view<Inline: View>(for block: MarkdownBlock, _ inline: @escaping (String, UIFont.TextStyle, Bool, Bool) -> Inline) -> some View {
+    private func view<Inline: View, Part: ViewModifier>(for block: MarkdownBlock, at first: Int,
+                                                       _ inline: @escaping (String, UIFont.TextStyle, Bool, Bool, Int) -> Inline,
+                                                       _ part: @escaping (Int) -> Part) -> some View {
         switch block {
         case .heading(let level, let text):
-            flowing(text, level == 1 ? .title2 : level == 2 ? .title3 : .headline, level <= 2, false, inline)
+            flowing(text, level == 1 ? .title2 : level == 2 ? .title3 : .headline, level <= 2, false, first, inline)
                 .font(level == 1 ? .title2.bold() : level == 2 ? .title3.bold() : .headline)
                 .padding(.top, 4)
         case .paragraph(let text):
             if let linked = MiniAppCard.linkedApp(text) {
-                MiniAppCard(id: linked.id, title: linked.title)
+                MiniAppCard(id: linked.id, title: linked.title).modifier(part(first))
             } else {
-                flowing(text, .body, false, false, inline)
+                flowing(text, .body, false, false, first, inline)
             }
         case .list(let items):
             VStack(alignment: .leading, spacing: 4) {
-                ForEach(Array(items.enumerated()), id: \.offset) { _, item in
+                ForEach(Array(items.enumerated()), id: \.offset) { index, item in
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         Text(item.mark)
                             .foregroundStyle(Palette.secondary)
                             .monospacedDigit()
-                        flowing(item.text, .body, false, false, inline)
+                        flowing(item.text, .body, false, false, first + index, inline)
                     }
                     .padding(.leading, CGFloat(item.indent) * 14)
                 }
@@ -85,14 +95,17 @@ struct MarkdownView: View {
         case .quote(let text):
             HStack(spacing: 8) {
                 RoundedRectangle(cornerRadius: 1.5).fill(Palette.stroke).frame(width: 3)
-                flowing(text, .body, false, true, inline).foregroundStyle(Palette.secondary)
+                flowing(text, .body, false, true, first, inline).foregroundStyle(Palette.secondary)
             }
         case .code(let language, let code):
-            if language == "schemaJson", let node = GenUIView.parse(code) {
-                GenUIView(node: node)
-            } else {
-                CodeBlockView(language: language, code: code)
+            Group {
+                if language == "schemaJson", let node = GenUIView.parse(code) {
+                    GenUIView(node: node)
+                } else {
+                    CodeBlockView(language: language, code: code)
+                }
             }
+            .modifier(part(first))
         case .table(let rows):
             SidewaysScroll {
                 Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 6) {
@@ -108,29 +121,80 @@ struct MarkdownView: View {
                 .padding(10)
                 .background(Palette.field, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             }
+            .modifier(part(first))
         case .rule:
             Divider()
         case .math(let latex):
-            MathBlockView(latex: latex)
+            MathBlockView(latex: latex).modifier(part(first))
         case .image(let alt, let destination):
-            ReplyImage(alt: alt, destination: destination)
+            ReplyImage(alt: alt, destination: destination).modifier(part(first))
         }
+    }
+
+    /// Where each block's parts start among a block picked from (`pickParts`): a list has one for
+    /// each item, a rule none, and every other block one.
+    private static func partStarts(_ list: [MarkdownBlock]) -> [Int] {
+        var starts: [Int] = [], next = 0
+        for block in list {
+            starts.append(next)
+            switch block {
+            case .list(let items): next += items.count
+            case .rule: break
+            default: next += 1
+            }
+        }
+        return starts
+    }
+
+    /// The text of a block picked from, part by part as `view(for:at:)` lays it out (`partStarts`):
+    /// each run of text as the text view sets it; what isn't text as a copy of it gives it, as
+    /// 「选择文本」 does (`RenderedText.document`): code as written, a table's cells set apart by tabs.
+    private func pickParts(_ list: [MarkdownBlock]) -> [PickedRuns.Part] {
+        let dark = colorScheme == .dark
+        func run(_ text: String, _ style: UIFont.TextStyle, bold: Bool = false, secondary: Bool = false) -> PickedRuns.Part {
+            .text(RenderedText.inline(attributed(text), .init(font: RenderedText.font(style, bold: bold),
+                                                              color: UIColor(secondary ? Palette.secondary : Palette.ink), lineSpacing: 4, dark: dark)))
+        }
+        var parts: [PickedRuns.Part] = []
+        for block in list {
+            switch block {
+            case .heading(let level, let text):
+                parts.append(run(text, level == 1 ? .title2 : level == 2 ? .title3 : .headline, bold: level <= 2))
+            case .paragraph(let text):
+                parts.append(MiniAppCard.linkedApp(text).map { .object($0.title) } ?? run(text, .body))
+            case .list(let items):
+                parts += items.map { run($0.text, .body) }
+            case .quote(let text):
+                parts.append(run(text, .body, secondary: true))
+            case .code(_, let code):
+                parts.append(.object(code))
+            case .table(let rows):
+                parts.append(.object(RenderedText.table(rows, dark: dark)))
+            case .rule:
+                continue
+            case .math(let latex):
+                parts.append(.object("$$\(latex)$$"))
+            case .image(let alt, let destination):
+                parts.append(.object(alt.isEmpty ? URL(fileURLWithPath: destination).lastPathComponent : alt))
+            }
+        }
+        return parts
     }
 
     /// Running text, drawn by `inline`. A formula that no line can hold (nowhere in it to break) would
     /// run past the edge, cut off: then the passage is set as wide as that formula and scrolls
     /// sideways, as a table or a displayed formula too wide for the screen does.
     @ViewBuilder
-    private func flowing<Inline: View>(_ text: String, _ style: UIFont.TextStyle, _ bold: Bool, _ secondary: Bool,
-                                       _ inline: @escaping (String, UIFont.TextStyle, Bool, Bool) -> Inline) -> some View {
+    private func flowing<Inline: View>(_ text: String, _ style: UIFont.TextStyle, _ bold: Bool, _ secondary: Bool, _ part: Int,
+                                       _ inline: @escaping (String, UIFont.TextStyle, Bool, Bool, Int) -> Inline) -> some View {
         let widest = MathText.widest(parsed(text), size: UIFont.preferredFont(forTextStyle: style).pointSize, dark: colorScheme == .dark)
         if widest == 0 {
-            inline(text, style, bold, secondary)
+            inline(text, style, bold, secondary, part)
         } else {
             ViewThatFits(in: .horizontal) {
-                inline(text, style, bold, secondary).frame(idealWidth: widest, alignment: .leading)
+                inline(text, style, bold, secondary, part).frame(idealWidth: widest, alignment: .leading)
                 SidewaysScroll {
-                    inline(text, style, bold, secondary).frame(width: widest, alignment: .leading).fixedSize(horizontal: false, vertical: true)
+                    inline(text, style, bold, secondary, part).frame(width: widest, alignment: .leading).fixedSize(horizontal: false, vertical: true)
                 }
             }
         }
@@ -145,14 +209,10 @@ struct MarkdownView: View {
             .tint(Palette.link)
     }
 
-    /// The same run in a text view over it, to pick from (`InlineSelection`).
-    private func pickedInline(_ text: String, _ style: UIFont.TextStyle, _ bold: Bool, _ secondary: Bool) -> some View {
-        let string = attributed(text)
-        let dark = colorScheme == .dark
-        return MathText.text(string, size: UIFont.preferredFont(forTextStyle: style).pointSize, dark: dark, linkMarks: true)
-            .pickedOver(RenderedText.inline(string, .init(font: RenderedText.font(style, bold: bold),
-                                                          color: UIColor(secondary ? Palette.secondary : Palette.ink), lineSpacing: 4, dark: dark)),
-                        byAI: true)
+    /// The same run, unseen under the block's text view (`pickedBlock`), whose words it is in `pickParts`.
+    private func pickedInline(_ text: String, _ style: UIFont.TextStyle, _ bold: Bool, _ secondary: Bool, _ part: Int) -> some View {
+        MathText.text(attributed(text), size: UIFont.preferredFont(forTextStyle: style).pointSize, dark: colorScheme == .dark, linkMarks: true)
+            .pickedRun(part)
     }
 
     private func parsed(_ text: String) -> AttributedString {
