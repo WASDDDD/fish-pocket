@@ -73,6 +73,8 @@ struct ConversationView: View {
     #if DEBUG
     @State private var demoApproval: PendingApproval?
     @State private var demoQuestion: PendingQuestion?
+    /// `-dshOpen call` dials once a launch, not again each time the page comes back.
+    private static var demoCallPlaced = false
     #endif
 
     var body: some View {
@@ -112,7 +114,10 @@ struct ConversationView: View {
             switch UserDefaults.standard.string(forKey: "dshOpen") {
             case "call":
                 // A voice call on this conversation, as its button would start it (`DSH_CALL_AUDIO` feeds it).
+                guard !Self.demoCallPlaced else { break }
                 try? await Task.sleep(for: .seconds(2))
+                guard !Task.isCancelled, !Self.demoCallPlaced else { break }
+                Self.demoCallPlaced = true
                 let botId = botTimeline.flatMap { timeline in app.botTeam.bots.first { $0.sessionId == timeline.sessionId }?.id }
                 CallCenter.shared.start(sessionId: sessionId, botId: botId, title: botId.flatMap { app.botTeam.bot($0)?.name } ?? app.title(of: sessionId), app: app)
             case "workbench": workbenchOpen = true
