@@ -1438,6 +1438,8 @@ private struct TimelineRow: View, Equatable {
             QuotaNotice(id: item.id, text: text, model: model)
         case .phoneRequired:
             PhoneRequiredNotice(id: item.id, model: model)
+        case .realNameRequired:
+            RealNameNotice(id: item.id, model: model)
         case .questionReply(let reply):
             QuestionReplyBubble(reply: reply)
         case .trigger(let trigger):

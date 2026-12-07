@@ -484,7 +484,7 @@ struct ComposerView: View {
     }
 
     private var callButton: some View {
-        Button(action: startCall) {
+        Button { startCall() } label: {
             Image(systemName: "waveform")
                 .font(.system(size: 17, weight: .semibold))
                 .foregroundStyle(Palette.onInk)
@@ -497,11 +497,18 @@ struct ComposerView: View {
     }
 
     /// A call needs the Volcengine key (its settings come up first without one) and the microphone.
-    private func startCall() {
-        guard VolcSpeech.shared.configured else {
+    /// On the user's own key the mainland edition also wants real-name verification for her voice:
+    /// without it the app explains (`VolcSpeech.synthesisAllowed`) instead of opening a call that
+    /// cannot speak.
+    private func startCall(verified: Bool = false) {
+        guard let credential = VolcSpeech.shared.credential else {
             Haptics.select()
             focused = false
             callSetup = true
+            return
+        }
+        guard verified else {
+            Task { if await VolcSpeech.synthesisAllowed(credential) { startCall(verified: true) } }
             return
         }
         switch MicrophoneAccess.state {
@@ -510,7 +517,7 @@ struct ComposerView: View {
             callMicrophoneOff = true
             return
         case .undecided:
-            Task { if await MicrophoneAccess.request() { startCall() } }
+            Task { if await MicrophoneAccess.request() { startCall(verified: true) } }
             return
         }
         focused = false

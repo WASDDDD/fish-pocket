@@ -152487,6 +152487,312 @@
           }
         }
       }
+    },
+    "已完成实名" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verification Complete"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verificación completada"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "実名認証が完了しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "실명 인증 완료"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已完成實名"
+          }
+        }
+      }
+    },
+    "改用 DeepSeek 官方账号" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use DeepSeek Account Instead"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar la cuenta DeepSeek"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek アカウントに切り替える"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek 계정으로 전환"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "改用 DeepSeek 官方帳號"
+          }
+        }
+      }
+    },
+    "暂时无法确认 Fish Pocket 账号，请稍后再试。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't check your Fish Pocket account right now. Try again later."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo comprobar tu cuenta de Fish Pocket. Inténtalo de nuevo más tarde."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fish Pocket アカウントを確認できませんでした。しばらくしてからもう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지금은 Fish Pocket 계정을 확인할 수 없어요. 잠시 후 다시 시도하세요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暫時無法確認 Fish Pocket 帳號，請稍後再試。"
+          }
+        }
+      }
+    },
+    "根据国家规定，使用生成式人工智能服务需要实名" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Generative AI services require real-name verification under national regulations"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por normativa nacional, los servicios de IA generativa requieren verificación con nombre real"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "国の規定により、生成 AI サービスの利用には実名認証が必要です"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "국가 규정에 따라 생성형 AI 서비스에는 실명 인증이 필요해요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "根據國家規定，使用生成式人工智慧服務需要實名"
+          }
+        }
+      }
+    },
+    "根据国家规定，使用生成式人工智能服务需要实名。登录 Fish Pocket 账号并绑定手机号后，就能继续使用自己配置的模型服务。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Under national regulations, generative AI services require real-name verification. Sign in to a Fish Pocket account and link a phone number to keep using the model services you set up."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por normativa nacional, los servicios de IA generativa requieren verificación con nombre real. Inicia sesión en una cuenta de Fish Pocket y vincula un número de teléfono para seguir usando los servicios de modelos que configuraste."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "国の規定により、生成 AI サービスの利用には実名認証が必要です。Fish Pocket アカウントにサインインして電話番号を登録すると、自分で設定したモデルサービスを引き続き使えます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "국가 규정에 따라 생성형 AI 서비스를 이용하려면 실명 인증이 필요해요. Fish Pocket 계정에 로그인하고 전화번호를 등록하면 직접 설정한 모델 서비스를 계속 이용할 수 있어요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "根據國家規定，使用生成式人工智慧服務需要實名。登入 Fish Pocket 帳號並綁定手機號碼後，就能繼續使用自己設定的模型服務。"
+          }
+        }
+      }
+    },
+    "根据国家规定，使用生成式人工智能服务需要实名。登录 Fish Pocket 账号并绑定手机号后，就能继续使用自己配置的模型服务。也可以改用 DeepSeek 官方账号登录，那条线路由 DeepSeek 提供并负责。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Under national regulations, generative AI services require real-name verification. Sign in to a Fish Pocket account and link a phone number to keep using the model services you set up. Or switch to signing in with a DeepSeek account: that connection is provided by DeepSeek, which is responsible for it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por normativa nacional, los servicios de IA generativa requieren verificación con nombre real. Inicia sesión en una cuenta de Fish Pocket y vincula un número de teléfono para seguir usando los servicios de modelos que configuraste. También puedes pasar a iniciar sesión con una cuenta DeepSeek: esa conexión la ofrece DeepSeek, que responde por ella."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "国の規定により、生成 AI サービスの利用には実名認証が必要です。Fish Pocket アカウントにサインインして電話番号を登録すると、自分で設定したモデルサービスを引き続き使えます。DeepSeek アカウントでのサインインに切り替えることもできます。その接続は DeepSeek が提供し、責任を負います。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "국가 규정에 따라 생성형 AI 서비스를 이용하려면 실명 인증이 필요해요. Fish Pocket 계정에 로그인하고 전화번호를 등록하면 직접 설정한 모델 서비스를 계속 이용할 수 있어요. DeepSeek 계정 로그인으로 바꿀 수도 있어요. 이 연결은 DeepSeek가 제공하고 책임져요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "根據國家規定，使用生成式人工智慧服務需要實名。登入 Fish Pocket 帳號並綁定手機號碼後，就能繼續使用自己設定的模型服務。也可以改用 DeepSeek 官方帳號登入，那條線路由 DeepSeek 提供並負責。"
+          }
+        }
+      }
+    },
+    "没能切换到 DeepSeek 官方账号，请稍后再试。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't switch to your DeepSeek account. Try again later."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo cambiar a tu cuenta DeepSeek. Inténtalo de nuevo más tarde."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek アカウントに切り替えられませんでした。しばらくしてからもう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek 계정으로 전환하지 못했어요. 잠시 후 다시 시도하세요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒能切換到 DeepSeek 官方帳號，請稍後再試。"
+          }
+        }
+      }
+    },
+    "需要实名" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Real-Name Verification Required"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se necesita verificación con nombre real"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "実名認証が必要です"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "실명 인증 필요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要實名"
+          }
+        }
+      }
+    },
+    "根据国家规定，使用生成式人工智能服务需要实名。登录 Fish Pocket 账号并绑定手机号后，就能继续用自己的火山引擎 API Key 合成语音。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Under national regulations, generative AI services require real-name verification. Sign in to a Fish Pocket account and link a phone number to keep generating speech with your own Volcengine API key."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por normativa nacional, los servicios de IA generativa requieren verificación con nombre real. Inicia sesión en una cuenta de Fish Pocket y vincula un número de teléfono para seguir generando voz con tu propia clave de API de Volcengine."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "国の規定により、生成 AI サービスの利用には実名認証が必要です。Fish Pocket アカウントにサインインして電話番号を登録すると、自分の Volcengine API Key で引き続き音声を合成できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "국가 규정에 따라 생성형 AI 서비스를 이용하려면 실명 인증이 필요해요. Fish Pocket 계정에 로그인하고 전화번호를 등록하면 내 Volcengine API Key로 계속 음성을 합성할 수 있어요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "根據國家規定，使用生成式人工智慧服務需要實名。登入 Fish Pocket 帳號並綁定手機號碼後，就能繼續用自己的火山引擎 API Key 合成語音。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

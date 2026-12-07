@@ -359,6 +359,22 @@ final class FishPocketAccount {
 
     // MARK: Phone number
 
+    private static let realNameKey = "fishPocketRealName"
+
+    /// Verified by real name, as the mainland edition asks before making speech on the user's own
+    /// key (`VolcSpeech.synthesisAllowed`): signed in, with a phone number on the account. An
+    /// account not read yet since launch is read first; one that cannot be read now counts as it
+    /// last read on this device, as the engine lets a key through that passed before while the
+    /// service is out of reach.
+    func realNameVerified() async -> Bool {
+        guard signedIn else { return false }
+        if user == nil { await refresh() }
+        guard let user else { return UserDefaults.standard.bool(forKey: Self.realNameKey) }
+        let verified = user.phoneMasked != nil
+        UserDefaults.standard.set(verified, forKey: Self.realNameKey)
+        return verified
+    }
+
     /// Whether this account shows its phone number with a way to bind or change it: the mainland
     /// edition, for accounts signed in some other way than with a number.
     var bindsPhone: Bool { Edition.isMainland && user.map { $0.provider != "phone" } ?? false }
@@ -530,6 +546,7 @@ final class FishPocketAccount {
         phoneRequired = false
         phonePrompt = false
         UserDefaults.standard.removeObject(forKey: Self.runtimeKeyVersionKey)
+        UserDefaults.standard.removeObject(forKey: Self.realNameKey)
         _ = try? await engine.call("credentials/unset", ["ref": .string(FishPocketAPI.runtimeKeyRef)])
     }
 
