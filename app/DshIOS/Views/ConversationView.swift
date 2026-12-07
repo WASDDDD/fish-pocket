@@ -1832,7 +1832,7 @@ struct AssistantTurnView: View {
             .modifier(TurnMenu(enabled: finished, turn: turn, info: info, fallbackText: answerText, regeneratePrompt: regeneratePrompt))
             // A finished reply's text can be picked from in place with a double tap.
             .environment(\.selectionGroup, finished ? pickGroup ?? turn.map { "turn-\($0)" } : nil)
-            .environment(\.hiddenDeviceCards, deviceCalls.isEmpty ? [] : DeviceCards.hidden(in: deviceCalls))
+            .modifier(DeviceCardsOfTurn(calls: deviceCalls))
         }
     }
 
