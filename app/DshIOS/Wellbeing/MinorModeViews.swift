@@ -72,7 +72,11 @@ struct MinorModePage: View {
                     .foregroundStyle(Palette.ink)
                     .disabled(minor.resetAt != nil)
             } footer: {
-                Text("误开了未成年人模式，或有其他问题，可以通过 App 里的「问题反馈」联系我们。")
+                if ContentReports.shared.available {
+                    Text("误开了未成年人模式，或有其他问题，可以在「设置 → 关于 → 投诉举报」里联系我们。")
+                } else {
+                    Text("误开了未成年人模式，或有其他问题，可以通过 App 里的「问题反馈」联系我们。")
+                }
             }
         }
         .onChange(of: entry) { _, code in

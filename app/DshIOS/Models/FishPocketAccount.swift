@@ -562,17 +562,49 @@ final class FishPocketAccount {
     private(set) var shopEntry = UserDefaults.standard.bool(forKey: FishPocketAccount.shopEntryKey)
     private static let shopEntryKey = "fishPocketShopEntry"
 
+    /// The filing details 关于 shows, and the address complaints go to: the service sends them to the
+    /// mainland edition only (by the bundle each call names), so a number is added or changed without an
+    /// update. Remembered, so 关于 has them offline; nil until the service has sent them.
+    private(set) var filings = FishPocketAccount.remembered(AppFilings.self, FishPocketAccount.filingsKey)
+    private(set) var complaints = FishPocketAccount.remembered(AppComplaints.self, FishPocketAccount.complaintsKey)
+    private static let filingsKey = "fishPocketFilings"
+    private static let complaintsKey = "fishPocketComplaints"
+
     func loadAppOptions() async {
-        let shop: Bool
+        let reply: JSON
         if let http {
-            guard let reply = try? await http.send("GET", "v1/app/options") else { return }
-            shop = reply["shop"].bool ?? false
+            guard let answer = try? await http.send("GET", "v1/app/options") else { return }
+            reply = answer
         } else {
-            shop = false
+            reply = .null
         }
-        guard shop != shopEntry else { return }
-        shopEntry = shop
-        UserDefaults.standard.set(shop, forKey: Self.shopEntryKey)
+        let shop = reply["shop"].bool ?? false
+        if shop != shopEntry {
+            shopEntry = shop
+            UserDefaults.standard.set(shop, forKey: Self.shopEntryKey)
+        }
+        let filings = AppFilings(reply["filings"])
+        if filings != self.filings {
+            self.filings = filings
+            Self.remember(filings, Self.filingsKey)
+        }
+        let complaints = reply["complaints"]["email"].string.flatMap { $0.isEmpty ? nil : AppComplaints(email: $0) }
+        if complaints != self.complaints {
+            self.complaints = complaints
+            Self.remember(complaints, Self.complaintsKey)
+        }
+    }
+
+    private static func remembered<T: Decodable>(_ type: T.Type, _ key: String) -> T? {
+        UserDefaults.standard.data(forKey: key).flatMap { try? JSONDecoder().decode(type, from: $0) }
+    }
+
+    private static func remember<T: Encodable>(_ value: T?, _ key: String) {
+        if let value, let data = try? JSONEncoder().encode(value) {
+            UserDefaults.standard.set(data, forKey: key)
+        } else {
+            UserDefaults.standard.removeObject(forKey: key)
+        }
     }
 
     // MARK: Credit packs
@@ -728,4 +760,34 @@ final class FishPocketAccount {
 /// The device name shown next to its runtime key on the server (e.g. "iPhone").
 enum UIDeviceName {
     @MainActor static var current: String { UIDevice.current.model }
+}
+
+/// The filing details the service gives the mainland edition (`GET /v1/app/options`), in the order 关于
+/// lists them, and one sentence for the Fish Pocket page. The service writes them in Chinese, as filed.
+struct AppFilings: Codable, Equatable {
+    struct Item: Codable, Equatable, Hashable {
+        let title: String
+        let value: String
+        /// Where the number can be looked up, when there is such a page.
+        let url: URL?
+    }
+
+    let items: [Item]
+    /// Which filed model the service uses, in a sentence.
+    let summary: String?
+
+    init?(_ json: JSON) {
+        let items = json["items"].array.compactMap { item -> Item? in
+            guard let title = item["title"].string, let value = item["value"].string, !value.isEmpty else { return nil }
+            return Item(title: title, value: value, url: item["url"].string.flatMap(URL.init(string:)))
+        }
+        guard !items.isEmpty else { return nil }
+        self.items = items
+        summary = json["summary"].string.flatMap { $0.isEmpty ? nil : $0 }
+    }
+}
+
+/// Where complaints and reports can be sent besides the app's own 举报.
+struct AppComplaints: Codable, Equatable {
+    let email: String
 }

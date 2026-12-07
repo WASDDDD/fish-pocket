@@ -245,6 +245,7 @@ struct RoomMessage: View {
             if let bot {
                 Button { app.botTeam.openRequest = BotOpenRequest(route: .bot(bot.id), push: true) } label: { Label("打开\(bot.name)的私聊", systemImage: "bubble.left") }
             }
+            ContentReportButton { ContentReports.Subject(kind: .group, text: text) }
         }
     }
 }

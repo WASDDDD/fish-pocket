@@ -301,9 +301,11 @@ private struct AboutPage: View {
             Section {
                 LabeledContent("连接状态", value: app.connected ? String(localized: "已连接") : String(localized: "重新连接中"))
             }
+            if Edition.isMainland { MainlandAboutSections() }
         }
         .navigationTitle("关于")
         .navigationBarTitleDisplayMode(.inline)
+        .task { await app.fishPocket.loadAppOptions() }
     }
 
     private static var appVersion: String {
@@ -313,6 +315,59 @@ private struct AboutPage: View {
         return build.map { "\(version) (\($0))" } ?? version
     }
 
+}
+
+/// 关于 in the mainland edition: the filing details the service sends, where to report and complain,
+/// and the user agreement and privacy policy.
+private struct MainlandAboutSections: View {
+    @Environment(AppModel.self) private var app
+
+    var body: some View {
+        if let filings = app.fishPocket.filings {
+            Section("备案信息") {
+                ForEach(filings.items, id: \.self) { item in
+                    if let url = item.url {
+                        Link(destination: url) {
+                            LabeledContent { Text(verbatim: item.value) } label: { Text(verbatim: item.title) }
+                        }
+                        .foregroundStyle(Palette.ink)
+                    } else {
+                        LabeledContent { Text(verbatim: item.value).textSelection(.enabled) } label: { Text(verbatim: item.title) }
+                    }
+                }
+            }
+        }
+        if ContentReports.shared.available || app.fishPocket.complaints != nil {
+            Section {
+                NavigationLink("我的举报") { ReportsList() }
+                if let email = app.fishPocket.complaints?.email, let url = URL(string: "mailto:\(email)") {
+                    Link(destination: url) {
+                        LabeledContent { Text(verbatim: email) } label: { Text("投诉举报邮箱") }
+                    }
+                    .foregroundStyle(Palette.ink)
+                }
+            } header: {
+                Text("投诉举报")
+            } footer: {
+                Text("长按 AI 的回复、生成的图片或语音消息可以举报。违法和不良信息 24 小时内处理，其他投诉 3 个工作日内给出结果。")
+            }
+        }
+        Section {
+            outbound("用户服务协议", AppLinks.userAgreement)
+            outbound("隐私政策", AppLinks.privacyPolicy)
+        }
+    }
+
+    private func outbound(_ title: LocalizedStringKey, _ url: URL) -> some View {
+        Link(destination: url) {
+            LabeledContent {
+                Image(systemName: "arrow.up.right").font(.caption).foregroundStyle(.tertiary)
+            } label: {
+                Text(title)
+            }
+        }
+        .foregroundStyle(Palette.ink)
+    }
 }
 
 /// 全部设置: every settings namespace, by topic.

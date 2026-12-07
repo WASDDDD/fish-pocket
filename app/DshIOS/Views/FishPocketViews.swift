@@ -245,6 +245,7 @@ struct FishPocketPage: View {
             VStack(alignment: .leading, spacing: 10) {
                 FishPocketSubscriptionTerms()
                 legalLinks
+                if Edition.isMainland { mainlandNotes }
             }
             .padding(.horizontal, 4)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -346,6 +347,22 @@ struct FishPocketPage: View {
         .buttonStyle(.plain)
         .lineLimit(1)
         .minimumScaleFactor(0.8)
+    }
+
+    /// The mainland edition's user agreement, and which filed model the service uses (sent by the service).
+    private var mainlandNotes: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Link("用户服务协议", destination: AppLinks.userAgreement)
+                .font(.footnote.weight(.medium))
+                .foregroundStyle(Palette.ink)
+                .buttonStyle(.plain)
+            if let summary = account.filings?.summary {
+                Text(verbatim: summary)
+                    .font(.caption)
+                    .foregroundStyle(Palette.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
     }
 
     // MARK: The action at the bottom

@@ -61,6 +61,10 @@ struct TurnMenu: ViewModifier {
         if let turn, bot == nil {
             Button { actions.fork(turn) } label: { Label("从这里分叉", systemImage: "arrow.triangle.branch") }
         }
+        if !closing.isEmpty {
+            let kind: ContentReports.Kind = switch bot { case nil: .chat; case .bot?: .bot; case .room?: .group }
+            ContentReportButton { ContentReports.Subject(kind: kind, text: closing) }
+        }
         if let usage {
             Section(info?.closingTime.map { TimelineFormat.clock($0) } ?? "") {
                 Button { actions.present(.usage(usage)) } label: {
