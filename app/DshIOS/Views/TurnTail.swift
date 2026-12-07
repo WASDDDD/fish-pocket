@@ -33,7 +33,7 @@ struct TurnMenu: ViewModifier {
     @ViewBuilder
     private var items: some View {
         if !closing.isEmpty {
-            Button { copyToPasteboard(closing) } label: { Label("复制", systemImage: "doc.on.doc") }
+            Button { copyToPasteboard(AIMark.after(closing)) } label: { Label("复制", systemImage: "doc.on.doc") }
             Button { actions.present(.text(closing, markdown: true)) } label: { Label("选择文本", systemImage: "selection.pin.in.out") }
         }
         // A reply cut short (stopped, interrupted, failed) is not one to quote, as on the web.

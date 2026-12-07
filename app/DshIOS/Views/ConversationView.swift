@@ -2028,7 +2028,7 @@ private struct ReasoningView: View {
         .buttonStyle(.plain)
         .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 12, style: .continuous))
         .contextMenu {
-            Button { copyToPasteboard(text) } label: { Label("复制", systemImage: "doc.on.doc") }
+            Button { copyToPasteboard(AIMark.after(text)) } label: { Label("复制", systemImage: "doc.on.doc") }
             // Finished reasoning only: text still streaming is not settled enough to quote.
             if !live, let quote = actions.quote {
                 Button { quote(text) } label: { Label("引用", systemImage: "quote.opening") }
@@ -2070,7 +2070,7 @@ struct ReasoningSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button { copyToPasteboard(shown) } label: { Image(systemName: "doc.on.doc") }
+                    Button { copyToPasteboard(AIMark.after(shown)) } label: { Image(systemName: "doc.on.doc") }
                         .accessibilityLabel("复制")
                 }
             }
