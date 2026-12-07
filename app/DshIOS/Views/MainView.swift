@@ -756,9 +756,11 @@ struct MainView: View {
         } message: {
             Text((recovered ?? []).map(EngineRepair.report).filter { !$0.isEmpty }.joined(separator: "\n\n"))
         }
-        // The mainland edition: an unset default image service is Seedream, not the plugin's Google.
+        // The mainland edition: an unset default image service is Seedream, not the plugin's Google,
+        // and Seedream draws its 「AI 生成」 mark.
         .task(id: app.settings.namespace(ImageGenModel.namespace)?["revision"].int) {
             await Edition.settleImageDefault(app.settings)
+            await Edition.settleImageWatermark(app.settings)
         }
         .onChange(of: app.lastError) { _, error in if error != nil { Haptics.error() } }
         .alert("出错了", isPresented: Binding(get: { app.lastError != nil }, set: { if !$0 { app.lastError = nil } })) {
