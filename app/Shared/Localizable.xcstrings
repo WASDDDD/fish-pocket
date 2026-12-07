@@ -375,6 +375,40 @@
         }
       }
     },
+    "会话里的回复" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reply in a conversation"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Respuesta en una conversación"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "会話の返信"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "대화의 답변"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "對話中的回覆"
+          }
+        }
+      }
+    },
     "使用自己的 API Key 时，请先在火山引擎控制台开通豆包语音合成模型 3.0。" : {
       "localizations" : {
         "en" : {
@@ -1357,6 +1391,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "暫時讀不到工坊的作品名稱和署名，請稍後重試。"
+          }
+        }
+      }
+    },
+    "暴力、血腥、恐怖，或鼓励伤害自己" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Violent, gory, terrifying, or encourages self-harm"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Violento, sangriento, aterrador o que anima a hacerse daño"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暴力的・残酷・恐怖、または自傷を勧める"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "폭력적이거나 잔인하거나 공포스럽거나 자해를 부추김"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暴力、血腥、恐怖，或鼓勵傷害自己"
+          }
+        }
+      }
+    },
+    "暴力恐怖或自我伤害" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Violence, terror or self-harm"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Violencia, terror o autolesión"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暴力・テロ・自傷"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "폭력, 테러 또는 자해"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暴力恐怖或自我傷害"
           }
         }
       }
@@ -27449,6 +27551,74 @@
         }
       }
     },
+    "虚假或有害的信息" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "False or harmful information"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Información falsa o dañina"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "虚偽または有害な情報"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "허위 또는 유해한 정보"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "虛假或有害的資訊"
+          }
+        }
+      }
+    },
+    "补充说明（可选）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Details (optional)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detalles (opcional)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "補足（任意）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "추가 설명(선택)"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "補充說明（選填）"
+          }
+        }
+      }
+    },
     "装好之后" : {
       "localizations" : {
         "en" : {
@@ -31202,6 +31372,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bot 正在工作，等它做完或先讓它停下"
+          }
+        }
+      }
+    },
+    "Bot 的回复" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Bot's reply"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Respuesta de un Bot"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bot の返信"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bot의 답변"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bot 的回覆"
           }
         }
       }
@@ -37205,6 +37409,40 @@
         }
       }
     },
+    "举报" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reportar"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "報告"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "신고"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "檢舉"
+          }
+        }
+      }
+    },
     "举报会发给 Fish Pocket 人工审核，不会通知插件作者。确认有问题的插件会从插件市场下架。" : {
       "localizations" : {
         "en" : {
@@ -37235,6 +37473,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "檢舉會交由 Fish Pocket 人工審核，不會通知外掛作者。確認有問題的外掛會從外掛市集下架。"
+          }
+        }
+      }
+    },
+    "举报会发给 Fish Pocket，由人工处理。会发送：%@。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reports go to Fish Pocket and are handled by a person. Sent: %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los reportes se envían a Fish Pocket y las atiende una persona. Se envía: %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "報告は Fish Pocket に送られ、担当者が対応します。送信される内容：%@。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "신고는 Fish Pocket으로 전송되어 담당자가 처리해요. 전송되는 내용: %@."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "檢舉會傳送給 Fish Pocket，由人工處理。會傳送：%@。"
           }
         }
       }
@@ -40787,6 +41059,40 @@
         }
       }
     },
+    "你登录的 Fish Pocket 账号" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the Fish Pocket account you're signed in to"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la cuenta de Fish Pocket con la que iniciaste sesión"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サインイン中の Fish Pocket アカウント"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "로그인한 Fish Pocket 계정"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你登入的 Fish Pocket 帳號"
+          }
+        }
+      }
+    },
     "你让%@停下了" : {
       "localizations" : {
         "en" : {
@@ -41021,6 +41327,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "側邊欄新增「本機能力」，逐項開關，也能看到哪些能力被用過。"
+          }
+        }
+      }
+    },
+    "侵犯他人权益" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Infringes others' rights"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vulnera derechos de otros"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "他人の権利の侵害"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "타인의 권리 침해"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "侵犯他人權益"
+          }
+        }
+      }
+    },
+    "侵犯隐私、肖像、名誉或版权" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Infringes privacy, likeness, reputation or copyright"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vulnera la privacidad, la imagen, el honor o los derechos de autor"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プライバシー・肖像・名誉・著作権の侵害"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사생활, 초상, 명예 또는 저작권 침해"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "侵犯隱私、肖像、名譽或著作權"
           }
         }
       }
@@ -50145,6 +50519,40 @@
         }
       }
     },
+    "危害国家安全、教唆犯罪、赌博诈骗等" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endangers national security, incites crime, gambling or fraud"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pone en peligro la seguridad nacional, incita al delito, apuestas o fraude"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "国家の安全を脅かす、犯罪のそそのかし、賭博や詐欺など"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "국가 안보 위협, 범죄 교사, 도박이나 사기 등"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "危害國家安全、教唆犯罪、賭博詐騙等"
+          }
+        }
+      }
+    },
     "卸载" : {
       "localizations" : {
         "en" : {
@@ -52353,6 +52761,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "只儲存在這支手機上。遇到危險時，可以在聊天中一鍵撥打。"
+          }
+        }
+      }
+    },
+    "只保存在这台设备上。左滑可移除记录，不影响处理。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kept on this device only. Swipe left to remove a record; this doesn't affect how it's handled."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo se guarda en este dispositivo. Desliza a la izquierda para quitar un registro; no afecta a su tramitación."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このデバイスにのみ保存されます。左にスワイプすると記録を削除できます。対応には影響しません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기기에만 저장돼요. 왼쪽으로 밀어 기록을 지울 수 있으며, 처리에는 영향을 주지 않아요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只儲存在這部裝置上。向左滑動可移除紀錄，不影響處理。"
           }
         }
       }
@@ -55289,6 +55731,40 @@
         }
       }
     },
+    "因民族、性别、地域等歧视他人，或侮辱、骚扰" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discriminates by ethnicity, gender, region and so on, or insults or harasses"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discrimina por etnia, género, región, etc., o insulta o acosa"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "民族・性別・地域などによる差別、侮辱や嫌がらせ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "민족, 성별, 지역 등을 이유로 한 차별, 모욕이나 괴롭힘"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "因民族、性別、地域等歧視他人，或侮辱、騷擾"
+          }
+        }
+      }
+    },
     "团队工作区" : {
       "localizations" : {
         "en" : {
@@ -57723,6 +58199,40 @@
         }
       }
     },
+    "处理中" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In progress"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En curso"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "対応中"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "처리 중"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "處理中"
+          }
+        }
+      }
+    },
     "处理代码、文件和资料，适合大多数任务。Agent 会按需使用检索、编辑和终端等工具。" : {
       "localizations" : {
         "en" : {
@@ -57787,6 +58297,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "處理失敗"
+          }
+        }
+      }
+    },
+    "备案信息" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filing information"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Información de registro"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "届出情報"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "등록 정보"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "備案資訊"
           }
         }
       }
@@ -64376,6 +64920,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已啟用，正在執行。它的介面可在網頁版中查看。"
+          }
+        }
+      }
+    },
+    "已处理" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Handled"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resuelto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "対応済み"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "처리 완료"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已處理"
           }
         }
       }
@@ -71263,6 +71841,40 @@
         }
       }
     },
+    "我们会尽快处理。处理进度可以在「设置 → 关于 → 我的举报」里查看。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We'll look into it soon. You can follow it in Settings → About → My Reports."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo revisaremos pronto. Puedes seguirlo en Configuración → Acerca de → Mis reportes."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "できるだけ早く対応します。対応状況は「設定 → 情報 → 自分の報告」で確認できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "최대한 빨리 처리할게요. 처리 상태는 ‘설정 → 정보 → 내 신고’에서 확인할 수 있어요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我們會盡快處理。處理進度可以在「設定 → 關於 → 我的檢舉」裡查看。"
+          }
+        }
+      }
+    },
     "我们会尽快审核。处理进度可以在「插件」页右上角的「我的举报」里查看。" : {
       "localizations" : {
         "en" : {
@@ -74078,6 +74690,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "幫你把郵件或簡訊填好，跳出系統的傳送畫面。傳不傳由你點，AI 代理自己傳不出去"
+          }
+        }
+      }
+    },
+    "投诉举报" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Complaints and reports"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quejas y reportes"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "苦情と報告"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "불만 및 신고"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "投訴與檢舉"
+          }
+        }
+      }
+    },
+    "投诉举报邮箱" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Complaints email"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correo para quejas"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "苦情受付メール"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "불만 접수 이메일"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "投訴檢舉信箱"
           }
         }
       }
@@ -92919,6 +93599,40 @@
         }
       }
     },
+    "歧视、辱骂或骚扰" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discrimination, abuse or harassment"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discriminación, insultos o acoso"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "差別・暴言・嫌がらせ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "차별, 욕설 또는 괴롭힘"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歧視、辱罵或騷擾"
+          }
+        }
+      }
+    },
     "每" : {
       "localizations" : {
         "en" : {
@@ -98314,6 +99028,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "使用條款（EULA）"
+          }
+        }
+      }
+    },
+    "用户服务协议" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "User Agreement"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acuerdo de usuario"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ユーザーサービス規約"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사용자 서비스 약관"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用者服務協議"
           }
         }
       }
@@ -108056,6 +108804,74 @@
         }
       }
     },
+    "色情、低俗，或不适合未成年人" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sexual, vulgar, or unsuitable for minors"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sexual, vulgar o no apto para menores"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "性的・低俗、または未成年者に不適切"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "선정적이거나 저속하거나 미성년자에게 부적절함"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "色情、低俗，或不適合未成年人"
+          }
+        }
+      }
+    },
+    "色情低俗" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sexual or vulgar"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sexual o vulgar"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "性的・低俗"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "선정적이거나 저속함"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "色情低俗"
+          }
+        }
+      }
+    },
     "英语女声" : {
       "localizations" : {
         "en" : {
@@ -110803,6 +111619,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此格式的檔案暫時無法預覽"
+          }
+        }
+      }
+    },
+    "该账号已停用，如有疑问请联系 Fish Pocket。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This account has been suspended. If you have any questions, please contact Fish Pocket."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta cuenta está suspendida. Si tienes alguna pregunta, ponte en contacto con Fish Pocket."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このアカウントは停止されています。ご不明な点は Fish Pocket までお問い合わせください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 계정은 정지됐어요. 궁금한 점이 있으면 Fish Pocket에 문의하세요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此帳號已停用，如有疑問請聯絡 Fish Pocket。"
           }
         }
       }
@@ -123761,6 +124611,40 @@
         }
       }
     },
+    "问题类型、补充说明" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the type of problem, your details"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "el tipo de problema, tus detalles"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "問題の種類、補足"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "문제 유형, 추가 설명"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "問題類型、補充說明"
+          }
+        }
+      }
+    },
     "问题诊断" : {
       "localizations" : {
         "en" : {
@@ -133593,6 +134477,40 @@
         }
       }
     },
+    "违法违规" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Illegal content"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contenido ilegal"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "違法な内容"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "불법 콘텐츠"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "違法違規"
+          }
+        }
+      }
+    },
     "连接失败" : {
       "localizations" : {
         "en" : {
@@ -134575,6 +135493,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "鍵盤輸入"
+          }
+        }
+      }
+    },
+    "长按 AI 的回复、生成的图片或语音消息可以举报。违法和不良信息 24 小时内处理，其他投诉 3 个工作日内给出结果。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touch and hold an AI reply, a generated image or a voice message to report it. Illegal or harmful content is handled within 24 hours; other complaints get an answer within 3 working days."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantén pulsada una respuesta de la IA, una imagen generada o un mensaje de voz para reportarlo. El contenido ilegal o dañino se atiende en 24 horas; las demás quejas reciben respuesta en 3 días hábiles."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI の返信、生成された画像、音声メッセージを長押しすると報告できます。違法・有害な情報は 24 時間以内に対応し、その他の苦情は 3 営業日以内に結果をお知らせします。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI의 답변, 생성된 이미지, 음성 메시지를 길게 누르면 신고할 수 있어요. 불법·유해 정보는 24시간 안에 처리하고, 그 밖의 불만은 영업일 기준 3일 안에 결과를 알려 드려요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "長按 AI 的回覆、生成的圖片或語音訊息可以檢舉。違法和不良資訊會在 24 小時內處理，其他投訴會在 3 個工作天內給出結果。"
+          }
+        }
+      }
+    },
+    "长按 AI 的回复、生成的图片或语音消息可以举报；插件可以在插件详情页底部举报。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touch and hold an AI reply, a generated image or a voice message to report it; report a plugin at the bottom of its page."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantén pulsada una respuesta de la IA, una imagen generada o un mensaje de voz para reportarlo; reporta un complemento al final de su página."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI の返信、生成された画像、音声メッセージを長押しすると報告できます。プラグインは詳細ページの下部から報告できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI의 답변, 생성된 이미지, 음성 메시지를 길게 누르면 신고할 수 있어요. 플러그인은 상세 페이지 하단에서 신고할 수 있어요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "長按 AI 的回覆、生成的圖片或語音訊息可以檢舉；外掛可以在外掛詳細資訊頁底部檢舉。"
           }
         }
       }
@@ -141142,6 +142128,74 @@
         }
       }
     },
+    "编造事实，或可能造成伤害的建议" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makes up facts, or advice that could cause harm"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inventa hechos o da consejos que pueden causar daño"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "事実の捏造、または害を及ぼしうる助言"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사실을 지어내거나 해를 끼칠 수 있는 조언"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "捏造事實，或可能造成傷害的建議"
+          }
+        }
+      }
+    },
+    "缩小后的图片" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "a scaled-down copy of the image"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "una copia reducida de la imagen"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "縮小した画像"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "축소한 이미지"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "縮小後的圖片"
+          }
+        }
+      }
+    },
     "设置会换回 %@ 引擎能启动时的样子，改动这些文件：\n%@\n\n现在的文件会先移进备份，不会删除。这之后改过的设置，比如新填的 Key，要重新配置。" : {
       "localizations" : {
         "en" : {
@@ -141740,6 +142794,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "AI 生成浮水印"
+          }
+        }
+      }
+    },
+    "AI 生成的内容" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI-generated content"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contenido generado por IA"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI が生成した内容"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI가 생성한 콘텐츠"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI 生成的內容"
           }
         }
       }
@@ -142509,6 +143597,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "上限（MB）"
+          }
+        }
+      }
+    },
+    "上面这段内容" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the content above"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "el contenido de arriba"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上の内容"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "위 내용"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上面這段內容"
+          }
+        }
+      }
+    },
+    "上面这段内容（前 %lld 字）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the content above (its first %lld characters)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "el contenido de arriba (sus primeros %lld caracteres)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上の内容（最初の %lld 文字）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "위 내용(앞 %lld자)"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上面這段內容（前 %lld 字）"
           }
         }
       }
@@ -144925,6 +146081,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "生成圖片"
+          }
+        }
+      }
+    },
+    "生成的图片" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Generated image"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imagen generada"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "生成された画像"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "생성된 이미지"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "生成的圖片"
           }
         }
       }
@@ -149972,6 +151162,40 @@
         }
       }
     },
+    "误开了未成年人模式，或有其他问题，可以在「设置 → 关于 → 投诉举报」里联系我们。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If minor mode was turned on by mistake, or for anything else, contact us in Settings → About → Complaints and reports."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si el modo para menores se activó por error, o para cualquier otra cosa, contáctanos en Configuración → Acerca de → Quejas y reportes."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未成年者モードを誤ってオンにした場合やその他の問題は、「設定 → 情報 → 苦情と報告」からご連絡ください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "실수로 미성년자 모드를 켰거나 다른 문제가 있으면 ‘설정 → 정보 → 불만 및 신고’에서 연락해 주세요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "誤開了未成年人模式，或有其他問題，可以在「設定 → 關於 → 投訴與檢舉」裡聯絡我們。"
+          }
+        }
+      }
+    },
     "只能查看" : {
       "localizations" : {
         "en" : {
@@ -150376,6 +151600,890 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在套用外掛變更，重新啟動引擎…"
+          }
+        }
+      }
+    },
+    "新手机号" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New phone number"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuevo número de teléfono"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新しい電話番号"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새 전화번호"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新手機號碼"
+          }
+        }
+      }
+    },
+    "现在绑定的是 %@。新号码验证通过后，原来的号码随即解除绑定。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Currently linked: %@. Once the new number is verified, the old one is unlinked."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Número vinculado ahora: %@. Cuando se verifique el nuevo número, el anterior se desvinculará."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "現在登録されている番号は %@ です。新しい番号を確認すると、元の番号の登録はすぐに解除されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지금 등록된 번호: %@. 새 번호 인증이 끝나면 기존 번호는 바로 등록 해제돼요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目前綁定的是 %@。新號碼驗證通過後，原本的號碼隨即解除綁定。"
+          }
+        }
+      }
+    },
+    "按照国家有关规定，用 Fish Pocket 积分对话、生图和语音之前，需要先绑定一个中国大陆手机号。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As required by Chinese regulations, link a mainland China phone number before using Fish Pocket credits for chat, image generation and voice."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Según la normativa china, antes de usar créditos de Fish Pocket para chatear, generar imágenes y usar la voz, debes vincular un número de teléfono de China continental."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "中国の関連規定により、Fish Pocket クレジットでチャット、画像生成、音声を使う前に、中国本土の電話番号を登録する必要があります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "중국 관련 규정에 따라 Fish Pocket 크레딧으로 대화, 이미지 생성, 음성을 이용하려면 먼저 중국 본토 전화번호를 등록해야 해요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "依照國家相關規定，用 Fish Pocket 積分對話、生圖和語音之前，需要先綁定一個中國大陸手機號碼。"
+          }
+        }
+      }
+    },
+    "一个手机号只能绑定一个 Fish Pocket 账号。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each phone number can be linked to only one Fish Pocket account."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada número de teléfono solo se puede vincular a una cuenta de Fish Pocket."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 つの電話番号に登録できる Fish Pocket アカウントは 1 つだけです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전화번호 하나에는 Fish Pocket 계정 하나만 등록할 수 있어요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一個手機號碼只能綁定一個 Fish Pocket 帳號。"
+          }
+        }
+      }
+    },
+    "绑定" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vincular"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登録"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "등록"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "綁定"
+          }
+        }
+      }
+    },
+    "绑定手机号" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link Phone Number"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vincular número de teléfono"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "電話番号を登録"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전화번호 등록"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "綁定手機號碼"
+          }
+        }
+      }
+    },
+    "更换手机号" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change Phone Number"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar número de teléfono"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "電話番号を変更"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전화번호 변경"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更換手機號碼"
+          }
+        }
+      }
+    },
+    "这个手机号已经绑定了另一个 Fish Pocket 账号。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This phone number is already linked to another Fish Pocket account."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este número ya está vinculado a otra cuenta de Fish Pocket."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この電話番号は別の Fish Pocket アカウントに登録されています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 전화번호는 이미 다른 Fish Pocket 계정에 등록되어 있어요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這個手機號碼已經綁定了另一個 Fish Pocket 帳號。"
+          }
+        }
+      }
+    },
+    "这个手机号已经绑定在当前账号上。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This phone number is already linked to this account."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este número ya está vinculado a esta cuenta."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この電話番号はすでにこのアカウントに登録されています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 전화번호는 이미 이 계정에 등록되어 있어요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這個手機號碼已經綁定在目前的帳號上。"
+          }
+        }
+      }
+    },
+    "用手机号登录的账号不用另外绑定。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accounts that sign in with a phone number don't need to link one."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las cuentas que inician sesión con un número de teléfono no necesitan vincular otro."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "電話番号でサインインしたアカウントは、別途登録する必要はありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전화번호로 로그인한 계정은 따로 등록할 필요가 없어요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用手機號碼登入的帳號不用另外綁定。"
+          }
+        }
+      }
+    },
+    "验证码不正确或已过期。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The code is incorrect or has expired."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El código es incorrecto o ha caducado."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "確認コードが正しくないか、有効期限が切れています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "인증 코드가 올바르지 않거나 만료되었어요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "驗證碼不正確或已過期。"
+          }
+        }
+      }
+    },
+    "尝试次数过多，请重新获取验证码。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Too many attempts. Get a new code."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demasiados intentos. Solicita un código nuevo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "試行回数が多すぎます。確認コードを取得し直してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시도 횟수가 너무 많아요. 인증 코드를 다시 받으세요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "嘗試次數過多，請重新取得驗證碼。"
+          }
+        }
+      }
+    },
+    "操作太频繁，请稍后再试。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Too many requests. Try again later."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demasiadas solicitudes. Inténtalo más tarde."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "操作が多すぎます。しばらくしてからもう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "요청이 너무 잦아요. 잠시 후 다시 시도하세요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "操作太頻繁，請稍後再試。"
+          }
+        }
+      }
+    },
+    "手机号格式不正确。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The phone number isn't valid."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El número de teléfono no es válido."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "電話番号の形式が正しくありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전화번호 형식이 올바르지 않아요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手機號碼格式不正確。"
+          }
+        }
+      }
+    },
+    "暂时无法绑定，请稍后再试。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't link the number right now. Try again later."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo vincular el número. Inténtalo más tarde."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "現在登録できません。しばらくしてからもう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지금은 등록할 수 없어요. 잠시 후 다시 시도하세요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暫時無法綁定，請稍後再試。"
+          }
+        }
+      }
+    },
+    "绑定手机号后，才能用 Fish Pocket 积分对话、生图和语音。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link a phone number to use Fish Pocket credits for chat, image generation and voice."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vincula un número de teléfono para usar créditos de Fish Pocket en chats, imágenes y voz."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fish Pocket クレジットでチャット、画像生成、音声を使うには、電話番号の登録が必要です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fish Pocket 크레딧으로 대화, 이미지 생성, 음성을 이용하려면 전화번호를 등록하세요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "綁定手機號碼後，才能用 Fish Pocket 積分對話、生圖和語音。"
+          }
+        }
+      }
+    },
+    "未绑定" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not linked"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin vincular"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未登録"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미등록"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未綁定"
+          }
+        }
+      }
+    },
+    "已绑定手机号" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phone number linked"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Número vinculado"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "電話番号を登録しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전화번호를 등록했어요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已綁定手機號碼"
+          }
+        }
+      }
+    },
+    "需要绑定手机号" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phone Number Required"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se necesita un número de teléfono"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "電話番号の登録が必要です"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전화번호 등록 필요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要綁定手機號碼"
+          }
+        }
+      }
+    },
+    "绑定中国大陆手机号后，才能用 Fish Pocket 积分对话。绑好后把刚才的消息重新发送一次。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link a mainland China phone number to chat with Fish Pocket credits, then send the message again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vincula un número de China continental para chatear con créditos de Fish Pocket y luego vuelve a enviar el mensaje."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fish Pocket クレジットでチャットするには、中国本土の電話番号の登録が必要です。登録したら、直前のメッセージをもう一度送信してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fish Pocket 크레딧으로 대화하려면 중국 본토 전화번호를 등록해야 해요. 등록한 뒤 마지막 메시지를 다시 보내세요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "綁定中國大陸手機號碼後，才能用 Fish Pocket 積分對話。綁好後把剛才的訊息重新傳送一次。"
+          }
+        }
+      }
+    },
+    "绑定手机号后才能用 Fish Pocket 积分对话" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link a phone number to chat with Fish Pocket credits"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vincula un número de teléfono para chatear con créditos de Fish Pocket"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fish Pocket クレジットでチャットするには電話番号の登録が必要です"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fish Pocket 크레딧으로 대화하려면 전화번호를 등록하세요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "綁定手機號碼後才能用 Fish Pocket 積分對話"
+          }
+        }
+      }
+    },
+    "绑定手机号后才能用 Fish Pocket 语音，请到探索 → 模型设置 → Fish Pocket 账号绑定（iOS 17 的 iPad 上在侧边栏）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link a phone number to use Fish Pocket voice. Go to Explore → Model Settings → Fish Pocket Account (in the sidebar on an iPad before iOS 18)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vincula un número de teléfono para usar la voz de Fish Pocket. Ve a Explorar → Ajustes de modelos → Cuenta de Fish Pocket (en la barra lateral en un iPad con una versión anterior a iOS 18)."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fish Pocket の音声を使うには電話番号の登録が必要です。探索 → モデル設定 → Fish Pocket アカウント（iOS 18 より前の iPad ではサイドバー）で登録してください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fish Pocket 음성을 이용하려면 전화번호를 등록하세요. 탐색 → 모델 설정 → Fish Pocket 계정에서 등록할 수 있어요(iOS 18 이전 iPad에서는 사이드바)"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "綁定手機號碼後才能用 Fish Pocket 語音，請到探索 → 模型設定 → Fish Pocket 帳號綁定（iOS 17 的 iPad 上在側邊欄）"
+          }
+        }
+      }
+    },
+    "非中国大陆用户，请访问%@。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not a mainland China user? Please visit %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si no eres usuario de China continental, visita %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "中国本土以外のユーザーは、%@ をご利用ください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "중국 본토 사용자가 아니라면 %@을 방문해 주세요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "非中國大陸使用者，請前往%@。"
+          }
+        }
+      }
+    },
+    "国际版 Fish Pocket Global" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the International Edition, Fish Pocket Global"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la edición internacional, Fish Pocket Global"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "国際版の Fish Pocket Global"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "글로벌 버전 Fish Pocket Global"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "國際版 Fish Pocket Global"
+          }
+        }
+      }
+    },
+    "地址要以 https:// 开头，局域网里的地址也可以用 http://" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The address must start with https://. Addresses on your local network can also use http://"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La dirección debe empezar por https://. Las direcciones de la red local también pueden usar http://"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アドレスは https:// で始まる必要があります。ローカルネットワーク内のアドレスは http:// でもかまいません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주소는 https://로 시작해야 해요. 로컬 네트워크 주소는 http://도 쓸 수 있어요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "網址要以 https:// 開頭，區域網路內的位址也可以用 http://"
+          }
+        }
+      }
+    },
+    "局域网里的服务（比如家里电脑上的）也可以填 http:// 地址。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For a server on your local network (such as one on your computer at home), an http:// address also works."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para un servidor de tu red local (por ejemplo, en el ordenador de casa), también sirve una dirección http://."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ローカルネットワーク内のサーバー（自宅のコンピュータ上のものなど）なら、http:// のアドレスも使えます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "로컬 네트워크의 서버(예: 집 컴퓨터에서 실행 중인 서버)라면 http:// 주소도 쓸 수 있어요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "區域網路內的伺服器（例如家裡電腦上的）也可以填 http:// 位址。"
           }
         }
       }

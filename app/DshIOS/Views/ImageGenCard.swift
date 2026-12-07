@@ -8,6 +8,7 @@ struct ImageGenCard: View {
     let call: ToolCall
     let live: Bool
     @Environment(AppModel.self) private var app
+    @Environment(\.sessionModel) private var session
 
     static let tools: Set<String> = ["generate_image", "generate_images", "edit_image"]
     static func handles(_ call: ToolCall) -> Bool { tools.contains(call.displayName) }
@@ -73,8 +74,12 @@ struct ImageGenCard: View {
         VStack(alignment: .leading, spacing: 6) {
             if images.count == 1, let only = images.first {
                 AttachmentThumb(attachment: only, size: ImageGroup.singleSize(only))
+                    .modifier(ReportMenu(subject: { await subject(only, index: 0) }))
             } else if !images.isEmpty {
-                tiles(count: images.count) { index in AttachmentThumb(attachment: images[index], size: Self.tile) }
+                tiles(count: images.count) { index in
+                    AttachmentThumb(attachment: images[index], size: Self.tile)
+                        .modifier(ReportMenu(subject: { await subject(images[index], index: index) }))
+                }
             } else if call.meta["kind"].string == "dsh-image-gen-svg" {
                 Label(call.meta["savedTo"].string.map { String(localized: "SVG 矢量图已保存到 \($0)") } ?? String(localized: "SVG 矢量图在调用详情里"), systemImage: "square.on.circle")
                     .font(.footnote)
@@ -100,6 +105,19 @@ struct ImageGenCard: View {
             : ImageGenProvider(rawValue: raw)?.title ?? raw
         let model = meta["model"].string ?? ""
         return model.isEmpty ? provider : "\(provider) · \(model)"
+    }
+
+    /// A picture to report: the picture, the prompt it was made from and what made it.
+    private func subject(_ attachment: Attachment, index: Int) async -> ContentReports.Subject? {
+        guard let id = attachment.attachmentId, let session else { return nil }
+        var image = session.cachedImage(id)
+        if image == nil { image = await session.image(attachment) }
+        guard let image else { return nil }
+        let prompts = call.arguments["prompts"].array.compactMap { $0.string ?? $0["prompt"].string }
+        let prompt = batch
+            ? (prompts.count == call.resultImages.count && index < prompts.count ? prompts[index] : prompts.joined(separator: "\n"))
+            : call.arguments["prompt"].string ?? call.arguments["instruction"].string ?? ""
+        return ContentReports.Subject(kind: .image, text: prompt, image: image, model: caption)
     }
 
     /// A batch reports the prompts that failed, one line each after its first.
@@ -144,5 +162,18 @@ struct ImageGenCard: View {
         .padding(14)
         .frame(maxWidth: 320, alignment: .leading)
         .background(Palette.field, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+    }
+}
+
+/// 举报 on a long press of a made picture, where reporting is offered (no menu at all elsewhere).
+private struct ReportMenu: ViewModifier {
+    let subject: () async -> ContentReports.Subject?
+
+    func body(content: Content) -> some View {
+        if ContentReports.shared.available {
+            content.contextMenu { ContentReportButton(subject: subject) }
+        } else {
+            content
+        }
     }
 }
