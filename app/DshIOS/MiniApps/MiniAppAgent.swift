@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 
 /// A Mini App calling the agent (`fishpocket.agent`): a new session, or one of the app's own
 /// sessions again, with the message labelled with the app it came from. No limits: every app is
@@ -100,23 +101,44 @@ final class MiniAppAgent {
     /// What the agent reads: the app's own words, then the app it came from and where that app is.
     /// The note goes last: until the agent names the conversation (and for good if that turn
     /// fails) its title is the message's first words, which should be the app's.
-    private func content(_ prompt: String, from miniApp: MiniApp) -> [JSON] {
+    /// Pictures the page sent (`images`, SDK 1.1) go before the words, as the composer sends them.
+    private func content(_ prompt: String, from miniApp: MiniApp, images: [JSON] = []) -> [JSON] {
         let label = String(localized: "（来自 Mini App「\(miniApp.name)」，文件夹 \(miniApp.enginePath)）")
-        return [["type": "text", "text": .string(prompt + "\n\n" + label)]]
+        return images + [["type": "text", "text": .string(prompt + "\n\n" + label)]]
+    }
+
+    /// A picture from a page as a prompt block: any format iOS opens, at most 2048 px on its long
+    /// side, as JPEG. Camera photos are 12 MP and HEIC; the model needs neither.
+    nonisolated static func imageBlock(base64: String, index: Int) throws -> JSON {
+        guard let data = Data(base64Encoded: base64), data.count <= 50 << 20, let image = UIImage(data: data) else {
+            throw MiniAppSDKError("invalid-argument", "Image \(index + 1) is not a picture iOS can open.")
+        }
+        let longest = max(image.size.width * image.scale, image.size.height * image.scale)
+        let scale = min(1, 2048 / max(longest, 1))
+        let size = CGSize(width: (image.size.width * image.scale * scale).rounded(), height: (image.size.height * image.scale * scale).rounded())
+        let format = UIGraphicsImageRendererFormat.default()
+        format.scale = 1
+        format.opaque = true
+        let jpeg = UIGraphicsImageRenderer(size: size, format: format).jpegData(withCompressionQuality: 0.85) { context in
+            UIColor.white.setFill()
+            context.fill(CGRect(origin: .zero, size: size))
+            image.draw(in: CGRect(origin: .zero, size: size))
+        }
+        return ["type": "image", "mediaType": "image/jpeg", "data": .string(jpeg.base64EncodedString()), "name": .string("image-\(index + 1).jpg")]
     }
 
     /// `agent.start`: the message is with the agent; the page does not wait for the answer.
-    func start(_ prompt: String, from miniApp: MiniApp, session: String?) async throws -> String {
+    func start(_ prompt: String, from miniApp: MiniApp, session: String?, images: [JSON] = []) async throws -> String {
         let app = try await engine()
         let id = try await self.session(for: miniApp.id, continuing: session, in: app)
         let model = SessionModel(sessionId: id, app: app)
-        try await model.prompt(content: content(prompt, from: miniApp), steer: false, requestId: UUID().uuidString.lowercased())
+        try await model.prompt(content: content(prompt, from: miniApp, images: images), steer: false, requestId: UUID().uuidString.lowercased())
         return id
     }
 
     /// `agent.run`: the message, then the answer once the turn is over. `progress` hears the
     /// answer's text so far as it streams.
-    func run(_ prompt: String, from miniApp: MiniApp, session: String?, progress: ((String, String) -> Void)?) async throws -> (session: String, reply: String) {
+    func run(_ prompt: String, from miniApp: MiniApp, session: String?, images: [JSON] = [], progress: ((String, String) -> Void)?) async throws -> (session: String, reply: String) {
         let app = try await engine()
         let id = try await self.session(for: miniApp.id, continuing: session, in: app)
         let model = app.localSessions.acquire(id) { SessionModel(sessionId: id, app: app) }
@@ -156,7 +178,7 @@ final class MiniAppAgent {
             }
             Task {
                 do {
-                    try await model.prompt(content: content(prompt, from: miniApp), steer: false, requestId: UUID().uuidString.lowercased())
+                    try await model.prompt(content: content(prompt, from: miniApp, images: images), steer: false, requestId: UUID().uuidString.lowercased())
                 } catch {
                     turn.settle(.failure(error))
                     return

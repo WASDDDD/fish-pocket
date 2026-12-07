@@ -75,9 +75,15 @@ function Output({ result, children }) {
   );
 }
 
+/// Whether the SDK `version` ("1.1") is at least `major.minor`.
+function atLeast(version, major, minor) {
+  const [a, b] = String(version || '0').split('.').map(Number);
+  return a > major || (a === major && (b || 0) >= minor);
+}
+
 /// One capability. `method` is an SDK method (its availability shows beside it) or a web API.
-function Card({ method, web, note, children }) {
-  const usable = web ? null : fp.canUse(method);
+function Card({ method, web, note, children, usable: known }) {
+  const usable = known !== undefined ? known : web ? null : fp.canUse(method);
   return (
     <section className="card">
       <header>
@@ -100,9 +106,9 @@ function Section({ title, note, children }) {
   );
 }
 
-function Button({ result, onClick, children, quiet }) {
+function Button({ result, onClick, children, quiet, disabled }) {
   return (
-    <button className={quiet ? 'action quiet' : 'action'} disabled={result?.waiting} onClick={onClick}>
+    <button className={quiet ? 'action quiet' : 'action'} disabled={disabled || result?.waiting} onClick={onClick}>
       {children}
     </button>
   );
@@ -191,6 +197,8 @@ function Agent() {
   const [goOn, setGoOn] = useState(false);
   const [session, setSession] = useState('');
   const [ran, run] = useCall();
+  const [asked, ask] = useCall();
+  const [picture, setPicture] = useState(null);
   const [started, start] = useCall();
   const [listed, list] = useCall();
   const [opened, open] = useCall();
@@ -219,6 +227,31 @@ function Agent() {
           {t.send}
         </Button>
         <Output result={ran} />
+      </Card>
+      <Card method="agent.run({images})" note={t.imagesNote} usable={fp.canUse('agent.run') && atLeast(fp.version, 1, 1)}>
+        <label className="action quiet">
+          {picture ? t.retake : t.capture}
+          <input
+            type="file"
+            accept="image/*"
+            capture="environment"
+            hidden
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              event.target.value = '';
+              if (file) setPicture({ file, url: URL.createObjectURL(file) });
+            }}
+          />
+        </label>
+        {picture && <img className="preview" src={picture.url} alt="" />}
+        <Button
+          result={asked}
+          disabled={!picture}
+          onClick={() => ask(async (partial) => fp.agent.run(t.imagesPrompt, { images: [picture.file], onProgress: (text) => partial(text) }))}
+        >
+          {t.askPicture}
+        </Button>
+        <Output result={asked} />
       </Card>
       <Card method="agent.start" note={t.startNote}>
         <textarea rows={3} aria-label={t.prompt} value={startPrompt} onChange={(event) => setStartPrompt(event.target.value)} />

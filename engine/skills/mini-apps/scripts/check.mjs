@@ -176,6 +176,11 @@ function checkSdk() {
       const [space, call] = name.split('.');
       if (new RegExp(`\\b${space}\\s*\\.\\s*${call}\\b`).test(text)) need(method.permission, `fishpocket.${name}`, file);
     }
+    // Options a method gained later (`agent.run(prompt, {images})`): an older Fish Pocket ignores them.
+    if (/\bagent\s*\.\s*(run|start)\b/.test(text) && /\bimages\s*[:,}]/.test(text)) {
+      const since = version(sdk.options['agent.run({images})'].since);
+      if (declaredSdk && compare(since, declaredSdk) > 0) problem(file, `images for fishpocket.agent need SDK ${since.major}.${since.minor}, but app.json says "sdk": "${declaredSdk.major}.${declaredSdk.minor}"`);
+    }
     if (/\bnavigator\s*\.\s*geolocation\b/.test(text)) need(sdk.web['navigator.geolocation'].permission, 'navigator.geolocation', file);
     // getUserMedia: `audio:` asks for the microphone, `video:` (or neither, seen here) the camera.
     if (/\bgetUserMedia\b/.test(text)) {

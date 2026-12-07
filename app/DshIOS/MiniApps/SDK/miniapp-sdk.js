@@ -108,6 +108,19 @@
     });
   }
 
+  // `images` for `agent.run` and `agent.start` (SDK 1.1): what `blobOf` takes, as `[{data, type}]`.
+  var MAX_IMAGES = 4;
+  function imagesOf(images) {
+    if (images === undefined || images === null) return Promise.resolve([]);
+    if (!Array.isArray(images)) images = [images];
+    if (images.length > MAX_IMAGES) return Promise.reject(FishPocketError('invalid-argument', 'at most ' + MAX_IMAGES + ' images'));
+    return Promise.all(images.map(function (source) {
+      return blobOf(source).then(function (blob) {
+        return base64Of(blob).then(function (data) { return { data: data, type: blob.type || '' }; });
+      });
+    }));
+  }
+
   var requests = 0;
   function requestId() { return Date.now().toString(36) + '-' + (++requests).toString(36) + '-' + Math.random().toString(36).slice(2, 8); }
 
@@ -136,19 +149,22 @@
     agent: {
       // Send a message to the agent and wait for its answer: `{session, reply}`. With `session`,
       // the message continues one of this app's sessions. `onProgress(text)` gets the answer so far.
+      // `images` (SDK 1.1): up to 4 pictures sent with the message, each what `photos.save` takes.
       run: rejecting(function (prompt, options) {
         options = options || {};
         if (typeof prompt !== 'string' || !prompt.trim()) throw FishPocketError('invalid-argument', 'a prompt must be a non-empty string');
         var id = requestId();
-        var stop = typeof options.onProgress === 'function'
-          ? listen('agent.progress', function (data) { if (data && data.request === id) options.onProgress(data.text, data.session); })
-          : null;
-        return call('agent.run', { prompt: prompt, session: options.session || null, request: id, progress: !!stop }).then(function (value) {
-          if (stop) stop();
-          return value;
-        }, function (error) {
-          if (stop) stop();
-          throw error;
+        return imagesOf(options.images).then(function (images) {
+          var stop = typeof options.onProgress === 'function'
+            ? listen('agent.progress', function (data) { if (data && data.request === id) options.onProgress(data.text, data.session); })
+            : null;
+          return call('agent.run', { prompt: prompt, session: options.session || null, images: images, request: id, progress: !!stop }).then(function (value) {
+            if (stop) stop();
+            return value;
+          }, function (error) {
+            if (stop) stop();
+            throw error;
+          });
         });
       }),
       // Send a message and return once the agent has it: `{session}`. The agent goes on working
@@ -156,7 +172,9 @@
       start: rejecting(function (prompt, options) {
         options = options || {};
         if (typeof prompt !== 'string' || !prompt.trim()) throw FishPocketError('invalid-argument', 'a prompt must be a non-empty string');
-        return call('agent.start', { prompt: prompt, session: options.session || null });
+        return imagesOf(options.images).then(function (images) {
+          return call('agent.start', { prompt: prompt, session: options.session || null, images: images });
+        });
       }),
       // This app's sessions, newest first: `[{session, title, updatedAt, running}]`.
       sessions: function () { return call('agent.sessions', {}); },

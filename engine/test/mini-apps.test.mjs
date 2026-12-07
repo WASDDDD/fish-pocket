@@ -107,6 +107,12 @@ test('the SDK version an app asks for is checked', () => {
   assert.equal(newer.code, 1);
   assert.match(newer.out, /is newer than this Fish Pocket/);
 
+  const images = "export default function App() { fishpocket.agent.run('这是什么', { images: [photo] }); return null; }\n";
+  assert.equal(check(app({ 'app.json': withSdk(), 'App.jsx': images })).code, 0);
+  const old = check(app({ 'app.json': withSdk({ sdk: '1.0' }), 'App.jsx': images }));
+  assert.equal(old.code, 1);
+  assert.match(old.out, /images for fishpocket\.agent need SDK 1\.1/);
+
   const broken = check(app({ 'app.json': withSdk({ sdk: 'latest' }), 'App.jsx': 'export default function App() { return null; }\n' }));
   assert.match(broken.out, /"sdk" should be a version like/);
 });
@@ -207,6 +213,7 @@ test('the capabilities example tries every method', () => {
     assert.ok(page.includes(`fp.${name}(`), `the ${name} card does not call it`);
   }
   for (const name of Object.keys(sdk.web)) assert.ok(page.includes(`method="${name}"`), `no card for ${name}`);
+  for (const name of Object.keys(sdk.options).filter((name) => !name.startsWith('$'))) assert.ok(page.includes(`method="${name}"`), `no card for ${name}`);
   assert.deepEqual(Object.keys(manifest.permissions).sort(), [...sdk.permissions].sort());
   assert.equal(manifest.sdk, sdk.version);
 });

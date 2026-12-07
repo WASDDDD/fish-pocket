@@ -276,8 +276,16 @@ final class MiniAppBridge: NSObject, WKScriptMessageHandlerWithReply {
                 throw MiniAppSDKError("invalid-argument", "A prompt must be a non-empty string.")
             }
             let session = args["session"].string
+            let sent = args["images"].array
+            guard sent.count <= 4 else { throw MiniAppSDKError("invalid-argument", "At most 4 images.") }
+            let images = try await Task.detached(priority: .userInitiated) {
+                try sent.enumerated().map { index, image in
+                    guard let data = image["data"].string else { throw MiniAppSDKError("invalid-argument", "Image \(index + 1) has no data.") }
+                    return try MiniAppAgent.imageBlock(base64: data, index: index)
+                }
+            }.value
             if method == "agent.start" {
-                return ["session": .string(try await agent.start(prompt, from: app, session: session))]
+                return ["session": .string(try await agent.start(prompt, from: app, session: session, images: images))]
             }
             let request = args["request"].string ?? ""
             let progress: ((String, String) -> Void)? = args["progress"].bool == true ? { [weak self] session, text in
@@ -285,7 +293,7 @@ final class MiniAppBridge: NSObject, WKScriptMessageHandlerWithReply {
                 let json = String(decoding: (try? JSONEncoder().encode(payload)) ?? Data("{}".utf8), as: UTF8.self)
                 self?.emit("agent.progress", json)
             } : nil
-            let result = try await agent.run(prompt, from: app, session: session, progress: progress)
+            let result = try await agent.run(prompt, from: app, session: session, images: images, progress: progress)
             return ["session": .string(result.session), "reply": .string(result.reply)]
         case "agent.sessions":
             return try await agent.sessionList(of: app.id)

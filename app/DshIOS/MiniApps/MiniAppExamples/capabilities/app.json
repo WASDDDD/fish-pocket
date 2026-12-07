@@ -9,7 +9,7 @@
   },
   "icon": "🧰",
   "color": "#13A39A",
-  "sdk": "1.0",
+  "sdk": "1.1",
   "permissions": {
     "location": {
       "zh-Hans": "在演示里读取一次你的位置",

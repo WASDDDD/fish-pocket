@@ -1,6 +1,6 @@
 # The Mini App SDK
 
-`window.fishpocket`, version 1.0. It is in every page of a Mini App before the app's own scripts, in Fish Pocket only: anywhere else it is missing. Each method's version and what it needs are listed in `/opt/dsh/nodejs-project/skills/mini-apps/sdk.json`, which the checker reads.
+`window.fishpocket`, version 1.1. It is in every page of a Mini App before the app's own scripts, in Fish Pocket only: anywhere else it is missing. Each method's version and what it needs are listed in `/opt/dsh/nodejs-project/skills/mini-apps/sdk.json`, which the checker reads.
 
 ## app.json
 
@@ -9,7 +9,7 @@
   "name": "天气日记",
   "icon": "🌤️",
   "color": "#3FA9F5",
-  "sdk": "1.0",
+  "sdk": "1.1",
   "permissions": {
     "location": "记下写日记时所在的城市",
     "calendar": "在日记旁边显示当天的日程"
@@ -17,7 +17,7 @@
 }
 ```
 
-- `sdk`: the version the app was written for. Always `"1.0"` for now. A Fish Pocket older than that shows an update screen instead of the app.
+- `sdk`: the version the app was written for: `"1.1"` for a new app. A Fish Pocket older than that shows an update screen instead of the app. 1.1 added `images` to `agent.run` and `agent.start`; an app that does not use them still works with `"1.0"`.
 - `permissions`: each capability the app uses, with one sentence the user reads on the card that asks them (in the user's language; or `{"zh-Hans": …, "en": …}` by language). `location` for `location.getCurrent` and `navigator.geolocation`; `calendar` for `calendar.getEvents`; `camera` for `getUserMedia` video; `microphone` for `getUserMedia` audio; `photos` for `photos.save`. `calendar.addEvent` and `camera.scanCode` need none: the user sees the system's editor or the scanner and decides there. Vibration, keeping the screen on and the motion sensors need none either.
 
 ## Calling
@@ -58,8 +58,9 @@ Keep one key per thing the user keeps (`entries`, `settings`), not one per item:
 
 The messages go to you, in conversations of the app's own, kept apart from the user's session list and listed under the app's ··· menu. Each message ends with a line naming the app and its folder, so the agent knows where it came from.
 
-- `agent.run(prompt, {session, onProgress})`: sends the message and waits for the turn to end: `{session, reply}`, `reply` being the text of the answer's last part. Without `session` it starts a new conversation; with one this app started, it continues it. `onProgress(text, session)` gets the answer so far as it streams. A turn can take minutes; the page should show that it is waiting.
-- `agent.start(prompt, {session})`: sends it and returns `{session}` once the agent has it. The work goes on after the page closes. Use it for work whose result is written into the app's data (`.data`), which the page reads the next time it opens or through `onChange`.
+- `agent.run(prompt, {session, images, onProgress})`: sends the message and waits for the turn to end: `{session, reply}`, `reply` being the text of the answer's last part. Without `session` it starts a new conversation; with one this app started, it continues it. `onProgress(text, session)` gets the answer so far as it streams. A turn can take minutes; the page should show that it is waiting.
+- `agent.start(prompt, {session, images})`: sends it and returns `{session}` once the agent has it. The work goes on after the page closes. Use it for work whose result is written into the app's data (`.data`), which the page reads the next time it opens or through `onChange`.
+- `images` (SDK 1.1): up to 4 pictures sent with the message, each a `Blob` or `File` (a photo from `<input type="file" accept="image/*" capture="environment">`), a `<canvas>`, or a URL the page can fetch. They arrive as JPEG, at most 2048 px on the long side. Whether the agent can look at them depends on the model the user chose; Fish Pocket's default model can. The pictures stay in that conversation only: to keep one, the page stores it itself (a small `toDataURL` thumbnail in storage is fine).
 - `agent.sessions()`: this app's conversations, newest first: `[{session, title, updatedAt, running}]`, `updatedAt` in milliseconds.
 - `agent.open(session)`: closes the app and shows that conversation.
 
