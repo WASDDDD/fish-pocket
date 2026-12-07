@@ -20,6 +20,7 @@ import { enableBuiltins } from './builtins.mjs';
 import { installImageGenNotes } from './image-gen-notes.mjs';
 import { installBotCare } from './bot-care.mjs';
 import { watchStartup } from './startup.mjs';
+import { installSessionModel } from './session-model.mjs';
 
 /**
  * Debounced restart request: waits `settleMs` so the change's RPC answer
@@ -85,6 +86,8 @@ export default class IosHost {
     ctx.inject(['systemPrompt'], (promptCtx) => installImageGenNotes(promptCtx));
     // How a Bot looks after the user, in Bots' Sessions; minor mode's line in every Session (bot-care.mjs).
     ctx.inject(['systemPrompt'], (promptCtx) => installBotCare(promptCtx));
+    // A Mini App's model for its own conversations, without changing the default (session-model.mjs).
+    ctx.inject(['connection'], (routeCtx) => installSessionModel(routeCtx));
     ctx.effect(() => {
       const manager = ctx.pluginManager;
       const change = manager.change;

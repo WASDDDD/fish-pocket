@@ -105,12 +105,15 @@ final class NodeEngine: ObservableObject {
         // 同样要在引擎起来之前登记。
         AlarmProvider.install()
         WeatherProvider.install()
+        MusicCatalogProvider.install()
         // 浏览器能力驱动的是工作台里那个 WKWebView，也在 Swift 侧。
         BrowserAgent.install()
         // 通话里的 `end-call`：挂断的是 Swift 侧的 VoiceCall。
         CallHangUpProvider.install()
         // `desk-pet`：桌宠在 Swift 侧（DeskPetLibrary），检查皮肤也要用画它的那个渲染页。
         DeskPetAgent.install()
+        // `mini-app`：固定到 Tab 栏的那个 Mini App 由 App 记着（MiniAppPin）。
+        MiniAppPinAgent.install()
         guard EnginePaths.install() else {
             phase = .exited(-1)
             return

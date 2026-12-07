@@ -1259,6 +1259,40 @@
         }
       }
     },
+    "Fish Pocket 不提供 Mini App 的发布、分享和下载，Mini App 不能分发给别人使用。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fish Pocket has no way to publish, share or download mini apps, and mini apps can’t be distributed to others."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fish Pocket no permite publicar, compartir ni descargar miniapps, y las miniapps no se pueden distribuir a otras personas."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fish Pocket にはミニアプリを公開・共有・ダウンロードする機能はなく、ミニアプリをほかの人に配布することはできません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fish Pocket은 미니 앱을 게시하거나 공유하거나 다운로드하는 기능을 제공하지 않으며, 미니 앱을 다른 사람에게 배포할 수 없어요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fish Pocket 不提供 Mini App 的發布、分享和下載，Mini App 不能散布給別人使用。"
+          }
+        }
+      }
+    },
     "Fish Pocket 已用" : {
       "localizations" : {
         "en" : {
@@ -1357,6 +1391,108 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mini App 下次更新時要重新編譯，會慢一些。"
+          }
+        }
+      }
+    },
+    "Mini App 只在你的手机上运行" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mini apps run only on your phone"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las miniapps solo funcionan en tu teléfono"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ミニアプリはこのスマートフォンの中だけで動きます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미니 앱은 내 휴대폰에서만 실행돼요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mini App 只在你的手機上執行"
+          }
+        }
+      }
+    },
+    "Mini App 是你让 Agent 在这台手机上做的小工具，文件存在本机，也在本机运行。自带的示例同样是拷进你手机里、在本机运行的。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A mini app is a small tool you had the agent make on this phone. Its files stay on this phone, and it runs here. The built-in examples are copied onto your phone and run here too."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una miniapp es una pequeña herramienta que le pediste al agente que hiciera en este teléfono. Sus archivos se guardan en él y se ejecuta aquí. Los ejemplos incluidos también se copian a tu teléfono y se ejecutan en él."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ミニアプリは、あなたがエージェントにこのスマートフォン上で作ってもらった小さなツールです。ファイルはこの端末に保存され、この端末で動きます。付属のサンプルも、あなたのスマートフォンにコピーされてこの端末で動いています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미니 앱은 에이전트에게 부탁해 이 휴대폰에서 만든 작은 도구예요. 파일은 이 기기에 저장되고, 이 기기에서 실행돼요. 기본 제공 예시도 휴대폰에 복사되어 이 기기에서 실행돼요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mini App 是你請 Agent 在這支手機上做的小工具，檔案存在本機，也在本機執行。內建的範例同樣是複製到你手機裡、在本機執行的。"
+          }
+        }
+      }
+    },
+    "Mini App 的内容和功能由 Agent 按你的要求生成，使用前请自己确认。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What a mini app shows and does is made by the agent from what you asked for. Check it yourself before you rely on it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El contenido y las funciones de una miniapp los genera el agente según lo que pediste. Revísalos tú antes de usarla."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ミニアプリの内容や機能は、あなたの依頼をもとにエージェントが作ったものです。使う前にご自身で確認してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미니 앱의 내용과 기능은 요청에 따라 에이전트가 만든 거예요. 사용하기 전에 직접 확인해 주세요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mini App 的內容和功能由 Agent 依你的要求產生，使用前請自行確認。"
           }
         }
       }
@@ -6766,6 +6902,40 @@
         }
       }
     },
+    "%@开始运行" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Started %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezó %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@に開始"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 시작"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@開始執行"
+          }
+        }
+      }
+    },
     "%@想更新工作说明 AGENTS.md" : {
       "localizations" : {
         "en" : {
@@ -8844,6 +9014,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld 個 Mini App"
+          }
+        }
+      }
+    },
+    "%lld 个 Mini App 在后台运行" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Mini Apps running in the background"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld miniapps en segundo plano"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 個のミニアプリがバックグラウンドで実行中"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미니 앱 %lld개 백그라운드 실행 중"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 個 Mini App 在背景執行"
           }
         }
       }
@@ -16150,6 +16354,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "允許後，AI 會自己判斷什麼時候用語音回覆你，就像微信裡的語音訊息，點一下就能聽。"
+          }
+        }
+      }
+    },
+    "允许后，关掉页面它也会接着运行，可以联网、读写自己的数据、用你允许过的能力，直到你在「活动」里停掉它。它运行时 Fish Pocket 会在后台保持运行，更耗电。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Once allowed, it keeps running after you close the page. It can go online, read and write its own data, and use features you've allowed, until you stop it in Activity. While it runs, Fish Pocket stays running in the background, which uses more battery."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si lo permites, seguirá ejecutándose después de cerrar la página. Podrá conectarse a internet, leer y escribir sus propios datos y usar las funciones que hayas permitido, hasta que lo detengas en Actividad. Mientras se ejecuta, Fish Pocket se mantiene en segundo plano y consume más batería."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "許可すると、ページを閉じても実行を続けます。ネットへの接続、自分のデータの読み書き、許可済みの機能の使用ができ、「アクティビティ」で停止するまで続きます。実行中は Fish Pocket がバックグラウンドで動き続けるため、バッテリーの消費が増えます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "허용하면 페이지를 닫아도 계속 실행돼요. 인터넷에 연결하고, 자체 데이터를 읽고 쓰고, 허용한 기능을 사용할 수 있으며, ‘활동’에서 중지할 때까지 계속돼요. 실행 중에는 Fish Pocket이 백그라운드에서 계속 실행되므로 배터리를 더 많이 사용해요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允許後，關閉頁面它也會繼續執行，可以連網、讀寫自己的資料、使用你允許過的功能，直到你在「活動」裡停止它。它執行時 Fish Pocket 會在背景保持執行，比較耗電。"
           }
         }
       }
@@ -35062,6 +35300,40 @@
         }
       }
     },
+    "iOS「设置」里没有打开，应用还用不了。去设置 ›" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It’s off in iOS Settings, so the mini app still can’t use it. Open Settings ›"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Está desactivado en los Ajustes de iOS, así que la miniapp aún no puede usarlo. Abrir Ajustes ›"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS の「設定」でオフになっているため、ミニアプリはまだ使えません。設定を開く ›"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS ‘설정’에서 꺼져 있어서 미니 앱이 아직 쓸 수 없어요. 설정 열기 ›"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS「設定」裡沒有開啟，Mini App 還無法使用。前往設定 ›"
+          }
+        }
+      }
+    },
     "no current goal to mutate (no-current-goal)" : {
       "shouldTranslate" : false
     },
@@ -35491,6 +35763,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "「%@」想使用麥克風"
+          }
+        }
+      }
+    },
+    "「%@」想在后台运行" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” wants to run in the background"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%@» quiere ejecutarse en segundo plano"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」がバックグラウンドでの実行を求めています"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%@’에서 백그라운드 실행을 요청해요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」想在背景執行"
           }
         }
       }
@@ -45652,6 +45958,40 @@
         }
       }
     },
+    "全部 %lld 个" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver todos (%lld)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべて（%lld 件）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld개 모두 보기"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部 %lld 個"
+          }
+        }
+      }
+    },
     "全部 %lld 个文件" : {
       "localizations" : {
         "en" : {
@@ -46363,6 +46703,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "關掉鬧鐘"
+          }
+        }
+      }
+    },
+    "关掉页面后仍在运行，要 App 在运行。左滑停止。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keeps running after the page is closed, as long as the app is running. Swipe left to stop."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siguen ejecutándose tras cerrar la página, mientras la app esté en ejecución. Desliza a la izquierda para detener."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ページを閉じても実行を続けます（App の実行中のみ）。左にスワイプで停止します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "페이지를 닫아도 앱이 실행 중이면 계속 실행돼요. 왼쪽으로 쓸어서 중지하세요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關閉頁面後仍會執行，需要 App 保持執行。向左滑動即可停止。"
           }
         }
       }
@@ -57944,36 +58318,36 @@
         }
       }
     },
-    "在你的音乐资料库里找歌和歌单，并按你设的写入方式播放、暂停、切歌" : {
+    "在你的音乐资料库和 Apple Music 里找歌，并按你设的写入方式播放、暂停、切歌" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Finds songs and playlists in your music library, and plays, pauses or skips the way you set below"
+            "value" : "Finds songs in your music library and Apple Music, and plays, pauses or skips the way you set below"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Busca canciones y listas en tu biblioteca musical, y reproduce, pausa o cambia de canción según lo que configures abajo"
+            "value" : "Busca canciones en tu biblioteca musical y en Apple Music, y reproduce, pausa o cambia de canción según lo que configures abajo"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ミュージックライブラリから曲やプレイリストを探し、下で設定した書き込み方法に従って再生、一時停止、スキップします"
+            "value" : "ミュージックライブラリと Apple Music から曲を探し、下で設定した書き込み方法に従って再生、一時停止、スキップします"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "음악 보관함에서 노래와 재생목록을 찾고, 아래에서 설정한 쓰기 방식에 따라 재생, 일시정지, 건너뛰기를 해요"
+            "value" : "음악 보관함과 Apple Music에서 노래를 찾고, 아래에서 설정한 쓰기 방식에 따라 재생, 일시정지, 건너뛰기를 해요"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在你的音樂資料庫裡找歌和播放列表，並按你設的寫入方式播放、暫停、切歌"
+            "value" : "在你的音樂資料庫和 Apple Music 裡找歌，並按你設的寫入方式播放、暫停、切歌"
           }
         }
       }
@@ -74994,6 +75368,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "找不到名為 %@ 的能力"
+          }
+        }
+      }
+    },
+    "找不到后台脚本 %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can't find the background script %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se encuentra el script en segundo plano %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バックグラウンドスクリプト %@ が見つかりません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "백그라운드 스크립트 %@을(를) 찾을 수 없어요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "找不到背景腳本 %@"
           }
         }
       }
@@ -97418,6 +97826,40 @@
         }
       }
     },
+    "没能运行：%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't run: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo ejecutar: %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "実行できませんでした：%@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "실행하지 못했어요: %@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法執行：%@"
+          }
+        }
+      }
+    },
     "波浪号" : {
       "localizations" : {
         "en" : {
@@ -103853,40 +104295,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "等你處理"
-          }
-        }
-      }
-    },
-    "等你处理的事、闹钟、自动化、打开的浏览器和后台任务，都会列在这里。" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Things that need you, alarms, automations, open browsers and background jobs will show up here."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aquí aparecerá lo que te espera, las alarmas, automatizaciones, navegadores abiertos y tareas en segundo plano."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "対応待ちのこと、アラーム、オートメーション、開いているブラウザ、バックグラウンドジョブがここに表示されます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "처리할 일, 알람, 자동화, 열려 있는 브라우저, 백그라운드 작업이 여기에 표시돼요."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "等你處理的事、鬧鐘、自動化、開啟的瀏覽器和背景任務，都會列在這裡。"
           }
         }
       }
@@ -126962,6 +127370,74 @@
         }
       }
     },
+    "后台运行" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Run in Background"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ejecución en segundo plano"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バックグラウンド実行"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "백그라운드 실행"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "背景執行"
+          }
+        }
+      }
+    },
+    "后台运行的 Mini App" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mini Apps in the Background"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Miniapps en segundo plano"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バックグラウンドのミニアプリ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "백그라운드 미니 앱"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在背景執行的 Mini App"
+          }
+        }
+      }
+    },
     "仅在有未完成任务或计划时" : {
       "localizations" : {
         "en" : {
@@ -136589,6 +137065,40 @@
         }
       }
     },
+    "上次出错：%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last error: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Último error: %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "前回のエラー：%@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "마지막 오류: %@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上次出錯：%@"
+          }
+        }
+      }
+    },
     "键盘输入" : {
       "localizations" : {
         "en" : {
@@ -137590,40 +138100,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "可以關閉此頁，更新會在背景繼續，完成後會通知你。"
-          }
-        }
-      }
-    },
-    "可能随版本更新或下架" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "May change or be removed in updates"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pueden cambiar o retirarse con las actualizaciones"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "アップデートで変わったり、なくなったりすることがあります"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "업데이트되거나 사라질 수 있어요"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "可能隨版本更新或下架"
           }
         }
       }
@@ -152726,6 +153202,1032 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在套用外掛變更，重新啟動引擎…"
+          }
+        }
+      }
+    },
+    "播放这些 Apple Music 歌曲？" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play these Apple Music songs?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Reproducir estas canciones de Apple Music?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "これらの Apple Music の曲を再生しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 Apple Music 노래를 재생할까요?"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "播放這些 Apple Music 歌曲？"
+          }
+        }
+      }
+    },
+    "「%@」想使用你的音乐资料库和 Apple Music" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” wants to use your music library and Apple Music"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%@» quiere usar tu biblioteca musical y Apple Music"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」がミュージックライブラリと Apple Music の使用を求めています"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%@’에서 음악 보관함과 Apple Music을 사용하려고 해요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」想使用你的音樂資料庫和 Apple Music"
+          }
+        }
+      }
+    },
+    "允许后，它可以查看你资料库里的歌和歌单、正在播放什么，在 Apple Music 里搜歌，并在「音乐」App 里播放和切歌。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you allow it, it can see the songs and playlists in your library and what’s playing, search Apple Music, and play and skip songs in the Music app."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si lo permites, podrá ver las canciones y listas de tu biblioteca y lo que suena, buscar en Apple Music, y reproducir y cambiar de canción en la app Música."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "許可すると、ライブラリの曲やプレイリスト、再生中の曲を確認し、Apple Music で曲を検索して、ミュージック App で再生やスキップができるようになります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "허용하면 보관함의 노래와 플레이리스트, 지금 재생 중인 곡을 보고, Apple Music에서 노래를 찾고, 음악 앱에서 재생하고 곡을 넘길 수 있어요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允許後，它可以查看你資料庫裡的歌曲和播放列表、正在播放什麼，在 Apple Music 裡搜尋歌曲，並在「音樂」App 裡播放和切歌。"
+          }
+        }
+      }
+    },
+    "Agent 或 Mini App 让「音乐」App 放的歌，不需要 App 在运行。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Songs an Agent or Mini App played in the Music app. The app doesn't need to keep running for these."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Canciones que un Agent o una miniapp pusieron en la app Música. La app no necesita seguir abierta para esto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agent やミニアプリがミュージック App で再生した曲です。App が起動し続けている必要はありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agent나 미니 앱이 음악 앱에서 재생한 노래예요. 앱이 계속 실행 중일 필요는 없어요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agent 或 Mini App 讓「音樂」App 播放的歌曲，不需要 App 保持執行。"
+          }
+        }
+      }
+    },
+    "不在 App 里显示" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide in App"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ocultar en la app"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App に表示しない"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱에서 숨기기"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不在 App 裡顯示"
+          }
+        }
+      }
+    },
+    "不显示" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ocultar"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "表示しない"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "숨기기"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不顯示"
+          }
+        }
+      }
+    },
+    "从 Tab 栏移除" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove from Tab Bar"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar de la barra de pestañas"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タブバーから削除"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "탭 막대에서 제거"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "從標籤列移除"
+          }
+        }
+      }
+    },
+    "从侧边栏移除" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove from Sidebar"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar de la barra lateral"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サイドバーから削除"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사이드바에서 제거"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "從側邊欄移除"
+          }
+        }
+      }
+    },
+    "固定到 Tab 栏" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pin to Tab Bar"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fijar en la barra de pestañas"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タブバーに固定"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "탭 막대에 고정"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "固定到標籤列"
+          }
+        }
+      }
+    },
+    "固定到侧边栏" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pin to Sidebar"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fijar en la barra lateral"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サイドバーに固定"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사이드바에 고정"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "固定到側邊欄"
+          }
+        }
+      }
+    },
+    "在「音乐」中打开" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open in Music"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir en Música"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ミュージックで開く"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "음악에서 열기"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在「音樂」中打開"
+          }
+        }
+      }
+    },
+    "已播放 %@，共 %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ of %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ de %2$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ / %2$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ 중 %1$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已播放 %1$@，共 %2$@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已播放 %1$@，共 %2$@"
+          }
+        }
+      }
+    },
+    "打开播放详情" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Now Playing"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar lo que suena"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再生中の詳細を表示"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "재생 중 상세 정보 보기"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開播放詳細資訊"
+          }
+        }
+      }
+    },
+    "替换「%@」" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replaces “%@”"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sustituye a «%@»"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」と置き換えます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%@’ 대신 표시돼요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取代「%@」"
+          }
+        }
+      }
+    },
+    "正在播放" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Now Playing"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reproduciendo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再生中"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지금 재생 중"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在播放"
+          }
+        }
+      }
+    },
+    "正在播放：%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Now Playing: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reproduciendo: %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再生中：%@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지금 재생 중: %@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在播放：%@"
+          }
+        }
+      }
+    },
+    "等你处理的事、正在播放的音乐、闹钟、自动化、打开的浏览器和后台任务，都会列在这里。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Things waiting for you, music that's playing, alarms, automations, open browsers, and background tasks all show up here."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquí aparecerán las cosas que te esperan, la música que suena, las alarmas, las automatizaciones, los navegadores abiertos y las tareas en segundo plano."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "対応待ちの項目、再生中の音楽、アラーム、オートメーション、開いているブラウザ、バックグラウンドタスクがここに表示されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "처리할 일, 재생 중인 음악, 알람, 자동화, 열려 있는 브라우저, 백그라운드 작업이 모두 여기에 표시돼요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "等你處理的事項、正在播放的音樂、鬧鐘、自動化、開啟的瀏覽器和背景任務，都會列在這裡。"
+          }
+        }
+      }
+    },
+    "音乐由「音乐」App 播放，关掉 Fish Pocket 也会接着放。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Music app plays this, so it keeps playing even if you close Fish Pocket."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La app Música es la que reproduce, así que sigue sonando aunque cierres Fish Pocket."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再生しているのはミュージック App なので、Fish Pocket を閉じても再生は続きます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "음악 앱에서 재생하므로 Fish Pocket을 닫아도 계속 재생돼요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "音樂由「音樂」App 播放，關閉 Fish Pocket 也會繼續播放。"
+          }
+        }
+      }
+    },
+    "可能随版本更新或下架。你也可以让 Agent 创建自己的 Mini Apps。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "May change or be removed in updates. You can also have the agent create your own mini apps."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pueden cambiar o retirarse con las actualizaciones. También puedes pedirle al agente que cree tus propias miniapps."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アップデートで変わったり、なくなったりすることがあります。エージェントに自分だけのミニアプリを作ってもらうこともできます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "업데이트되거나 사라질 수 있어요. 에이전트에게 나만의 미니 앱을 만들어 달라고 할 수도 있어요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可能隨版本更新或下架。你也可以請 Agent 建立自己的 Mini Apps。"
+          }
+        }
+      }
+    },
+    "Tab 栏只能固定一个 Mini App" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only one mini app can be pinned to the tab bar"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo se puede fijar una miniapp en la barra de pestañas"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タブバーに固定できるミニアプリは1つだけです"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "탭 막대에는 미니 앱을 하나만 고정할 수 있어요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "標籤列只能固定一個 Mini App"
+          }
+        }
+      }
+    },
+    "侧边栏只能固定一个 Mini App" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only one mini app can be pinned to the sidebar"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo se puede fijar una miniapp en la barra lateral"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サイドバーに固定できるミニアプリは1つだけです"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사이드바에는 미니 앱을 하나만 고정할 수 있어요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "側邊欄只能固定一個 Mini App"
+          }
+        }
+      }
+    },
+    "换成「%@」" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pin “%@” Instead"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fijar «%@» en su lugar"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」に変更"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%@’(으)로 바꾸기"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "換成「%@」"
+          }
+        }
+      }
+    },
+    "现在固定的是「%@」。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” is pinned now."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora está fijada «%@»."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "現在は「%@」が固定されています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지금은 ‘%@’이(가) 고정되어 있어요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目前固定的是「%@」。"
+          }
+        }
+      }
+    },
+    "AI 帮手" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI Helpers"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con IA"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AIアシスタント"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI 도우미"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI 幫手"
+          }
+        }
+      }
+    },
+    "日常工具" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everyday Tools"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para el día a día"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "毎日のツール"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일상 도구"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日常工具"
+          }
+        }
+      }
+    },
+    "小游戏" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Games"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Juegos"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ミニゲーム"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미니 게임"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "小遊戲"
+          }
+        }
+      }
+    },
+    "全部 Mini Apps" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All Mini Apps"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todas las miniapps"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべてのミニアプリ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모든 미니 앱"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部 Mini Apps"
+          }
+        }
+      }
+    },
+    "做一个新的 Mini App" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make a New Mini App"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crear una miniapp nueva"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新しいミニアプリを作る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새 미니 앱 만들기"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "做一個新的 Mini App"
+          }
+        }
+      }
+    },
+    "固定 Mini App" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pin a Mini App"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fijar una miniapp"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ミニアプリの固定"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미니 앱 고정"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "固定 Mini App"
+          }
+        }
+      }
+    },
+    "按你说的把一个 Mini App 固定到 Tab 栏，点一下就能打开。已经固定了别的时，要你同意才会替换" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pins a mini app to the tab bar when you ask, so it opens with one tap. If another one is already pinned, it's replaced only with your OK"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fija una miniapp en la barra de pestañas cuando se lo pides, para abrirla con un toque. Si ya hay otra fijada, solo la sustituye si das el visto bueno"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "頼まれたミニアプリをタブバーに固定し、タップ1回で開けるようにします。ほかのミニアプリが固定済みのときは、あなたの同意がないと置き換えません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "요청하면 미니 앱을 탭 막대에 고정해 한 번에 열 수 있게 해요. 이미 다른 앱이 고정되어 있으면 동의해야만 바꿔요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "依你說的把一個 Mini App 固定到標籤列，點一下就能打開。已經固定了別的時，要你同意才會取代"
           }
         }
       }
