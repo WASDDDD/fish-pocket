@@ -144,7 +144,7 @@
 		<key>UIColorName</key>
 		<string>Background</string>
 		<key>UIImageName</key>
-		<string>LaunchMark</string>
+		<string>$(DSH_LAUNCH_MARK)</string>
 		<key>UIImageRespectsSafeAreaInsets</key>
 		<false/>
 	</dict>
