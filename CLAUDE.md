@@ -335,6 +335,18 @@ Fish Pocket 账号除了积分包，还卖自动续期订阅（`Models/FishPocke
 - **对话里的图**：生图结果由 `ImageGenCard` 显示，一轮折叠后图片仍留在外面；对话里任何一张图点开都有「标注」（`MarkupCanvas`），画完只把标注版放进输入框。
 - 升级插件后照「引擎或插件升级后的回归」走一遍，另外在设置页把每家服务商点开看一眼，再用一个真实或本机假的 OpenAI 兼容服务各生一张、改一张。
 
+## 永久删除会话：内置 dsh-session-delete
+
+DSH 只有归档，没有删除；DS Bot 删 Bot 时也只是把它的私聊归档。永久删除由内置的第三方插件 `@xrn1997/dsh-session-delete` 完成，和 ds-bot 一样锁在 `engine/plugins/ios-host/pins.json`（`builtin`）、首次启动自动开启。代码在 `Models/SessionDeletion.swift`。
+
+- **只用它的接口**：`POST /api/dsh-session-delete-api/apply`，先 `delete`（会话连同子智能体移进它的回收站），紧接着 `purge`（删掉会话目录、投影缓存、归档标记、工作区里的记录和别的会话没用到的图片）；`purge` 失败的用 `restore` 放回去，不留在回收站里。网页版里的删除入口和回收站是它自己的界面，原生不做回收站。
+- **入口**：「设置 → 已归档会话」每一行左滑和长按菜单里的「永久删除」，右上角「⋯ → 全部永久删除」；Bot 资料页的「删除这个 Bot」在 DS Bot 删完后，把它刚归档的私聊也永久删除（`BotModel.deleteBot`，删不掉的提示去已归档会话里删）。电脑上的会话不删。
+- **删什么由 App 定，插件给什么删什么**：只删用户自己的会话。Bot、群聊和它们较早的段不在已归档会话里删（DS Bot 的 `engine-archived-list` 不列的就不是用户的）；Bot 插件没开或没装时按 `KnownTeam` 排除，还在启动时一个都不删。运行中的不删，插件自己也拒绝（`sessiondelete/live`）。
+- **每次删除前的确认都带上 `SessionDeletion.warning`**：删了无法恢复、由 App 内置的第三方插件完成、DSH 以后升级可能和它不兼容。
+- **Agent 删不了会话**：它不给模型注册工具、skill 或提示，所以对老会话的缓存没有影响。`engine/test/session-delete.test.mjs` 记下了它注册的全部内容，一变就报错：先看新加了什么，有给模型的就在 `ios.patch.yml` 里关掉。
+- **升级 DSH 前先看它支不支持新版本**（它的 `engines.dsh` 现在是 `<0.3.0-0`）。升级 DSH 或它之后，在模拟器上删一个带子智能体和图片的会话、删一个 Bot，重启引擎后看会话列表、搜索、已归档、Bot 和群聊都正常，`sessions/` 和它的回收站里没有残留。
+- **已知缺口**：DS Bot 删 Bot 时挪进 `memory/archive/` 的记忆、`journal.jsonl` 里的原话、私人 Bot 的归档记录都不删；被删的 Bot 在群里说过的话留在群聊记录里（算群聊的），它发过的图片可能打不开；删除和清除之间 App 被杀掉，会话留在插件的回收站里，只有网页版看得到。
+
 ## Bot 的内置形象
 
 Bot 没有照片时显示的角色是 App 自己画的，形状和动作都写在 `app/DshIOS/Views/BotCharacter.swift` 里，不取自 ds-bot 的网页版。
