@@ -162,6 +162,26 @@ function check(source, name, file) {
 
 if (background) checkBackground(background);
 checkSdk();
+checkLayout();
+
+// The page is a phone screen. Without a viewport WebKit lays it out 980 wide and shrinks it;
+// a fixed width past a phone's, or 100vh, are what usually spill over or hide under the keyboard.
+function checkLayout() {
+  if (entry?.endsWith('.html')) {
+    const html = fs.readFileSync(entry, 'utf8');
+    const viewport = /<meta\b[^>]*\bname=["']viewport["'][^>]*>/i.exec(html)?.[0] ?? '';
+    if (!/width\s*=\s*device-width/i.test(viewport)) {
+      problem(entry, 'needs <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"> in <head>, or the phone shows it shrunk to fit');
+    }
+  }
+  const styled = [entry, ...seen].filter((file) => file && /\.(html|css|jsx?|tsx?|mjs)$/.test(file) && fs.existsSync(file));
+  for (const file of new Set(styled)) {
+    const text = fs.readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    const wide = [...text.matchAll(/(?<![-\w])(min-width|minWidth|width)\s*:\s*['"]?(\d{3,})(?:px)?(?![\d%.\w])/g)].find((match) => Number(match[2]) > 360);
+    if (wide) warnings.push(`${path.relative(folder, file)}: ${wide[1]}: ${wide[2]} is wider than some phones (360 to 430 points): unless a parent clips it (overflow: hidden), use %, flex or max-width so nothing runs off the side`);
+    if (/\b100vh\b/.test(text)) warnings.push(`${path.relative(folder, file)}: 100vh is taller than the page when the keyboard is up; use 100dvh`);
+  }
+}
 
 // The background script: one plain script in JavaScriptCore, no page around it.
 function checkBackground(file) {
