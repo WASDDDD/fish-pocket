@@ -93,7 +93,7 @@ The messages go to you, in conversations of the app's own, listed with the user'
 
 ## photos
 
-- `photos.save(source)`: saves one picture or video into the user's photo library. `source` is a `Blob` or `File`, a `<canvas>` (saved as PNG), or a URL the page can fetch (`data:`, `blob:`, a file of the app). `{saved: true}`, or `null` when the user turns it down at Fish Pocket's confirmation (shown only if they set photo writes to ask first). Pictures are any format iOS opens (JPEG, PNG, HEIC, GIF, WebP); SVG is not one, so draw it onto a canvas first. Videos are `video/*` blobs (MP4, MOV). At most 50 MB. A picture the image tools made, passed on byte for byte, may be saved with an 「AI生成」 label drawn in its corner. The app cannot read the library: to let the user pick photos, use `<input type="file">` (below).
+- `photos.save(source)`: saves one picture or video into the user's photo library. `source` is a `Blob` or `File`, a `<canvas>` (saved as PNG), or a URL the page can fetch (`data:`, `blob:`, a file of the app). `{saved: true}`, or `null` when the user turns it down at Fish Pocket's confirmation (shown only if they set photo writes to ask first). Pictures are any format iOS opens (JPEG, PNG, HEIC, GIF, WebP); SVG is not one, so draw it onto a canvas first. Videos are `video/*` blobs (MP4, MOV). At most 50 MB. The app cannot read the library: to let the user pick photos, use `<input type="file">` (below).
 
 ## device
 

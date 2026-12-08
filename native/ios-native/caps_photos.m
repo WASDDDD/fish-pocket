@@ -27,7 +27,6 @@
 #import "dsh_ios_native.h"
 #import "DshNativeBridge.h"
 #import "DshNativeCapabilities.h"
-#import "DshMadePictureBridge.h"
 #import "root.h"
 #import <ImageIO/ImageIO.h>
 #import <Photos/Photos.h>
@@ -748,34 +747,20 @@ static void save_file(NSDictionary *args, DshNativeReply reply) {
     gate(@"save", summary, NO, NO, ^(BOOL ok, NSString *refusal) {
       if (refusal != nil) { reply(nil, refusal); return; }
       if (!ok) { reply(@{@"action": DshNativeActionCancelled}, nil); return; }
-      // The confirmation answers on the main thread; drawing a label on a large picture does
-      // not belong there.
-      dispatch_async(photos_queue(), ^{
-        // A picture the image tools made goes into the library with its AI label, as the
-        // conversation's viewer would save it (DshMadePictureBridge.h); the workspace file stays
-        // as it is. The library copies the file during the change, so the copy goes after it.
-        NSURL *labelled = video ? nil : DshMadePictureLabelledCopy(url);
-        DshNativeReply settle = ^(NSDictionary *result, NSString *error) {
-          DshMadePictureDiscard(labelled);
-          reply(result, error);
-        };
-        __block NSString *created = nil;
-        perform(^{
-          PHAssetCreationRequest *request = [PHAssetCreationRequest creationRequestForAsset];
-          [request addResourceWithType:video ? PHAssetResourceTypeVideo : PHAssetResourceTypePhoto
-                               fileURL:labelled ?: url options:nil];
-          PHObjectPlaceholder *placeholder = request.placeholderForCreatedAsset;
-          created = placeholder.localIdentifier;
-          if (album != nil) {
-            [[PHAssetCollectionChangeRequest changeRequestForAssetCollection:album] addAssets:@[placeholder]];
-          }
-        }, ^NSDictionary *{
-          NSMutableDictionary *saved = [@{@"action": DshNativeActionSaved, @"id": created ?: @"",
-                                          @"isVideo": @(video), @"auditSummary": summary} mutableCopy];
-          if (labelled != nil) saved[@"marked"] = @YES;
-          return saved;
-        }, settle);
-      });
+      __block NSString *created = nil;
+      perform(^{
+        PHAssetCreationRequest *request = [PHAssetCreationRequest creationRequestForAsset];
+        [request addResourceWithType:video ? PHAssetResourceTypeVideo : PHAssetResourceTypePhoto
+                             fileURL:url options:nil];
+        PHObjectPlaceholder *placeholder = request.placeholderForCreatedAsset;
+        created = placeholder.localIdentifier;
+        if (album != nil) {
+          [[PHAssetCollectionChangeRequest changeRequestForAssetCollection:album] addAssets:@[placeholder]];
+        }
+      }, ^NSDictionary *{
+        return @{@"action": DshNativeActionSaved, @"id": created ?: @"", @"isVideo": @(video),
+                 @"auditSummary": summary};
+      }, reply);
     });
   });
 }

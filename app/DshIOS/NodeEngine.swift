@@ -114,8 +114,6 @@ final class NodeEngine: ObservableObject {
         DeskPetAgent.install()
         // `mini-app`：固定到 Tab 栏的那个 Mini App 由 App 记着（MiniAppPin）。
         MiniAppPinAgent.install()
-        // `photos save` and `files export`: a picture the image tools made leaves with its AI label (MadePictures).
-        MadePictureProvider.install()
         guard EnginePaths.install() else {
             phase = .exited(-1)
             return
@@ -134,9 +132,6 @@ final class NodeEngine: ObservableObject {
         if let url = FishPocketAPI.baseURL { setenv("FISH_POCKET_API_URL", url.absoluteString, 1) }
         // Which app the route's requests name (`x-client-bundle`): the service offers each edition its own models.
         setenv("FISH_POCKET_CLIENT_BUNDLE", FishPocketAPI.clientBundle, 1)
-        // The mainland edition labels the Bots' replies sent to chat apps (engine/runtime/im-ai-label.mjs)
-        // and the pictures the agent makes (engine/plugins/ios-host/generated-pictures.mjs).
-        setenv("FISH_POCKET_EDITION", Edition.current.rawValue, 1)
         // The agent ends an iCTRL task by opening this app's own link (references/phone-control.md).
         // Not DSH_-prefixed: dsh keeps those to itself and strips them from every command's
         // environment (dsh-subprocess `scrubbedParentEnv`), so the agent would never see it.

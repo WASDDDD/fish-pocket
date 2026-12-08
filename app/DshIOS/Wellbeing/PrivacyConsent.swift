@@ -54,8 +54,8 @@ final class PrivacyConsent {
 
 /// The page the mainland edition opens on until the agreements are agreed to (`PrivacyConsent`):
 /// what they say in short, links to both, the user's age when it is not known yet, and 同意并继续.
-/// Once an age is picked it asks, if they like, for someone to call in an emergency; choosing
-/// 「未满 18 周岁」 goes on to minor mode for a guardian to set up, as the Bots' notice did before.
+/// Choosing 「未满 18 周岁」 asks, if they like, for someone to call in an emergency, and goes on to
+/// minor mode for a guardian to set up, as the Bots' notice did before.
 struct PrivacyConsentView: View {
     @State private var adult: Bool?
     @State private var name = ""
@@ -89,7 +89,7 @@ struct PrivacyConsentView: View {
                                 .id(Step.minor)
                                 .modifier(Shake(times: CGFloat(ageNudge)))
                                 .animation(.default, value: ageNudge)
-                            if adult != nil {
+                            if adult == false {
                                 EmergencyContactFields(name: $name, phone: $phone)
                                     .id(Self.contactID)
                             }
@@ -101,8 +101,8 @@ struct PrivacyConsentView: View {
                     .frame(maxWidth: .infinity)
                 }
                 // The contact fields open below the buttons: bring them up, once they are laid out.
-                .onChange(of: adult) { old, adult in
-                    guard old == nil, adult != nil else { return }
+                .onChange(of: adult) { _, adult in
+                    guard adult == false else { return }
                     Task {
                         try? await Task.sleep(for: .milliseconds(100))
                         withAnimation { scroll.scrollTo(Self.contactID, anchor: .bottom) }
@@ -201,7 +201,7 @@ struct PrivacyConsentView: View {
                 } else if asksAge, adult == false {
                     path.append(.minor)
                 } else {
-                    if asksAge { Wellbeing.shared.setAge(adult: true, contact: contact) }
+                    if asksAge { Wellbeing.shared.setAge(adult: true, contact: nil) }
                     PrivacyConsent.shared.agree()
                 }
             }
@@ -267,8 +267,7 @@ struct AgeChoice: View {
     }
 }
 
-/// 紧急联系人（选填）, asked of everyone once an age is picked: someone to reach when there is a risk to
-/// the user's safety. It stays on the phone; the help card offers to call them.
+/// 紧急联系人（选填）, asked of minors.
 struct EmergencyContactFields: View {
     @Binding var name: String
     @Binding var phone: String

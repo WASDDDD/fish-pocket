@@ -378,12 +378,6 @@ enum MiniAppNative {
             }
         }
         guard go else { return .null }
-        // A picture the image tools made goes in with its AI label, as the agent's saves do
-        // (`MadePictures`). Only one saved byte for byte is known: a page that drew it again or
-        // re-encoded it hands over bytes nothing can tell from the user's own picture.
-        let picture = video ? data : await Task.detached(priority: .userInitiated) {
-            MadePictures.labels(data, at: nil) ? MadePictures.labelled(data)?.data ?? data : data
-        }.value
         var file: URL?
         if video {
             let ext = UTType(mimeType: type)?.preferredFilenameExtension ?? "mp4"
@@ -396,7 +390,7 @@ enum MiniAppNative {
             try await PHPhotoLibrary.shared().performChanges {
                 let request = PHAssetCreationRequest.forAsset()
                 if let file { request.addResource(with: .video, fileURL: file, options: nil) }
-                else { request.addResource(with: .photo, data: picture, options: nil) }
+                else { request.addResource(with: .photo, data: data, options: nil) }
             }
         } catch {
             throw MiniAppSDKError("failed", "The photo library did not take it: \(error.localizedDescription)")

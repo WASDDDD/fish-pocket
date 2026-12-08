@@ -15,8 +15,6 @@
 #import "DshCallBridge.h"
 #import "DshDeskPetBridge.h"
 #import "DshMiniAppBridge.h"
-// Labelling a picture the image tools made as `photos save` and `files export` hand it out.
-#import "DshMadePictureBridge.h"
 // The engine's filesystem view (DshRoot), so the browser can turn the engine's paths into the app's
 // when it saves a download or uploads a file. Plain C, no Node.
 #import "root.h"

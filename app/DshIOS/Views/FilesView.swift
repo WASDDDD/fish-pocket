@@ -591,22 +591,13 @@ struct FileContentView: View {
             Button { reload() } label: { Label("重新读取文件", systemImage: "arrow.clockwise") }
             if let localURL {
                 Button { copyToPasteboard(localURL.path) } label: { Label("复制路径", systemImage: "doc.on.doc") }
-                Button { outgoing(localURL) { preview = $0 } } label: { Label("快速查看", systemImage: "eye") }
-                Button { outgoing(localURL) { presentShareSheet([$0]) } } label: { Label("分享", systemImage: "square.and.arrow.up") }
+                Button { preview = localURL } label: { Label("快速查看", systemImage: "eye") }
+                Button { presentShareSheet([localURL]) } label: { Label("分享", systemImage: "square.and.arrow.up") }
             }
         } label: {
             Image(systemName: "ellipsis")
         }
         .accessibilityLabel("文件操作")
-    }
-
-    /// The file as it leaves the page, by 分享 or through 快速查看 (which shares and saves too): a
-    /// picture the image tools made gets its AI label in the mainland edition (`MadePictures`).
-    private func outgoing(_ url: URL, then use: @escaping @MainActor (URL) -> Void) {
-        Task {
-            let labelled = await Task.detached(priority: .userInitiated) { MadePictures.labelledCopy(of: url) }.value
-            use(labelled ?? url)
-        }
     }
 
     private func failed(_ failure: FileFailure) -> some View {
@@ -616,7 +607,7 @@ struct FileContentView: View {
             Text(failure.message)
         } actions: {
             if failure.retry { Button("重试") { reload() } }
-            if failure.external, let localURL { Button("用快速查看打开") { outgoing(localURL) { preview = $0 } } }
+            if failure.external, let localURL { Button("用快速查看打开") { preview = localURL } }
         }
     }
 
@@ -631,8 +622,8 @@ struct FileContentView: View {
             }
             if let localURL {
                 HStack(spacing: 12) {
-                    Button("用快速查看打开") { outgoing(localURL) { preview = $0 } }.buttonStyle(.capsule(.secondary, height: 44, fill: false))
-                    Button { outgoing(localURL) { presentShareSheet([$0]) } } label: { Image(systemName: "square.and.arrow.up") }
+                    Button("用快速查看打开") { preview = localURL }.buttonStyle(.capsule(.secondary, height: 44, fill: false))
+                    Button { presentShareSheet([localURL]) } label: { Image(systemName: "square.and.arrow.up") }
                         .buttonStyle(.capsule(.secondary, height: 44, fill: false))
                         .accessibilityLabel("分享")
                 }
@@ -1086,12 +1077,9 @@ struct InlineImageWebView: UIViewRepresentable {
         view.scrollView.backgroundColor = .clear
         if let data = try? Data(contentsOf: url) {
             let type = url.pathExtension.lowercased() == "svg" ? "image/svg+xml" : "image/gif"
-            // A press on the picture offers to save and share it as it is: not for one the image
-            // tools made, which leaves through 分享 with its AI label (`MadePictures`).
-            let callout = type == "image/gif" && MadePictures.labels(data, at: url) ? ";-webkit-touch-callout:none" : ""
             view.loadHTMLString("""
             <!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">
-            <body style="margin:12px;display:flex;justify-content:center"><img style="max-width:100%;height:auto\(callout)" src="data:\(type);base64,\(data.base64EncodedString())">
+            <body style="margin:12px;display:flex;justify-content:center"><img style="max-width:100%;height:auto" src="data:\(type);base64,\(data.base64EncodedString())">
             """, baseURL: nil)
         }
         return view

@@ -10,13 +10,11 @@
 // for a plugin whose old copy of one was removed then too.
 //
 // Two ds-bot files are also rewritten as they load, to take plain-http connectors on the
-// local network (lan-http.mjs). In the mainland edition, ds-bot's IM module gets its
-// platform adapters through a stand-in that marks a Bot's replies as AI-made (im-ai-label.mjs).
+// local network (lan-http.mjs).
 import { readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { isOfficial } from './stale-copies.mjs';
 import { patchSource } from './lan-http.mjs';
-import { adaptersStandIn } from './im-ai-label.mjs';
 
 export const REDIRECTS = {
   '@deepseek-ai/node-addon-system/flock': new URL('../shims/flock.mjs', import.meta.url).href,
@@ -47,15 +45,12 @@ export function installModuleRedirects() {
     resolve(specifier, context, nextResolve) {
       const url = REDIRECTS[specifier];
       if (url) return { url, format: 'module', shortCircuit: true };
-      let resolved;
       try {
-        resolved = nextResolve(specifier, context);
+        return nextResolve(specifier, context);
       } catch (error) {
         if (error?.code !== 'ERR_MODULE_NOT_FOUND' || !fromEngine(packageOf(specifier)) || context.parentURL === ENGINE_PARENT) throw error;
         return nextResolve(specifier, { ...context, parentURL: ENGINE_PARENT });
       }
-      const standIn = adaptersStandIn(specifier, context.parentURL, resolved.url);
-      return standIn === undefined ? resolved : { url: standIn, format: 'module', shortCircuit: true };
     },
     load(url, context, nextLoad) {
       const loaded = nextLoad(url, context);

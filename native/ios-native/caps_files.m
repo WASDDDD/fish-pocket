@@ -27,7 +27,6 @@
 // it back to the user is a second, explicit `export`.
 #import "dsh_ios_native.h"
 #import "DshNativeBridge.h"
-#import "DshMadePictureBridge.h"
 #import "root.h"
 #import <UIKit/UIKit.h>
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
@@ -372,33 +371,14 @@ static void export_files(NSDictionary *args, DshNativeReply reply) {
     [urls addObject:[NSURL fileURLWithPath:@(real)].absoluteURL];
   }
 
-  // A picture the image tools made goes out with its AI label, as the conversation's viewer
-  // would share it, and so does one inside an exported folder (DshMadePictureBridge.h). The
-  // engine's own files stay as they are; the labelled copies go once the picker has answered.
-  // Labelling decodes and redraws pictures, which is not work for Node's thread.
-  dispatch_async(files_queue(), ^{
-    NSMutableArray<NSURL *> *outgoing = [NSMutableArray arrayWithCapacity:urls.count];
-    NSMutableArray<NSURL *> *copies = [NSMutableArray array];
-    for (NSURL *url in urls) {
-      NSURL *labelled = DshMadePictureLabelledCopy(url);
-      if (labelled != nil) [copies addObject:labelled];
-      [outgoing addObject:labelled ?: url];
-    }
-    DshNativeReply settle = ^(NSDictionary *result, NSString *error) {
-      for (NSURL *copy in copies) DshMadePictureDiscard(copy);
-      reply(result, error);
-    };
-    show_picker(^{
-      return [[UIDocumentPickerViewController alloc] initForExportingURLs:outgoing asCopy:YES];
-    }, ^(NSArray<NSURL *> *saved) {
-      // The picker's own count of what it wrote, not the number we asked for.
-      NSMutableDictionary *result = [@{@"saved": @YES, @"count": @(saved.count)} mutableCopy];
-      if (copies.count > 0) result[@"marked"] = @YES;
-      settle(result, nil);
-    }, ^{
-      settle(@{@"saved": @NO}, nil);
-    }, settle);
-  });
+  show_picker(^{
+    return [[UIDocumentPickerViewController alloc] initForExportingURLs:urls asCopy:YES];
+  }, ^(NSArray<NSURL *> *saved) {
+    // The picker's own count of what it wrote, not the number we asked for.
+    reply(@{@"saved": @YES, @"count": @(saved.count)}, nil);
+  }, ^{
+    reply(@{@"saved": @NO}, nil);
+  }, reply);
 }
 
 void dsh_native_files(NSString *op, NSDictionary *args, DshNativeReply reply) {
