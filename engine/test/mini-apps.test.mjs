@@ -60,6 +60,35 @@ test('an app needs an entry with a default export', () => {
   assert.match(check(app({ 'app.json': manifest, 'App.jsx': 'export function App() { return null; }\n' })).out, /default export/);
 });
 
+test('an index.html needs a viewport, and phone-sized layout is checked', () => {
+  const page = (head, css = '') => app({
+    'app.json': manifest,
+    'index.html': `<!doctype html><html><head>${head}<style>${css}</style></head><body><p>hi</p></body></html>`,
+  });
+  const missing = check(page('<meta charset="utf-8">'));
+  assert.equal(missing.code, 1);
+  assert.match(missing.out, /index\.html: needs <meta name="viewport"/);
+
+  const fixed = '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">';
+  const ok = check(page(fixed, '.a{width:100%;max-width:640px}.b{min-width:0}.c{width:320px}'));
+  assert.equal(ok.code, 0, ok.out);
+  assert.doesNotMatch(ok.out, /warning/);
+
+  const wide = check(page(fixed, '.a{min-width: 600px}.b{height:100vh}'));
+  assert.equal(wide.code, 0, wide.out);
+  assert.match(wide.out, /warning: index\.html: min-width: 600 is wider than some phones/);
+  assert.match(wide.out, /warning: index\.html: 100vh/);
+
+  const jsx = check(app({
+    'app.json': manifest,
+    'App.jsx': "import './s.css';\nexport default function App() { return <div style={{ width: 800 }} />; }\n",
+    's.css': 'main{width:120%}',
+  }));
+  assert.equal(jsx.code, 0, jsx.out);
+  assert.match(jsx.out, /warning: App\.jsx: width: 800/);
+  assert.doesNotMatch(jsx.out, /s\.css/);
+});
+
 const sdk = JSON.parse(fs.readFileSync(new URL('../skills/mini-apps/sdk.json', import.meta.url), 'utf8'));
 const withSdk = (extra = {}) => JSON.stringify({ name: '示例', icon: '🧪', sdk: sdk.version, ...extra });
 
@@ -125,7 +154,8 @@ test('the SDK version an app asks for is checked', () => {
 
 test('a background script is checked as the plain script it runs as', () => {
   const manifest = (extra = {}) => withSdk({ background: 'background.js', permissions: { background: '每小时刷新一次' }, ...extra });
-  const page = '<script>fishpocket.background.start();</script>\n';
+  const viewport = '<meta name="viewport" content="width=device-width, initial-scale=1">';
+  const page = `${viewport}<script>fishpocket.background.start();</script>\n`;
   const work = "setInterval(async () => {\n  const response = await fetch('https://example.com/');\n  await fishpocket.storage.set('page', await response.text());\n}, 3600000);\n";
   const ok = check(app({ 'app.json': manifest(), 'index.html': page, 'background.js': work }));
   assert.equal(ok.code, 0, ok.out);
@@ -141,7 +171,7 @@ test('a background script is checked as the plain script it runs as', () => {
   assert.match(undeclared.out, /needs "background" under "permissions"/);
   const missing = check(app({ 'app.json': manifest({ background: 'nope.js' }), 'index.html': page }));
   assert.match(missing.out, /"background": "nope\.js" does not exist/);
-  const unstarted = check(app({ 'app.json': manifest(), 'index.html': '<p>hi</p>\n', 'background.js': work }));
+  const unstarted = check(app({ 'app.json': manifest(), 'index.html': `${viewport}<p>hi</p>\n`, 'background.js': work }));
   assert.match(unstarted.out, /warning: nothing starts the background script/);
 });
 
