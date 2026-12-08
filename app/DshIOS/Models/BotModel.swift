@@ -1029,8 +1029,8 @@ final class BotModel {
     /// settling from the turn ds-bot just stopped a moment later. A group's member parts are
     /// archived without being waited for, so the list is read again, for a few seconds at most,
     /// until every session it had (`expect`) has come by.
-    /// Then `ios-host` removes the archived memory and its rows in the change log
-    /// (memory-purge.mjs). What is left (the plugin off, a failure) is said in a toast; the
+    /// Then `ios-host` removes the archived memory folder (memory-purge.mjs); the shared change
+    /// log keeps its history, see there. What is left (the plugin off, a failure) is said in a toast; the
     /// sessions stay archived, in 设置 → 已归档会话, where they can be deleted.
     private func deleteForGood(name: String, action: String, id: String, memory: String, expect: Set<String>) async -> Bool {
         let before: Set<String>
@@ -1082,7 +1082,7 @@ final class BotModel {
     }
 
     /// The memory ds-bot keeps of a deleted Bot or group chat, removed by the engine's
-    /// `ios-host` (memory-purge.mjs): the archived folder and its rows in the change log.
+    /// `ios-host` (memory-purge.mjs): the archived folder.
     private func purgeMemory(kind: String, id: String) async throws {
         let client = app.client
         var request = client.request(client.origin.appendingPathComponent("api/ios-host/memory-purge"))

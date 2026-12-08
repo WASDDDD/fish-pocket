@@ -155912,40 +155912,6 @@
         }
       }
     },
-    "永久删除由 App 内置的第三方插件完成，DSH 以后升级可能和它不兼容，导致相关会话或 Bot 出问题。" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Permanent deletion is done by a third-party plugin built into the app. A future DSH update may be incompatible with it and cause problems with the sessions or Bots involved."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La eliminación definitiva la realiza un complemento de terceros integrado en la app. Una futura actualización de DSH podría no ser compatible con él y causar problemas en las sesiones o los Bots afectados."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "完全な削除は、App に組み込まれたサードパーティ製プラグインが行います。今後の DSH のアップデートでこのプラグインと互換性がなくなり、関連するセッションや Bot に問題が起きる可能性があります。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "영구 삭제는 앱에 내장된 서드파티 플러그인이 처리해요. 앞으로 DSH가 업데이트되면 이 플러그인과 호환되지 않아 관련 세션이나 Bot에 문제가 생길 수 있어요."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "永久刪除由 App 內建的第三方外掛完成，DSH 日後更新可能和它不相容，導致相關對話或 Bot 出問題。"
-          }
-        }
-      }
-    },
     "%@已删除，但还有聊天记录没删掉，可以在「设置 → 已归档会话」里删除" : {
       "localizations" : {
         "en" : {
@@ -156402,6 +156368,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "記憶沒有刪掉（HTTP %lld）"
+          }
+        }
+      }
+    },
+    "注意：DSH 和 DS Bot 官方都不支持永久删除。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note: Neither DSH nor DS Bot officially supports permanent deletion."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atención: ni DSH ni DS Bot admiten oficialmente la eliminación definitiva."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "注意：DSH と DS Bot はどちらも、完全な削除を公式にはサポートしていません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주의: DSH와 DS Bot 모두 영구 삭제를 공식적으로 지원하지 않아요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "注意：DSH 和 DS Bot 官方都不支援永久刪除。"
+          }
+        }
+      }
+    },
+    "%@这个功能由 App 内置的第三方插件和 App 自己的代码完成，可能造成数据错误或数据冲突；DSH 或 DS Bot 升级后，还可能和它不兼容。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ This feature is handled by a third-party plugin built into the app and by the app’s own code, and it may cause data errors or data conflicts. After DSH or DS Bot is updated, it may also stop being compatible with them."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Esta función la realizan un complemento de terceros integrado en la app y el propio código de la app, y puede causar errores o conflictos en los datos. Además, cuando se actualicen DSH o DS Bot, podría dejar de ser compatible con ellos."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@この機能は、App に組み込まれたサードパーティ製プラグインと App 自身のコードで行われ、データの誤りやデータの競合を引き起こす可能性があります。DSH や DS Bot のアップデート後には、互換性がなくなる可能性もあります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 이 기능은 앱에 내장된 서드파티 플러그인과 앱 자체 코드로 처리되며, 데이터 오류나 데이터 충돌이 생길 수 있어요. DSH나 DS Bot이 업데이트되면 이 기능과 호환되지 않을 수도 있어요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@這個功能由 App 內建的第三方外掛和 App 自己的程式碼完成，可能造成資料錯誤或資料衝突；DSH 或 DS Bot 更新後，還可能和它不相容。"
           }
         }
       }
