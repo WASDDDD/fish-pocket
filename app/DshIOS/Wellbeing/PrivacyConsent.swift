@@ -151,8 +151,6 @@ struct PrivacyConsentView: View {
                             detail: "你发出的消息和附件，以及智能体为回答你读取的文件和本机数据，会发给你选择的模型服务处理。")
                 NoticePoint(symbol: "person.crop.circle", title: "Fish Pocket 账号要绑定手机号",
                             detail: "用 Fish Pocket 积分对话、生图和语音，要登录 Fish Pocket 账号并绑定手机号。这些内容经 Fish Pocket 服务器交给模型服务方处理，按法律要求，服务器保存你发出的消息文字、生图提示词和访问日志 6 个月。")
-                NoticePoint(symbol: "checkmark.shield", title: "用自己的 Key 也要实名",
-                            detail: "用你自己的 API Key 或服务地址对话、生图、合成语音前，也要登录 Fish Pocket 账号并绑定手机号。每一轮你发出的话和图片、模型的回复，会送 Fish Pocket 服务做内容审核。")
                 NoticePoint(symbol: "lock.shield", title: "本机数据由你授权",
                             detail: "日历、照片、位置等，只在你授权后、智能体用到时读取，不另存一份。")
                 NoticePoint(symbol: "sparkles", title: "内容由 AI 生成",

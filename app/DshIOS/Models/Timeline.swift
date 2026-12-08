@@ -134,7 +134,6 @@ enum TimelineItem: Identifiable, Hashable {
     case quota(seq: Int, text: String)
     /// Fish Pocket wants a phone number on the account before this turn can run.
     case phoneRequired(seq: Int)
-    case realNameRequired(seq: Int)
     case questionReply(QuestionReply)
     case trigger(TurnTrigger)
     case command(CommandRun)
@@ -154,7 +153,6 @@ enum TimelineItem: Identifiable, Hashable {
         case .credential(let seq, _, _): return "k\(seq)"
         case .quota(let seq, _): return "b\(seq)"
         case .phoneRequired(let seq): return "p\(seq)"
-        case .realNameRequired(let seq): return "rn\(seq)"
         case .questionReply(let reply): return "q\(reply.seq)"
         case .trigger(let trigger): return "t\(trigger.seq)"
         case .command(let command): return "c\(command.id)"
@@ -825,9 +823,7 @@ struct TimelineBuilder {
             changed = true
         }
         if let failure = TurnFailure(reason: data["reason"]) {
-            if failure.isRealNameRequired {
-                items.append(.realNameRequired(seq: seq))
-            } else if let problem = failure.credentialProblem {
+            if let problem = failure.credentialProblem {
                 let reason = failure.code == "AUTH" ? failure.providerMessage : ""
                 items.append(.credential(seq: seq, problem: problem, reason: reason.isEmpty ? nil : reason))
             } else if failure.isQuota {

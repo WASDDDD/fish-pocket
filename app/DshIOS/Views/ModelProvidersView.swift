@@ -175,12 +175,15 @@ struct ModelProvidersPage: View {
                 }
                 .groupedRow()
                 Section {
-                    Button { adding = true } label: {
+                    Button {
+                        Task { if await OwnServiceNotice.confirm() { adding = true } }
+                    } label: {
                         Label("添加模型提供商", systemImage: "plus").foregroundStyle(Palette.ink)
                     }
                     .disabled(!app.settings.writable)
                 }
                 .groupedRow()
+                OwnServiceFooter()
             }
         }
         .groupedList()
@@ -422,6 +425,7 @@ private struct ProviderEditorPage: View {
             .navigationTitle(row.displayName)
             .navigationBarTitleDisplayMode(.inline)
             .keyboardDoneButton()
+            .ownServiceGate()
     }
 }
 
@@ -525,6 +529,7 @@ private struct ProviderEditor: View {
                         }
                     }
                     .groupedRow()
+                    OwnServiceFooter()
                 }
             }
             .onChange(of: attempts) { _, _ in
@@ -691,6 +696,7 @@ private struct ProviderEditor: View {
             }
             .groupedRow()
             retrySection
+            OwnServiceFooter()
         }
         .inkTint()
         .groupedList()
@@ -1702,12 +1708,14 @@ private struct AddProviderSheet: View {
                                 .navigationTitle("自定义 API")
                                 .navigationBarTitleDisplayMode(.inline)
                                 .keyboardDoneButton()
+                                .ownServiceGate()
                         }
                     } footer: {
                         Text("中转站、自部署服务等兼容 OpenAI、Anthropic 或 Gemini 协议的接口。")
                     }
                     .groupedRow()
                 }
+                OwnServiceFooter()
             }
             .groupedList()
             .navigationTitle("添加模型提供商")
@@ -1814,6 +1822,7 @@ private struct CustomProviderForm: View {
                 if routeTaken { Text("已有提供商使用了这个 ID。").font(.caption).foregroundStyle(Palette.removed) }
             }
             .groupedRow()
+            OwnServiceFooter()
         }
         .inkTint()
         .groupedList()

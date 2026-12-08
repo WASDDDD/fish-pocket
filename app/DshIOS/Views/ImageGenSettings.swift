@@ -900,6 +900,7 @@ struct ImageGenProviderPage: View {
                 }
             }
             .groupedRow()
+            OwnServiceFooter()
         }
         .groupedList()
         .scrollDismissesKeyboard(.interactively)
@@ -916,6 +917,7 @@ struct ImageGenProviderPage: View {
             Text("这个渠道的配置会被删除。")
         }
         .followSettings()
+        .ownServiceGate()
         .task {
             guard !loaded else { return }
             loaded = true
@@ -1200,6 +1202,7 @@ struct ImageGenComfyPage: View {
             }
             .listRowBackground(Color.clear)
             .listRowInsets(EdgeInsets())
+            OwnServiceFooter()
         }
         .groupedList()
         .scrollDismissesKeyboard(.interactively)
@@ -1219,6 +1222,7 @@ struct ImageGenComfyPage: View {
             importWorkflow(url)
         }
         .followSettings()
+        .ownServiceGate()
         .task {
             guard !loaded else { return }
             loaded = true
