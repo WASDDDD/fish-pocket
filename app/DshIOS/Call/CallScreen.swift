@@ -19,6 +19,7 @@ final class CallWindow {
             let window = UIWindow(windowScene: scene)
             window.windowLevel = .normal + 1
             window.backgroundColor = .clear
+            window.takeInk()
             let host = UIHostingController(rootView: AnyView(EmptyView()))
             host.view.backgroundColor = .clear
             window.rootViewController = host
@@ -92,6 +93,7 @@ final class CallBubbleWindow: NSObject {
             let window = UIWindow(windowScene: scene)
             window.windowLevel = .normal + 1
             window.backgroundColor = .clear
+            window.takeInk()
             let host = UIHostingController(rootView: AnyView(EmptyView()))
             host.view.backgroundColor = .clear
             host.view.addGestureRecognizer(UIPanGestureRecognizer(target: self, action: #selector(dragged(_:))))

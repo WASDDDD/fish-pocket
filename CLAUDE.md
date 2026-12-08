@@ -449,6 +449,7 @@ App 的主色（`AccentColor`）是墨色：浅色模式近黑，深色模式近
 - 已经处理的：滑动操作的按钮（`Palette.swipe`）、开关（`AppSwitchStyle`）、分栏列表的选中行（不用 `List(selection:)`，见上一节）、iPad 侧边栏里键盘焦点所在的行（`MainView.swift` 的 `SidebarFocusFill`，把墨色的底换成 `#767676` 的中灰，白字、黑字在上面的对比度都过 4.5）。
 - 侧边栏这一处只在接了键盘或触控板、焦点进了侧边栏时出现，iPadOS 18、26、27 都有，深浅两种外观都有。模拟器给不出这个焦点，平时自测看不到，要在接键盘的 iPad 上按方向键看。侧边栏的行在状态变化时不会再问代理，所以只能设和状态无关的颜色转换。
 - 会踩到的：`.borderedProminent`、`UIButton.Configuration.filled()`（主色底白字），弹窗的首选按钮（`preferredAction`，SwiftUI 里是 `.keyboardShortcut(.defaultAction)`）。现在用到的几处都自己给了底色和字色，以后新用照 `CapsuleButtonStyle` 自己指定，弹窗不设首选按钮。
+- **iOS 26 以前，窗口不跟 Info.plist 里的主色，是系统蓝。**SwiftUI 在没有 `.tint` 的地方退回窗口的颜色：`MainView` 的 `.inkTint()` 加在布局上，挂在它外面的弹出页（`page(of:)` 那些、「新功能」、充值、绑手机号）和从 UIKit 直接弹出的页面，✕ 和按钮原来都是蓝的。现在窗口自己是墨色（`UIWindow.takeInk`，主窗口在 `WindowAppearance` 里设，通话的两个窗口各自设），iOS 26 起 SwiftUI 自己取资源目录里的主色，窗口不动。以后新建 `UIWindow` 也调它；弹出页不用逐页补 `.tint`。
 
 新用一个系统控件，或者用到系统的选中、焦点样式时，深浅两种外观都看一眼选中、按下、焦点三种状态。
 

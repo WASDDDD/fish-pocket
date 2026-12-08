@@ -70,8 +70,9 @@ enum ThemePreference {
     }
 }
 
-/// Sets the appearance on the window itself. `preferredColorScheme(nil)` does not bring a
-/// sheet that is already up back to the system's: going from 深色 to 跟随系统 left 设置 dark.
+/// Sets the appearance, and the ink (`takeInk`), on the window itself. `preferredColorScheme(nil)`
+/// does not bring a sheet that is already up back to the system's: going from 深色 to 跟随系统 left
+/// 设置 dark.
 struct WindowAppearance: UIViewRepresentable {
     let style: UIUserInterfaceStyle
 
@@ -97,7 +98,20 @@ struct WindowAppearance: UIViewRepresentable {
         override func didMoveToWindow() {
             super.didMoveToWindow()
             window?.overrideUserInterfaceStyle = style
+            window?.takeInk()
         }
+    }
+}
+
+extension UIWindow {
+    /// The app's ink as the window's own tint, for what no SwiftUI `.tint` reaches: the sheets
+    /// presented from outside the shell's `inkTint()` (the shell's own, 新功能), the pages
+    /// presented from UIKit, UIKit's own controls. Before iOS 26 a window stays the system blue
+    /// whatever accent colour Info.plist names, and SwiftUI falls back to it there: those sheets'
+    /// ✕ and buttons came out blue. From iOS 26 SwiftUI takes the accent from the asset catalogue
+    /// itself, and the window is left as the system has it.
+    func takeInk() {
+        if #unavailable(iOS 26) { tintColor = UIColor(named: "AccentColor") }
     }
 }
 
