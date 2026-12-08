@@ -21,7 +21,6 @@ import { installImageGenNotes } from './image-gen-notes.mjs';
 import { installBotCare } from './bot-care.mjs';
 import { watchStartup } from './startup.mjs';
 import { installSessionModel } from './session-model.mjs';
-import { installMemoryPurge } from './memory-purge.mjs';
 
 /**
  * Debounced restart request: waits `settleMs` so the change's RPC answer
@@ -89,8 +88,6 @@ export default class IosHost {
     ctx.inject(['systemPrompt'], (promptCtx) => installBotCare(promptCtx));
     // A Mini App's model for its own conversations, without changing the default (session-model.mjs).
     ctx.inject(['connection'], (routeCtx) => installSessionModel(routeCtx));
-    // What DS Bot keeps of a deleted Bot's or group chat's memory, removed for good (memory-purge.mjs).
-    ctx.inject(['connection'], (routeCtx) => installMemoryPurge(routeCtx));
     ctx.effect(() => {
       const manager = ctx.pluginManager;
       const change = manager.change;

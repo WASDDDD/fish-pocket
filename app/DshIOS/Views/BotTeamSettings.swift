@@ -87,7 +87,7 @@ struct BotTeamSettingsView: View {
                             Button("解除") { releasing = archive }.buttonStyle(.borderless)
                         }
                     }
-                } header: { Text("已删除的私有 Bot") } footer: { Text("私有 Bot 删除后，它留下的文件夹仍然不让别的 Bot 碰。解除之后，文件夹可以再交给别的 Bot 用。") }
+                } header: { Text("已删除的私有 Bot") } footer: { Text("私有 Bot 删除后，它的文件夹、记忆和聊天记录仍然不让别的 Bot 碰。解除之后，文件夹可以再交给别的 Bot 用。") }
                 .groupedRow()
             }
             Section {

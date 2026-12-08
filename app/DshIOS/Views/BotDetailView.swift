@@ -40,7 +40,7 @@ struct BotDetailView: View {
                     .sheet(item: $exchange) { BotExchangeSheet(pair: $0) }
                     .permanentDeleteConfirmation(
                         isPresented: $confirmingDelete, title: Text("删除\(bot.name)？"),
-                        detail: Text("它的私聊记录、记忆和定时任务会永久删除，无法恢复。它会退出所有群聊，以前在群里说过的话还留在群里。")
+                        detail: Text("它的私聊记录会永久删除，记忆和定时任务也会移除，无法恢复。它会退出所有群聊，以前在群里说过的话还留在群里。")
                     ) { Task { await delete(bot) } }
                 } else {
                     ContentUnavailableView("这个 Bot 已不在团队里", systemImage: "person.slash")

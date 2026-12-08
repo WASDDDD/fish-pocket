@@ -80,7 +80,7 @@ struct RoomDetailView: View {
                     } message: { Text("群里正在做的事也会一起停下。") }
                     .permanentDeleteConfirmation(
                         isPresented: $confirmingDelete, title: Text("删除「\(team.name(of: room))」？"),
-                        detail: Text("群里的聊天记录、群记忆和定时任务会永久删除，无法恢复。成员 Bot 自己的私聊和记忆不受影响。")
+                        detail: Text("群里的聊天记录会永久删除，群记忆和定时任务也会移除，无法恢复。成员 Bot 自己的私聊和记忆不受影响。")
                     ) { Task { await delete(room) } }
                 } else {
                     ContentUnavailableView("这个群聊已经不在了", systemImage: "person.2.slash")

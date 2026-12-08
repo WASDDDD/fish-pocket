@@ -1008,18 +1008,17 @@ final class BotModel {
         try await call("engine-archived-list")["sessions"].array.compactMap { $0["id"].string }
     }
 
-    /// Delete a Bot for good: its chat (every earlier part too), its memory, its scheduled tasks.
-    /// What it said in group chats stays there, as the group's. A private Bot's record
-    /// (`privateArchives`) stays: it keeps the Bot's folder closed to the others, the person
-    /// opens it in 团队设置 → 已删除的私有 Bot. See `deleteForGood`.
+    /// Delete a Bot, then its chat for good (every earlier part too). Its memory and scheduled
+    /// tasks go the way ds-bot deletes them: the memory folder is archived, not deleted. What it
+    /// said in group chats stays there, as the group's. See `deleteForGood`.
     func deleteBot(_ bot: BotInfo) async -> Bool {
-        await deleteForGood(name: bot.name, action: "delete-bot", id: bot.id, memory: "bot", expect: Set(bot.chatSessions))
+        await deleteForGood(name: bot.name, action: "delete-bot", id: bot.id, expect: Set(bot.chatSessions))
     }
 
-    /// Delete a group chat for good: its chat (every member's part and every earlier part) and
-    /// its memory. The members' own chats and memories are theirs and stay.
+    /// Delete a group chat, then its chat for good (every member's part and every earlier part).
+    /// Its memory is archived by ds-bot, as for a Bot; the members' own chats and memories stay.
     func deleteRoom(_ room: RoomInfo) async -> Bool {
-        await deleteForGood(name: name(of: room), action: "delete-room", id: room.id, memory: "group",
+        await deleteForGood(name: name(of: room), action: "delete-room", id: room.id,
                             expect: Set(room.sessions + [room.sessionId]).subtracting([""]))
     }
 
@@ -1029,10 +1028,10 @@ final class BotModel {
     /// settling from the turn ds-bot just stopped a moment later. A group's member parts are
     /// archived without being waited for, so the list is read again, for a few seconds at most,
     /// until every session it had (`expect`) has come by.
-    /// Then `ios-host` removes the archived memory folder (memory-purge.mjs); the shared change
-    /// log keeps its history, see there. What is left (the plugin off, a failure) is said in a toast; the
-    /// sessions stay archived, in 设置 → 已归档会话, where they can be deleted.
-    private func deleteForGood(name: String, action: String, id: String, memory: String, expect: Set<String>) async -> Bool {
+    /// The memory is left as ds-bot archived it: the app does not touch ds-bot's memory files.
+    /// What is left of the sessions (the plugin off, a failure) is said in a toast; they stay
+    /// archived, in 设置 → 已归档会话, where they can be deleted.
+    private func deleteForGood(name: String, action: String, id: String, expect: Set<String>) async -> Bool {
         let before: Set<String>
         do {
             before = Set(try await archivedOutsideTeam())
@@ -1064,37 +1063,10 @@ final class BotModel {
             failed += max(pending.count, 1)
             pending = []
         }
-        let left = failed + pending.count
-        var memoryLeft = false
-        do {
-            try await purgeMemory(kind: memory, id: id)
-        } catch {
-            memoryLeft = true
-            reason = reason ?? error.localizedDescription
-        }
-        if left > 0 || memoryLeft {
-            let what = left > 0
-                ? String(localized: "\(name)已删除，但还有聊天记录没删掉，可以在「设置 → 已归档会话」里删除")
-                : String(localized: "\(name)已删除，但它的记忆没有删掉")
-            app.showToast(what + (reason.map { "（\($0)）" } ?? ""), tone: .warning)
+        if failed + pending.count > 0 {
+            app.showToast(String(localized: "\(name)已删除，但还有聊天记录没删掉，可以在「设置 → 已归档会话」里删除") + (reason.map { "（\($0)）" } ?? ""), tone: .warning)
         }
         return true
-    }
-
-    /// The memory ds-bot keeps of a deleted Bot or group chat, removed by the engine's
-    /// `ios-host` (memory-purge.mjs): the archived folder.
-    private func purgeMemory(kind: String, id: String) async throws {
-        let client = app.client
-        var request = client.request(client.origin.appendingPathComponent("api/ios-host/memory-purge"))
-        request.httpMethod = "POST"
-        request.setValue("application/json", forHTTPHeaderField: "content-type")
-        request.httpBody = try JSONEncoder().encode(["kind": .string(kind), "id": .string(id)] as JSON)
-        request.timeoutInterval = 30
-        let (data, response) = try await client.session.data(for: request)
-        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
-        guard status != 200 else { return }
-        let message = (try? JSON.parse(data))?["error"]["message"].string
-        throw EngineError(code: "HTTP_\(status)", message: message ?? String(localized: "记忆没有删掉（HTTP \(status)）"), detail: .null)
     }
 
     /// Copy a Bot (its role, instructions, look and model). The plugin names the copy in
