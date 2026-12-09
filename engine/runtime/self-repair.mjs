@@ -1,13 +1,15 @@
 // Two things on disk that DSH refuses outright, where the app has no other way back
 // in: there is no terminal on iOS, and the launch screen's repair works on settings.
-// main.mjs runs both before every start, while no engine runs.
+// main.mjs looks for both before every start, while no engine runs.
 //
 // - `.credentials.yaml` readable beyond its owner: DSH will not start and says to
 //   `chmod 600` it. Restoring a backup, or a file written anew, can leave it wider.
+//   Narrowed at once: nothing is lost by it.
 // - A session log whose header names another place than the folder it is in (a
 //   session folder copied or renamed by hand, or carried in from elsewhere): DSH's
 //   session listing fails as a whole, the workspace never comes up and the app shows
-//   no sessions at all. Such a folder is moved aside whole, never deleted.
+//   no sessions at all. Only found here: the app asks the user, and only then are
+//   those folders moved aside whole (a recovery step in main.mjs), never deleted.
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
@@ -139,42 +141,63 @@ const sameDir = (a, b) => {
   }
 };
 
+/** Whether one session folder holds a log that names another folder. */
+function misplaced(root, project, session) {
+  const dir = path.join(root, project, session);
+  const log = currentLog(dir);
+  const line = log && firstLine(log.file, log.zstd);
+  if (line === undefined) return false;
+  const place = placeOf(line);
+  if (place === undefined || place === path.join(project, session)) return false;
+  return place === null || !sameDir(dir, path.join(root, place));
+}
+
 /**
- * Move aside every session folder whose log header names another folder. Logs that
- * cannot be read are left: DSH skips those itself.
+ * Every session folder whose log header names another folder. Logs that cannot be
+ * read are not among them: DSH skips those itself.
  * @param {string} home - `$DSH_HOME`.
- * @param {string} quarantine - where they go, in a folder named for now.
- * @returns {{from: string, to: string}[]} the folders moved.
+ * @returns {string[]} the folders, absolute.
  */
-export function quarantineMisplacedSessions(home, quarantine, now = new Date()) {
+export function findMisplacedSessions(home) {
   const root = path.join(home, 'sessions');
-  const moved = [];
-  let target;
+  const found = [];
   let projects;
   try {
     projects = fs.readdirSync(root, { withFileTypes: true }).filter((entry) => entry.isDirectory());
   } catch (error) {
-    if (error.code === 'ENOENT') return moved;
+    if (error.code === 'ENOENT') return found;
     throw error;
   }
   for (const project of projects) {
-    const projectDir = path.join(root, project.name);
-    for (const session of fs.readdirSync(projectDir, { withFileTypes: true })) {
-      if (!session.isDirectory()) continue;
-      const dir = path.join(projectDir, session.name);
-      const log = currentLog(dir);
-      const line = log && firstLine(log.file, log.zstd);
-      if (line === undefined) continue;
-      const place = placeOf(line);
-      if (place === undefined) continue;
-      if (place === path.join(project.name, session.name)) continue;
-      if (place !== null && sameDir(dir, path.join(root, place))) continue;
-      target ??= path.join(quarantine, now.toISOString().replace(/\.\d+Z$/, '').replaceAll(':', '-'));
-      const to = path.join(target, project.name, session.name);
-      fs.mkdirSync(path.dirname(to), { recursive: true, mode: 0o700 });
-      fs.renameSync(dir, to);
-      moved.push({ from: dir, to });
+    for (const session of fs.readdirSync(path.join(root, project.name), { withFileTypes: true })) {
+      if (session.isDirectory() && misplaced(root, project.name, session.name)) found.push(path.join(root, project.name, session.name));
     }
   }
-  return moved;
+  return found;
+}
+
+/**
+ * Move the folders the user agreed to aside whole, into `<quarantine>/<now>/<project>/<session>`.
+ * Only those still misplaced go: one put right since is left where it is.
+ * @param {string} home - `$DSH_HOME`.
+ * @param {string} quarantine - where they go.
+ * @param {string[]} dirs - the folders, as `findMisplacedSessions` gave them.
+ * @returns {{moved: {from: string, to: string}[], folder: string}} the folders moved, and where.
+ */
+export function quarantineSessions(home, quarantine, dirs, now = new Date()) {
+  const root = path.join(home, 'sessions');
+  const folder = path.join(quarantine, now.toISOString().replace(/\.\d+Z$/, '').replaceAll(':', '-'));
+  const moved = [];
+  for (const dir of dirs) {
+    const relative = path.relative(root, dir);
+    const parts = relative.split(path.sep);
+    // Only a session folder under the sessions root: the request is a file anyone could write.
+    if (parts.length !== 2 || parts.some((part) => part === '' || part === '.' || part === '..')) continue;
+    if (!fs.existsSync(dir) || !misplaced(root, parts[0], parts[1])) continue;
+    const to = path.join(folder, relative);
+    fs.mkdirSync(path.dirname(to), { recursive: true, mode: 0o700 });
+    fs.renameSync(dir, to);
+    moved.push({ from: dir, to });
+  }
+  return { moved, folder };
 }

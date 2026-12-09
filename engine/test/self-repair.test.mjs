@@ -6,7 +6,7 @@ import path from 'node:path';
 import test from 'node:test';
 import zlib from 'node:zlib';
 import {
-  encodeSegment, narrowCredentials, projectKey, quarantineMisplacedSessions,
+  encodeSegment, findMisplacedSessions, narrowCredentials, projectKey, quarantineSessions,
 } from '../runtime/self-repair.mjs';
 
 const require = createRequire(import.meta.url);
@@ -36,7 +36,7 @@ function writeLog(dir, name, head, { zstd = name.endsWith('.zstd') } = {}) {
   fs.writeFileSync(path.join(dir, name), data);
 }
 
-test('a session folder whose log names another folder is moved aside whole; the rest stay', () => {
+test('session folders whose log names another folder are found; only those the user agreed to are moved, whole', () => {
   const home = temp();
   const sessions = path.join(home, 'sessions');
   const cwd = '/home/dsh/Documents/deepseek-harness/default-workspace';
@@ -61,28 +61,40 @@ test('a session folder whose log names another folder is moved aside whole; the 
   writeLog(path.join(project, 'session-other'), 'session.v4.jsonl.zstd', { type: 'nonsense' });
   fs.mkdirSync(path.join(project, 'session-empty'));
 
-  const quarantine = path.join(home, 'quarantine');
-  const moved = quarantineMisplacedSessions(home, quarantine, new Date('2026-12-09T12:00:00.123Z'));
-  const at = path.join(quarantine, '2026-12-09T12-00-00');
-  assert.deepEqual(moved.map(({ from }) => path.relative(sessions, from)).sort(), [
+  const found = findMisplacedSessions(home);
+  assert.deepEqual(found.map((dir) => path.relative(sessions, dir)).sort(), [
     path.join('--elsewhere--', 'session-a'),
     path.join(path.basename(project), 'session-b'),
     path.join(path.basename(project), 'session-g'),
     path.join('_no-cwd', 'session-e'),
   ].sort());
+  // Finding moves nothing.
+  for (const dir of found) assert.ok(fs.existsSync(dir));
+
+  // The user agreed to all but one; another was put right since; a request cannot reach outside.
+  const agreed = found.filter((dir) => !dir.endsWith(path.join('_no-cwd', 'session-e')));
+  fs.renameSync(path.join(project, 'session-g'), path.join(project, 'session-h'));
+  const quarantine = path.join(home, 'quarantine');
+  const { moved, folder } = quarantineSessions(home, quarantine, [
+    ...agreed, path.join(project, 'session-a'), path.join(sessions, '..', 'outside'), sessions, project,
+  ], new Date('2026-12-09T12:00:00.123Z'));
+  assert.equal(folder, path.join(quarantine, '2026-12-09T12-00-00'));
+  assert.deepEqual(moved.map(({ from }) => path.relative(sessions, from)).sort(), [
+    path.join('--elsewhere--', 'session-a'),
+    path.join(path.basename(project), 'session-b'),
+  ].sort());
   for (const { from, to } of moved) {
-    assert.equal(to, path.join(at, path.relative(sessions, from)));
+    assert.equal(to, path.join(folder, path.relative(sessions, from)));
     assert.ok(!fs.existsSync(from));
   }
-  assert.ok(fs.existsSync(path.join(at, path.basename(project), 'session-b', 'session.lock')));
-  for (const kept of ['session-a', 'session-garbled', 'session-other', 'session-empty']) assert.ok(fs.existsSync(path.join(project, kept)));
-  assert.ok(fs.existsSync(path.join(sessions, '_no-cwd', 'session-d')));
-
-  assert.deepEqual(quarantineMisplacedSessions(home, quarantine), []);
+  assert.ok(fs.existsSync(path.join(folder, path.basename(project), 'session-b', 'session.lock')));
+  for (const kept of ['session-a', 'session-h', 'session-garbled', 'session-other', 'session-empty']) assert.ok(fs.existsSync(path.join(project, kept)));
+  assert.ok(fs.existsSync(path.join(sessions, '_no-cwd', 'session-e')));
+  assert.deepEqual(findMisplacedSessions(home).map((dir) => path.relative(sessions, dir)), [path.join('_no-cwd', 'session-e')]);
 });
 
-test('no sessions folder yet is nothing to do', () => {
-  assert.deepEqual(quarantineMisplacedSessions(temp(), temp()), []);
+test('no sessions folder yet is nothing to find', () => {
+  assert.deepEqual(findMisplacedSessions(temp()), []);
 });
 
 // DSH does not export how it names a session's folder; self-repair.mjs copies it. Run DSH's
