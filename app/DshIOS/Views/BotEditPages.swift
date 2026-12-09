@@ -62,7 +62,7 @@ struct BotTextPage: View {
         Task {
             // A text of its own is checked, signed in first (mainland edition); cleared is not.
             if let checked {
-                guard let turnedDown = await NameCheck.review([(checked, trimmed)], app: app) else {
+                guard let turnedDown = await NameCheck.review([(checked, trimmed)], scene: checked.ofGroup ? .groupProfile : .botProfile, app: app) else {
                     saving = false
                     return
                 }
@@ -211,7 +211,7 @@ struct BotAppearanceSheet: View {
                             return
                         }
                         // Signed in and checked first (mainland edition): a photo turned down is not kept.
-                        guard await AvatarCheck.approve(url, kind: .bot, app: app) else { return }
+                        guard await AvatarCheck.approve(url, kind: .bot, scene: .botAvatar, app: app) else { return }
                         // Kept in the library too, for the team's other Bots.
                         _ = try? await team.call("avatar-import", ["items": [["name": "photo", "image": .string(url)]]])
                         save(bot, avatar: ["image": .string(url)])
@@ -242,7 +242,7 @@ struct BotAppearanceSheet: View {
     /// A photo from the library: signed in and checked first, as a new one is.
     private func usePhoto(_ bot: BotInfo, _ url: String) {
         Task {
-            guard await AvatarCheck.approve(url, kind: .bot, app: app) else { return }
+            guard await AvatarCheck.approve(url, kind: .bot, scene: .botAvatar, app: app) else { return }
             save(bot, avatar: ["image": .string(url)])
         }
     }

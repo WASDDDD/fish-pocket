@@ -9,10 +9,12 @@ enum AvatarCheckTests {
     actor Service {
         var answers: [String: AvatarCheck.Answer]
         private(set) var asked: [String] = []
+        private(set) var scenes: [ReviewScene] = []
         init(_ answers: [String: AvatarCheck.Answer]) { self.answers = answers }
         func set(_ picture: String, _ answer: AvatarCheck.Answer) { answers[picture] = answer }
-        func ask(_ kind: AvatarCheck.Kind, _ picture: String) -> AvatarCheck.Answer {
+        func ask(_ kind: AvatarCheck.Kind, _ picture: String, _ scene: ReviewScene) -> AvatarCheck.Answer {
             asked.append("\(kind.rawValue):\(picture)")
+            scenes.append(scene)
             return answers[picture] ?? .usable(true)
         }
     }
@@ -28,25 +30,26 @@ enum AvatarCheckTests {
         let file = folder.appending(path: "avatar-checks.json")
         let bad = "data:image/jpeg;base64,BAD", good = "data:image/jpeg;base64,GOOD"
         let service = Service([bad: .usable(false), "data:image/jpeg;base64,ERR": .failed, "data:image/jpeg;base64,NONE": .unavailable])
-        func checker() -> AvatarCheck { AvatarCheck(file: file) { kind, picture in await service.ask(kind, picture) } }
+        func checker() -> AvatarCheck { AvatarCheck(file: file) { kind, picture, scene in await service.ask(kind, picture, scene) } }
         let check = checker()
 
         // Let through: an error, no answer (a service without the call), nothing to check.
-        expect(await check.usable("data:image/jpeg;base64,ERR", kind: .bot))
-        expect(await check.usable("data:image/jpeg;base64,NONE", kind: .group))
-        expect(await check.usable("", kind: .bot))
+        expect(await check.usable("data:image/jpeg;base64,ERR", kind: .bot, scene: .botAvatar))
+        expect(await check.usable("data:image/jpeg;base64,NONE", kind: .group, scene: .groupAvatar))
+        expect(await check.usable("", kind: .bot, scene: .botAvatar))
         // Not kept: asked again the next time.
-        expect(await check.usable("data:image/jpeg;base64,ERR", kind: .bot))
+        expect(await check.usable("data:image/jpeg;base64,ERR", kind: .bot, scene: .botAvatar))
         expect(await service.asked.filter { $0 == "bot:data:image/jpeg;base64,ERR" }.count == 2)
 
         // A plain no stops the photo. Saving asks every time, per kind.
-        expect(await !check.usable(bad, kind: .bot))
-        expect(await !check.usable(bad, kind: .bot))
-        expect(await check.usable(good, kind: .group))
-        expect(await check.usable(good, kind: .group))
+        expect(await !check.usable(bad, kind: .bot, scene: .botAvatar))
+        expect(await !check.usable(bad, kind: .bot, scene: .botAvatar))
+        expect(await check.usable(good, kind: .group, scene: .groupAvatar))
+        expect(await service.scenes.last == .groupAvatar)
+        expect(await check.usable(good, kind: .group, scene: .groupAvatar))
         expect(await service.asked.filter { $0 == "bot:\(bad)" }.count == 2)
         expect(await service.asked.filter { $0 == "group:\(good)" }.count == 2)
-        _ = await check.usable(bad, kind: .group)
+        _ = await check.usable(bad, kind: .group, scene: .groupAvatar)
         expect(await service.asked.contains("group:\(bad)"))
 
         // Kept on this device by a hash only, and read back by a new checker: what the service said
@@ -56,11 +59,11 @@ enum AvatarCheckTests {
         let reopened = checker()
         await service.set(bad, .failed)
         await service.set(good, .failed)
-        expect(await !reopened.usable(bad, kind: .bot))
-        expect(await reopened.usable(good, kind: .group))
+        expect(await !reopened.usable(bad, kind: .bot, scene: .botAvatar))
+        expect(await reopened.usable(good, kind: .group, scene: .groupAvatar))
         // What it says now wins: a photo let through before (the review off) is stopped once it is on.
         await service.set(good, .usable(false))
-        expect(await !reopened.usable(good, kind: .group))
+        expect(await !reopened.usable(good, kind: .group, scene: .groupAvatar))
 
         print("let through, a plain no, asked on every save, kept by hash per kind passed")
     }

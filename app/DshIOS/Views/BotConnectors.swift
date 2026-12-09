@@ -511,7 +511,7 @@ private struct CustomConnectorSheet: View {
                 saving = true
                 Task {
                     // Its name is checked first, signed in first (mainland edition).
-                    guard await NameCheck.approve([(.connectorName, name)], app: app) else {
+                    guard await NameCheck.approve([(.connectorName, name)], scene: .connectorAdd, app: app) else {
                         saving = false
                         return
                     }

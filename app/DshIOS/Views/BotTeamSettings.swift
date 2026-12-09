@@ -356,7 +356,7 @@ struct BotCapabilityEditor: View {
         Task {
             // Its name, description and skill are checked first, signed in first (mainland edition), in one call.
             let texts = [name, detail, kind == .skill ? content : ""].map { (kind: NameCheck.Kind.capability, text: $0) }
-            guard await NameCheck.approve(texts, app: app) else {
+            guard await NameCheck.approve(texts, scene: .capability, app: app) else {
                 saving = false
                 return
             }

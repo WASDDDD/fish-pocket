@@ -66,7 +66,7 @@ struct VoiceMessageSections: View {
         checking = true
         Task {
             defer { checking = false }
-            guard let turnedDown = await NameCheck.review([(.voiceRule, text)], app: app) else { return }
+            guard let turnedDown = await NameCheck.review([(.voiceRule, text)], scene: .voiceMessageRule, app: app) else { return }
             guard turnedDown.isEmpty else {
                 refused = true
                 Haptics.warning()

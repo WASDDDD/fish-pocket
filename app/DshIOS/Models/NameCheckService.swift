@@ -3,10 +3,10 @@ import Foundation
 extension NameCheck {
     /// The app's own: asks the Fish Pocket service with this device's runtime key, in the mainland
     /// edition only. Kept in Application Support, not UserDefaults (writing it redraws every view).
-    static let shared = NameCheck(file: URL.applicationSupportDirectory.appending(path: "name-checks.json")) { items in
+    static let shared = NameCheck(file: URL.applicationSupportDirectory.appending(path: "name-checks.json")) { items, scene in
         guard Edition.isMainland, let base = FishPocketAPI.baseURL, let key = runtimeKey else { return .unavailable }
         do {
-            let body: JSON = ["items": .array(items.map { ["kind": .string($0.kind.rawValue), "text": .string($0.text)] })]
+            let body: JSON = ["scene": .string(scene.rawValue), "items": .array(items.map { ["kind": .string($0.kind.rawValue), "text": .string($0.text)] })]
             let reply = try await FishPocketHTTP(base: base).send("POST", "v1/texts/check", body: body, bearer: key, timeout: 3)
             return answer(reply, asked: items)
         } catch {

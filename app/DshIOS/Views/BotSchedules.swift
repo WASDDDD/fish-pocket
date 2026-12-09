@@ -289,7 +289,7 @@ struct BotScheduleCreateSheet: View {
         saving = true
         Task {
             // The name and the task are checked first, signed in first (mainland edition), in one call.
-            guard await NameCheck.approve([(.scheduleTitle, title), (.schedulePrompt, prompt)], app: app) else {
+            guard await NameCheck.approve([(.scheduleTitle, title), (.schedulePrompt, prompt)], scene: .botScheduleCreate, app: app) else {
                 saving = false
                 return
             }

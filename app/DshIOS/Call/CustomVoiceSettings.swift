@@ -64,7 +64,7 @@ struct CustomVoiceSection: View {
                 let name = name
                 Task {
                     // Checked first, signed in first (mainland edition).
-                    guard await NameCheck.approve([(.voiceName, name)], app: app) else { return }
+                    guard await NameCheck.approve([(.voiceName, name)], scene: .customVoiceRename, app: app) else { return }
                     custom.rename(voice.id, to: name)
                 }
             }
@@ -243,7 +243,7 @@ struct CustomVoiceEditorPage: View {
         guard verified, let draft else { return }
         Task {
             // A name of its own is checked first, signed in first (mainland edition).
-            guard await NameCheck.approve([(.voiceName, name)], app: app) else { return }
+            guard await NameCheck.approve([(.voiceName, name)], scene: .customVoiceAdd, app: app) else { return }
             Haptics.success()
             CustomVoices.shared.add(draft)
             added(draft)

@@ -27,7 +27,7 @@ struct DeskPetGallery: View {
                 let name = name
                 Task {
                     // Checked first, signed in first (mainland edition).
-                    guard await NameCheck.approve([(.petName, name)], app: app) else { return }
+                    guard await NameCheck.approve([(.petName, name)], scene: .petRename, app: app) else { return }
                     do { try library.rename(pet, to: name) }
                     catch { report(error) }
                 }

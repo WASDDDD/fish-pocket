@@ -901,7 +901,7 @@ struct BotCreateSheet: View {
                             return
                         }
                         // Signed in and checked first (mainland edition), as on the Bot's own page.
-                        guard await AvatarCheck.approve(url, kind: .bot, app: app) else { return }
+                        guard await AvatarCheck.approve(url, kind: .bot, scene: .botCreate, app: app) else { return }
                         picture = url
                     }
                 }
@@ -953,7 +953,7 @@ struct BotCreateSheet: View {
         saving = true
         Task {
             // Every text is checked, signed in first (mainland edition), all in one call.
-            guard let turnedDown = await NameCheck.review([(.bot, name), (.botRole, role), (.botInstructions, rules), (.botBrief, first)], app: app) else {
+            guard let turnedDown = await NameCheck.review([(.bot, name), (.botRole, role), (.botInstructions, rules), (.botBrief, first)], scene: .botCreate, app: app) else {
                 saving = false
                 return
             }
@@ -1065,7 +1065,7 @@ struct RoomCreateSheet: View {
         Task {
             // A name of its own and the first message are checked, signed in first (mainland
             // edition), in one call; a group without a name is named after its members.
-            guard let turnedDown = await NameCheck.review([(.group, trimmed), (.groupBrief, opening)], app: app) else {
+            guard let turnedDown = await NameCheck.review([(.group, trimmed), (.groupBrief, opening)], scene: .groupCreate, app: app) else {
                 saving = false
                 return
             }

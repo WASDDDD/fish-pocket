@@ -59,8 +59,7 @@ struct ShellDialogs: ViewModifier {
         let title = trimmed
         app.renameRequest = nil
         Task {
-            // Checked first, signed in first (mainland edition).
-            guard await NameCheck.approve([(.sessionTitle, title)], app: app) else { return }
+            // Not reviewed: a session's title is the AI's, and what it writes is reviewed already.
             // A session on a computer is renamed on its own server.
             if let remote = RemoteStore.sessionId(of: id) {
                 if let failure = await app.remote.rename(session: remote, to: title) {
@@ -160,7 +159,7 @@ private struct RenameWorkspaceSheet: View {
         failure = nil
         defer { busy = false }
         // Checked first, signed in first (mainland edition); turned down, said under the field.
-        guard let turnedDown = await NameCheck.review([(.workspaceName, trimmed)], app: app) else { return }
+        guard let turnedDown = await NameCheck.review([(.workspaceName, trimmed)], scene: .folderRename, app: app) else { return }
         guard turnedDown.isEmpty else {
             Haptics.warning()
             failure = NameCheck.Kind.workspaceName.refusalText

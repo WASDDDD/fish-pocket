@@ -518,7 +518,7 @@ struct GoalDraftSheet: View {
                 Task {
                     defer { saving = false }
                     // Checked first, signed in first (mainland edition).
-                    guard let turnedDown = await NameCheck.review([(.groupGoal, text)], app: app) else { return }
+                    guard let turnedDown = await NameCheck.review([(.groupGoal, text)], scene: .groupProfile, app: app) else { return }
                     guard turnedDown.isEmpty else {
                         refused = true
                         Haptics.warning()

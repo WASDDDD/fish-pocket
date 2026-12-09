@@ -46,11 +46,11 @@ test('applies in the mainland edition with the service, and only there', () => {
 
 test('looks at creating, and at changing a name, another text or a photo', () => {
   assert.deepEqual(gatedPart('create_bot', { name: ' 小测 ', role: 'r', instructions: ' i ', brief: 'b', model: 'm' }), {
-    kind: 'bot', name: '小测', photo: '',
+    kind: 'bot', scene: 'agent_create_bot', name: '小测', photo: '',
     texts: [{ kind: 'bot_role', text: 'r' }, { kind: 'bot_instructions', text: 'i' }, { kind: 'bot_brief', text: 'b' }],
   });
-  assert.deepEqual(gatedPart('create_group', { members: ['A'] }), { kind: 'group', name: '', photo: '', texts: [] });
-  assert.deepEqual(gatedPart('update_bot', { avatar: '/tmp/a.png' }), { kind: 'bot', name: '', photo: '/tmp/a.png', texts: [] });
+  assert.deepEqual(gatedPart('create_group', { members: ['A'] }), { kind: 'group', scene: 'agent_create_group', name: '', photo: '', texts: [] });
+  assert.deepEqual(gatedPart('update_bot', { avatar: '/tmp/a.png' }), { kind: 'bot', scene: 'agent_update_bot', name: '', photo: '/tmp/a.png', texts: [] });
   assert.deepEqual(gatedPart('update_bot', { role: 'Editor' }).texts, [{ kind: 'bot_role', text: 'Editor' }]);
   assert.deepEqual(gatedPart('update_group', { notice: 'hi', add_members: ['B'] }).texts, [{ kind: 'group_notice', text: 'hi' }]);
   assert.equal(gatedPart('update_bot', { instructions: '', model: 'm' }), undefined, 'clearing a text needs nothing');
@@ -73,7 +73,7 @@ test('signed out: refused before anything is asked', async () => {
 test('signed in: the name and the texts go in one call, and a text turned down stops it and is named', async () => {
   const { fetcher, calls } = service({ '/v1/texts/check': { ok: false, refused: ['bot_instructions'] } });
   await assert.rejects(run('update_bot', { instructions: '坏说明' }, { fetcher }), { message: textRefusal('bot_instructions') });
-  assert.deepEqual(calls.map((c) => [c.where, c.body]), [['/v1/texts/check', { items: [{ kind: 'bot_instructions', text: '坏说明' }] }]]);
+  assert.deepEqual(calls.map((c) => [c.where, c.body]), [['/v1/texts/check', { scene: 'agent_update_bot', items: [{ kind: 'bot_instructions', text: '坏说明' }] }]]);
   assert.equal(calls[0].headers.authorization, `Bearer ${KEY}`);
   // An older service answers a plain no for the whole call.
   const older = service({ '/v1/texts/check': { ok: false } });
@@ -89,12 +89,12 @@ test('signed in: the name and the texts go in one call, and a text turned down s
 test('signed in: a name the service turns down stops the call', async () => {
   const { fetcher, calls } = service({ '/v1/texts/check': { ok: false, refused: ['bot', 'bot_role'] } });
   await assert.rejects(run('create_bot', { name: '坏名字', role: '坏角色' }, { fetcher }), { message: nameRefusal('坏名字') });
-  assert.deepEqual(calls[0].body, { items: [{ kind: 'bot', text: '坏名字' }, { kind: 'bot_role', text: '坏角色' }] });
+  assert.deepEqual(calls[0].body, { scene: 'agent_create_bot', items: [{ kind: 'bot', text: '坏名字' }, { kind: 'bot_role', text: '坏角色' }] });
   assert.equal(calls[0].headers.authorization, `Bearer ${KEY}`);
   assert.equal(calls[0].headers['x-client-bundle'], 'com.wsw.dsh-ios');
   const older = service({ '/v1/texts/check': { ok: false } });
   await assert.rejects(run('update_group', { name: '坏名字' }, { fetcher: older.fetcher }), { message: nameRefusal('坏名字') });
-  assert.deepEqual(older.calls[0].body, { items: [{ kind: 'group', text: '坏名字' }] });
+  assert.deepEqual(older.calls[0].body, { scene: 'agent_update_group', items: [{ kind: 'group', text: '坏名字' }] });
 });
 
 test('anything but a plain no lets the call through', async () => {
@@ -112,7 +112,7 @@ test('a photo is checked as a JPEG, and one turned down stops the call', async (
   const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]);
   await assert.rejects(run('update_bot', { avatar: `data:image/png;base64,${PNG.toString('base64')}` }, { fetcher, toJpeg: async () => jpeg }), { message: PHOTO_REFUSAL });
   assert.equal(calls.length, 1, 'no name to check');
-  assert.deepEqual(calls[0].body, { kind: 'bot', image: jpeg.toString('base64') });
+  assert.deepEqual(calls[0].body, { kind: 'bot', image: jpeg.toString('base64'), scene: 'agent_update_bot' });
 });
 
 test('a photo that cannot be turned into a JPEG goes as it is when the service reads it, else is left to DS Bot', async () => {

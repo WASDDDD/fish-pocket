@@ -547,7 +547,7 @@ struct ScheduleDetailView: View {
         if current.title.trimmed != stored.title { texts.append((.scheduleTitle, current.title)) }
         if current.prompt.trimmed != stored.prompt { texts.append((.schedulePrompt, current.prompt)) }
         pending = true
-        guard await NameCheck.approve(texts, app: app) else { pending = false; return }
+        guard await NameCheck.approve(texts, scene: .scheduleEdit, app: app) else { pending = false; return }
         failure = nil
         var patch = ScheduleRule.contentChange(current, stored)
         if current.timingKey != stored.timingKey { patch["timing"] = ScheduleRule.change(current.draft, current.kind, current.weekdays) }

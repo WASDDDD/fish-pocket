@@ -289,7 +289,7 @@ struct RoomAvatarSheet: View {
                             return
                         }
                         // Signed in and checked first (mainland edition): a photo turned down is not kept.
-                        guard await AvatarCheck.approve(url, kind: .group, app: app) else { return }
+                        guard await AvatarCheck.approve(url, kind: .group, scene: .groupAvatar, app: app) else { return }
                         // Kept in the library too, as a Bot's photo is.
                         _ = try? await team.call("avatar-import", ["items": [["name": "photo", "image": .string(url)]]])
                         save(room, avatar: ["image": .string(url)])
@@ -309,7 +309,7 @@ struct RoomAvatarSheet: View {
     /// A photo from the library: signed in and checked first, as a new one is.
     private func usePhoto(_ room: RoomInfo, _ url: String) {
         Task {
-            guard await AvatarCheck.approve(url, kind: .group, app: app) else { return }
+            guard await AvatarCheck.approve(url, kind: .group, scene: .groupAvatar, app: app) else { return }
             save(room, avatar: ["image": .string(url)])
         }
     }

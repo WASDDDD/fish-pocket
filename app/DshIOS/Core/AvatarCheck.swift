@@ -2,7 +2,8 @@ import CryptoKit
 import Foundation
 
 /// Whether a photo can be a Bot's or a group's picture, as the Fish Pocket service says
-/// (`POST /v1/avatars/check` with `{kind, image}`, answered `200 {ok}`). Only the mainland edition
+/// (`POST /v1/avatars/check` with `{kind, image, scene}`, answered `200 {ok}`; `scene` as for texts,
+/// `ReviewScene`). Only the mainland edition
 /// asks, once the user is signed in (`FishPocketGate`).
 ///
 /// Only a plain `{ok: false}` stops a photo. Anything else lets it through: a service that does not
@@ -24,7 +25,7 @@ actor AvatarCheck {
         case failed
     }
 
-    typealias Ask = @Sendable (Kind, String) async -> Answer
+    typealias Ask = @Sendable (Kind, String, ReviewScene) async -> Answer
 
     private let ask: Ask
     private let file: URL?
@@ -39,10 +40,10 @@ actor AvatarCheck {
 
     /// Before saving a picture (`data:` URL, as the Bot keeps it): false only when the service says
     /// it cannot be used, or cannot be asked now and said so before.
-    func usable(_ picture: String, kind: Kind) async -> Bool {
+    func usable(_ picture: String, kind: Kind, scene: ReviewScene) async -> Bool {
         guard !picture.isEmpty else { return true }
         let key = Self.key(picture, kind: kind)
-        guard case .usable(let usable) = await ask(kind, picture) else { return known[key] ?? true }
+        guard case .usable(let usable) = await ask(kind, picture, scene) else { return known[key] ?? true }
         remember(key, usable)
         return usable
     }

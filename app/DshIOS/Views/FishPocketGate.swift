@@ -85,17 +85,17 @@ extension NameCheck {
     /// Before saving texts the user wrote (mainland edition): signed in first, then all of them asked
     /// about in one call. nil: the user did not sign in, and nothing is saved; otherwise the kinds
     /// turned down (empty: save). Empty texts are not asked about, nor signed in for.
-    @MainActor static func review(_ texts: [(kind: Kind, text: String)], app: AppModel) async -> Set<Kind>? {
+    @MainActor static func review(_ texts: [(kind: Kind, text: String)], scene: ReviewScene, app: AppModel) async -> Set<Kind>? {
         let texts = texts.filter { !clean($0.text).isEmpty }
         guard let first = texts.first else { return [] }
         let reason: FishPocketGate.Reason = texts.count == 1 ? first.kind.gate : texts.contains { $0.kind.ofTeam } ? .text : .content
         guard await FishPocketGate.signedIn(app, for: reason) else { return nil }
-        return await shared.refused(texts)
+        return await shared.refused(texts, scene: scene)
     }
 
     /// The same, for a save with no place under the field to say why: a toast says it. False: do not save.
-    @MainActor static func approve(_ texts: [(kind: Kind, text: String)], app: AppModel) async -> Bool {
-        guard let refused = await review(texts, app: app) else { return false }
+    @MainActor static func approve(_ texts: [(kind: Kind, text: String)], scene: ReviewScene, app: AppModel) async -> Bool {
+        guard let refused = await review(texts, scene: scene, app: app) else { return false }
         guard let kind = texts.map(\.kind).first(where: refused.contains) else { return true }
         Haptics.warning()
         app.showToast(kind.refusalText, tone: .warning)

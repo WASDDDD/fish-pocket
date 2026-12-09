@@ -4,11 +4,11 @@ import UIKit
 extension AvatarCheck {
     /// The app's own: asks the Fish Pocket service with this device's runtime key, in the mainland
     /// edition only. Kept in Application Support, not UserDefaults (writing it redraws every view).
-    static let shared = AvatarCheck(file: URL.applicationSupportDirectory.appending(path: "avatar-checks.json")) { kind, picture in
+    static let shared = AvatarCheck(file: URL.applicationSupportDirectory.appending(path: "avatar-checks.json")) { kind, picture, scene in
         guard Edition.isMainland, let base = FishPocketAPI.baseURL, let key = FishPocketAccount.storedRuntimeKey,
               let image = await upload(picture) else { return .unavailable }
         do {
-            let body: JSON = ["kind": .string(kind.rawValue), "image": .string(image)]
+            let body: JSON = ["kind": .string(kind.rawValue), "image": .string(image), "scene": .string(scene.rawValue)]
             let reply = try await FishPocketHTTP(base: base).send("POST", "v1/avatars/check", body: body, bearer: key, timeout: 3)
             return reply["ok"].bool.map(AvatarCheck.Answer.usable) ?? .failed
         } catch {
@@ -38,9 +38,9 @@ extension AvatarCheck {
 
     /// Before a photo becomes a Bot's or a group's picture: signed in first (mainland edition), then
     /// checked. A photo the service turns down is said so and not used.
-    @MainActor static func approve(_ picture: String, kind: Kind, app: AppModel) async -> Bool {
+    @MainActor static func approve(_ picture: String, kind: Kind, scene: ReviewScene, app: AppModel) async -> Bool {
         guard await FishPocketGate.signedIn(app, for: .avatar) else { return false }
-        guard await shared.usable(picture, kind: kind) else {
+        guard await shared.usable(picture, kind: kind, scene: scene) else {
             Haptics.warning()
             app.showToast(String(localized: "这张图片不能用，换一张吧"), tone: .warning)
             return false

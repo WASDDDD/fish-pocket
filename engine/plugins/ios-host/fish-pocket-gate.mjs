@@ -11,8 +11,9 @@
 // - Signed out (the engine has no runtime key): refused, and the model is told to ask the user to
 //   sign in first.
 // - Signed in: the name and the texts go to the Fish Pocket service together, in one call
-//   (`POST /v1/texts/check` with `{items}`, as the app saves them: the service is paid per call),
-//   then the photo (`POST /v1/avatars/check`), with the runtime key. Only a plain `{ok: false}`
+//   (`POST /v1/texts/check` with `{scene, items}`, as the app saves them: the service is paid per
+//   call), then the photo (`POST /v1/avatars/check`), with the runtime key. `scene` says which tool
+//   asked (`agent_create_bot` …), as the app names its places; the service does not use it yet. Only a plain `{ok: false}`
 //   stops the call; an error, any other answer or none within a few seconds lets it through, as in
 //   the app.
 // - The other edition, and a build without the service (no FISH_POCKET_API_URL), are not held up.
@@ -33,14 +34,14 @@ const MAX_PHOTO_BYTES = 512 * 1024;
 const PHOTO_SIDE = 512;
 
 /**
- * What each tool names (its `name` and `avatar` are the name and the photo), and which of its other
- * arguments are texts, by the kind `/v1/texts/check` takes.
+ * What each tool names (its `name` and `avatar` are the name and the photo), which of its other
+ * arguments are texts, by the kind `/v1/texts/check` takes, and the scene its checks are sent with.
  */
 export const GATED = {
-  create_bot: { kind: 'bot', always: true, texts: { role: 'bot_role', instructions: 'bot_instructions', brief: 'bot_brief' } },
-  update_bot: { kind: 'bot', always: false, texts: { role: 'bot_role', instructions: 'bot_instructions' } },
-  create_group: { kind: 'group', always: true, texts: { notice: 'group_notice' } },
-  update_group: { kind: 'group', always: false, texts: { notice: 'group_notice' } },
+  create_bot: { kind: 'bot', scene: 'agent_create_bot', always: true, texts: { role: 'bot_role', instructions: 'bot_instructions', brief: 'bot_brief' } },
+  update_bot: { kind: 'bot', scene: 'agent_update_bot', always: false, texts: { role: 'bot_role', instructions: 'bot_instructions' } },
+  create_group: { kind: 'group', scene: 'agent_create_group', always: true, texts: { notice: 'group_notice' } },
+  update_group: { kind: 'group', scene: 'agent_update_group', always: false, texts: { notice: 'group_notice' } },
 };
 
 export const SIGN_IN_REFUSAL = 'Not done: in this app, creating a Bot or a group, and setting its name, role, instructions, notice or photo, need the user\'s Fish Pocket account, and the user is not signed in. Ask the user to sign in first (the app\'s Explore tab → Model Settings → Fish Pocket Account; in the sidebar on an iPad before iOS 18), then try again.';
@@ -78,7 +79,7 @@ export function gatedPart(toolName, args) {
     .map(([arg, kind]) => ({ kind, text: text(args?.[arg]) }))
     .filter((item) => item.text !== '');
   if (!rule.always && name === '' && photo === '' && texts.length === 0) return undefined;
-  return { kind: rule.kind, name, texts, photo };
+  return { kind: rule.kind, scene: rule.scene, name, texts, photo };
 }
 
 /** `{ok: false}` and nothing else: no. Anything else, an error or no answer in time: yes. */
@@ -182,7 +183,7 @@ export async function check({ toolName, args, key, origin, bundle, fetcher = fet
   const base = `${origin.replace(/\/+$/, '')}/v1`;
   const items = [...(part.name === '' ? [] : [{ kind: part.kind, text: part.name }]), ...part.texts];
   if (items.length > 0) {
-    const refused = refusedKinds(await answer(fetcher, `${base}/texts/check`, key, bundle, { items }), items);
+    const refused = refusedKinds(await answer(fetcher, `${base}/texts/check`, key, bundle, { scene: part.scene, items }), items);
     if (refused.includes(part.kind)) throw new Error(nameRefusal(part.name));
     if (refused.length > 0) throw new Error(textRefusal(refused[0]));
   }
@@ -191,7 +192,7 @@ export async function check({ toolName, args, key, origin, bundle, fetcher = fet
   if (bytes === undefined) return;
   const image = await forCheck(bytes, toJpeg);
   if (image === undefined) return;
-  if (!(await allowed(fetcher, `${base}/avatars/check`, key, bundle, { kind: part.kind, image: image.toString('base64') }))) {
+  if (!(await allowed(fetcher, `${base}/avatars/check`, key, bundle, { kind: part.kind, image: image.toString('base64'), scene: part.scene }))) {
     throw new Error(PHOTO_REFUSAL);
   }
 }

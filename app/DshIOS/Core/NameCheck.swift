@@ -6,8 +6,9 @@ import Foundation
 /// message and goal), and the other things the user writes outside chat (an automation's name and
 /// task, a capability, the voice message rule, the names given to a session, a workspace, a
 /// terminal, a desk pet, a custom voice, a connector). The texts of one save are asked about in one
-/// call, `POST /v1/texts/check` with `{items: [{kind, text}]}`, answered `200 {ok, refused: [kind]}`:
-/// the service's review bills by the call. Only the mainland edition asks.
+/// call, `POST /v1/texts/check` with `{scene, items: [{kind, text}]}`, answered `200 {ok, refused: [kind]}`:
+/// the service's review bills by the call. `scene` says where in the app the texts were written
+/// (`ReviewScene`). Only the mainland edition asks.
 ///
 /// Only a plain refusal stops a text. Anything else lets it through: no Fish Pocket account, a
 /// service that does not know the call, an error, no answer within a few seconds. Nobody is held up
@@ -19,6 +20,33 @@ import Foundation
 /// (`groupsToRename`, which ask about a name once) and for a save when the service cannot be
 /// asked. After a call that failed, saving or in passing, the checks made in passing wait a while
 /// before asking again.
+/// Where in the app a review was asked from: sent with every text and photo check as `scene`, so the
+/// service can tell the places apart (it does not use it yet). A new place that asks for a review
+/// gets its own.
+enum ReviewScene: String, Sendable, CaseIterable {
+    /// A new Bot: its name, role, instructions, first task, photo.
+    case botCreate = "bot_create"
+    /// A Bot's name, role, instructions changed on its page; its photo.
+    case botProfile = "bot_profile", botAvatar = "bot_avatar"
+    /// A new group: its name, first message.
+    case groupCreate = "group_create"
+    /// A group's name, notice, goal changed on its page; its photo.
+    case groupProfile = "group_profile", groupAvatar = "group_avatar"
+    /// The names of the groups there are, asked about in passing.
+    case groupNames = "group_names"
+    /// A new automation from a Bot's page; an automation changed.
+    case botScheduleCreate = "bot_schedule_create", scheduleEdit = "schedule_edit"
+    /// A capability in the team settings.
+    case capability
+    /// The rule for when to send voice messages.
+    case voiceMessageRule = "voice_message_rule"
+    /// A custom voice added, renamed.
+    case customVoiceAdd = "custom_voice_add", customVoiceRename = "custom_voice_rename"
+    /// A folder made, renamed.
+    case folderCreate = "folder_create", folderRename = "folder_rename"
+    case terminalRename = "terminal_rename", petRename = "pet_rename", connectorAdd = "connector_add"
+}
+
 actor NameCheck {
     enum Kind: String, Sendable, CaseIterable {
         /// Names.
@@ -31,11 +59,15 @@ actor NameCheck {
         case scheduleTitle = "schedule_title", schedulePrompt = "schedule_prompt"
         /// A capability's description and skill; the rule for when to send voice messages.
         case capability, voiceRule = "voice_rule"
-        /// Names the user gives: a session, a workspace, a terminal, a desk pet, a custom voice, a connector.
-        case sessionTitle = "session_title", workspaceName = "workspace_name", terminalName = "terminal_name"
+        /// Names the user gives: a workspace, a terminal, a desk pet, a custom voice, a connector. (A session's
+        /// title is the AI's, reviewed with what it writes: not here.)
+        case workspaceName = "workspace_name", terminalName = "terminal_name"
         case petName = "pet_name", voiceName = "voice_name", connectorName = "connector_name"
 
         var isName: Bool { self == .group || self == .bot }
+
+        /// Something of a group.
+        var ofGroup: Bool { self == .group || self == .groupNotice || self == .groupBrief || self == .groupGoal }
 
         /// Something of a Bot or a group.
         var ofTeam: Bool {
@@ -48,7 +80,7 @@ actor NameCheck {
         /// A name or a title, rather than a text.
         var isLabel: Bool {
             switch self {
-            case .group, .bot, .scheduleTitle, .sessionTitle, .workspaceName, .terminalName, .petName, .voiceName, .connectorName: true
+            case .group, .bot, .scheduleTitle, .workspaceName, .terminalName, .petName, .voiceName, .connectorName: true
             default: false
             }
         }
@@ -69,7 +101,7 @@ actor NameCheck {
         case failed
     }
 
-    typealias Ask = @Sendable ([Item]) async -> Answer
+    typealias Ask = @Sendable ([Item], ReviewScene) async -> Answer
 
     /// How long the checks in passing wait after a call that failed.
     static let pause: TimeInterval = 30 * 60
@@ -90,16 +122,16 @@ actor NameCheck {
 
     /// Before saving a text the user typed: false only when the service says it cannot be used, or
     /// cannot be asked now and said so before.
-    func usable(_ text: String, kind: Kind) async -> Bool {
-        await refused([(kind, text)]).isEmpty
+    func usable(_ text: String, kind: Kind, scene: ReviewScene) async -> Bool {
+        await refused([(kind, text)], scene: scene).isEmpty
     }
 
     /// Before saving texts together: the kinds the service turns down, all asked about in one call.
     /// Empty texts are not asked about.
-    func refused(_ texts: [(kind: Kind, text: String)]) async -> Set<Kind> {
+    func refused(_ texts: [(kind: Kind, text: String)], scene: ReviewScene) async -> Set<Kind> {
         let items = texts.map { Item(kind: $0.kind, text: Self.clean($0.text)) }.filter { !$0.text.isEmpty }
         guard !items.isEmpty else { return [] }
-        switch await ask(items) {
+        switch await ask(items, scene) {
         case .refused(let kinds):
             remember(items.map { (Self.key($0.text, kind: $0.kind), !kinds.contains($0.kind)) })
             return kinds.intersection(items.map(\.kind))
@@ -118,13 +150,13 @@ actor NameCheck {
 
     /// In passing: what is known about a name, asking once if nothing is. nil: not known, and
     /// not asked this time.
-    func verdict(_ name: String, kind: Kind) async -> Bool? {
+    func verdict(_ name: String, kind: Kind, scene: ReviewScene) async -> Bool? {
         let name = Self.clean(name)
         guard !name.isEmpty else { return true }
         let key = Self.key(name, kind: kind)
         if let known = known[key] { return known }
         if let quietUntil, now() < quietUntil { return nil }
-        switch await ask([Item(kind: kind, text: name)]) {
+        switch await ask([Item(kind: kind, text: name)], scene) {
         case .refused(let kinds):
             let usable = !kinds.contains(kind)
             remember([(key, usable)])
@@ -142,7 +174,7 @@ actor NameCheck {
     func groupsToRename(_ groups: [(id: String, name: String, named: Bool)]) async -> [String] {
         var rename: [String] = []
         for group in groups where group.named {
-            if await verdict(group.name, kind: .group) == false { rename.append(group.id) }
+            if await verdict(group.name, kind: .group, scene: .groupNames) == false { rename.append(group.id) }
         }
         return rename
     }
