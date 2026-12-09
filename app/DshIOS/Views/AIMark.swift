@@ -8,6 +8,10 @@ import UniformTypeIdentifiers
 /// ZIP's small file of its own (`label(zip:)`), an exported Bot's `notice`. Text copied, shared or
 /// saved as Markdown goes as it was written, with nothing added.
 enum AIMark {
+    /// The labels follow the mainland's rules on labelling AI content; the global edition carries none
+    /// of them, on screen or on what leaves the app.
+    static var applies: Bool { Edition.isMainland }
+
     static var words: String { String(localized: "内容由 AI 生成") }
 
     /// The longer line under the name at the foot of 「分享为图片」, as chat apps word it.
@@ -20,18 +24,19 @@ enum AIMark {
     }
 
     /// A ZIP going out: a small file beside what is in it, named with the words and holding them.
-    /// False, leaving it as it was, when it is not a ZIP `ZipAppend` can add to.
+    /// False, leaving it as it was, when it is not a ZIP `ZipAppend` can add to, or in the global edition.
     @discardableResult
     static func label(zip url: URL) -> Bool {
-        ZipAppend.add(words + ".txt", contents: Data((words + "\n").utf8), to: url)
+        guard applies else { return false }
+        return ZipAppend.add(words + ".txt", contents: Data((words + "\n").utf8), to: url)
     }
 
     /// A picture the app drew (a conversation's long picture, a chart) as a PNG whose metadata
     /// says it was made by AI and by whom: an XMP property `TC260:AIGC` holding
     /// `{"AIGC":{"Label":"1","ContentProducer":…}}`, the field tools that read such labels look for.
-    /// Nil when it cannot be encoded.
+    /// A plain PNG in the global edition. Nil when it cannot be encoded.
     static func png(_ image: UIImage) -> Data? {
-        guard let picture = image.cgImage else { return image.pngData() }
+        guard applies, let picture = image.cgImage else { return image.pngData() }
         let metadata = CGImageMetadataCreateMutable()
         guard CGImageMetadataRegisterNamespaceForPrefix(metadata, "http://www.tc260.org.cn/ns/AIGC/1.0/" as CFString, "TC260" as CFString, nil),
               CGImageMetadataSetValueWithPath(metadata, nil, "TC260:AIGC" as CFString, field(id: UUID().uuidString) as CFString)
@@ -91,11 +96,14 @@ enum AIMark {
 
 /// The AI label in a corner of a picture the app drew (a chart): small grey words, as the
 /// picture's other notes. A language whose words run long wraps them rather than shrinking them.
+/// Nothing in the global edition.
 struct AIPictureMark: View {
     var body: some View {
-        Text(AIMark.words)
-            .font(.caption)
-            .foregroundStyle(Palette.faint)
-            .fixedSize(horizontal: false, vertical: true)
+        if AIMark.applies {
+            Text(AIMark.words)
+                .font(.caption)
+                .foregroundStyle(Palette.faint)
+                .fixedSize(horizontal: false, vertical: true)
+        }
     }
 }
