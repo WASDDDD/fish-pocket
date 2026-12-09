@@ -282,7 +282,7 @@ struct VolcKeySection: View {
         }
     }
 
-    /// The pages with this section on the user's own key: the notice the first time they open on it
+    /// The pages with this section on the user's own key: the notice each time they open on it
     /// (`ownServiceGate`), and the line at their foot.
     static var onOwnKey: Bool { VolcSpeech.shared.route == .ownKey }
 

@@ -125,8 +125,12 @@ struct SignInSheet: View {
         .presentationDragIndicator(.visible)
         .interactiveDismissDisabled(phase == "committing")
         .task {
-            if autoStart && !account.attemptActive && !account.signedIn { await start() }
-            else { openBrowserIfNeeded() }
+            if autoStart && !account.attemptActive && !account.signedIn {
+                // The notice comes over the sheet, once the sheet is up (mainland edition).
+                if Edition.isMainland { try? await Task.sleep(for: .milliseconds(450)) }
+                guard !Task.isCancelled else { return }
+                if await !start() { dismiss() }
+            } else { openBrowserIfNeeded() }
         }
         .onChange(of: account.view) { _, _ in update() }
         .onDisappear {
@@ -197,8 +201,8 @@ struct SignInSheet: View {
             if let addAPIKey {
                 SignInChoice(
                     icon: "key",
-                    title: "API Key",
-                    detail: "已有 DeepSeek 或其他服务商的 API Key，填进来直接用。"
+                    title: "DeepSeek API Key",
+                    detail: "已有 DeepSeek 开放平台的 API Key，填进来直接用。"
                 ) { dismiss(); addAPIKey() }
             }
         }
@@ -215,7 +219,11 @@ struct SignInSheet: View {
         }
     }
 
-    private func start() async {
+    /// False when the notice before a DeepSeek sign-in was turned down.
+    @discardableResult
+    private func start() async -> Bool {
+        // What signing in to DeepSeek means here, every time (mainland edition).
+        guard await LineNotice.confirmDeepSeekSignIn() else { return false }
         busy = true
         localFailed = false
         defer { busy = false }
@@ -226,6 +234,7 @@ struct SignInSheet: View {
             localFailed = true
             Haptics.error()
         }
+        return true
     }
 
     /// Open the authorize page once per attempt, as soon as its URL arrives.

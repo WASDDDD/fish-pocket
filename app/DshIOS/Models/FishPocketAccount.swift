@@ -213,6 +213,14 @@ final class FishPocketAccount {
         }
     }
 
+    /// A call only an account may make (a content report): sent with the account, never without.
+    func sendSignedIn(_ method: String, _ path: String, body: JSON? = nil) async throws -> JSON {
+        guard signedIn else {
+            throw FishPocketError(status: 401, code: "signed_out", message: String(localized: "请先登录 Fish Pocket 账号。"))
+        }
+        return try await authorized(method, path, body: body)
+    }
+
     // MARK: Start
 
     /// On each engine connection: make sure the engine holds this device's
