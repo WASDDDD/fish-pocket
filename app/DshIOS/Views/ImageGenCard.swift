@@ -1,9 +1,9 @@
 import SwiftUI
 
 /// What dsh-image-gen's tools made, under their row in the conversation: the pictures at full
-/// size (tap for the viewer, which saves, shares and marks them up), the provider that made
-/// them (not the model: a report still carries it), a placeholder while they are being made,
-/// and, when it failed, why, with
+/// size (tap for the viewer, which saves, shares and marks them up; no line on who made them,
+/// a report still carries it), a placeholder while they are being made, and, when it failed,
+/// why, with
 /// the way to the settings that fix it. The row above still opens the call's details.
 struct ImageGenCard: View {
     let call: ToolCall
@@ -86,7 +86,6 @@ struct ImageGenCard: View {
                     .font(.footnote)
                     .foregroundStyle(Palette.secondary)
             }
-            if let maker { Text(maker).font(.caption).foregroundStyle(Palette.secondary).lineLimit(1) }
             ForEach(Array(failures.enumerated()), id: \.offset) { _, line in
                 Label(line, systemImage: "exclamationmark.triangle")
                     .font(.footnote)
@@ -96,7 +95,7 @@ struct ImageGenCard: View {
         }
     }
 
-    /// 「Google Gemini」: the first image's maker, as the plugin records it, under the pictures.
+    /// 「Google Gemini」: the first image's maker, as the plugin records it, for a report.
     /// An OpenAI-compatible channel goes by its own name (「Fish Pocket 账号（Seedream）」).
     private var maker: String? {
         let meta = batch ? call.meta["images"][0] : call.meta

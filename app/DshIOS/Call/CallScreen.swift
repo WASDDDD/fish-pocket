@@ -733,9 +733,8 @@ extension View {
 // MARK: - Bubble
 
 /// A minimized call: the face of the one on the line with the call's ring around it (vermilion
-/// while she speaks, ink while the user does) and the call's length. In the mainland edition an
-/// 「AI」 badge on the face says who is on the line. A tap
-/// brings the call back.
+/// while she speaks, ink while the user does) and the call's length; no AI badge, the call screen
+/// carries the label. A tap brings the call back.
 struct CallBubble: View {
     let call: VoiceCall
 
@@ -762,18 +761,6 @@ struct CallBubble: View {
                         .transition(.scale.combined(with: .opacity))
                 }
             }
-            .overlay(alignment: .bottomLeading) {
-                if Edition.isMainland {
-                    Text(verbatim: "AI")
-                        .font(.caption2.weight(.heavy))
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 5)
-                        .padding(.vertical, 1)
-                        .background(Capsule().fill(Palette.spot))
-                        .overlay(Capsule().stroke(Palette.background, lineWidth: 2))
-                        .fixedSize()
-                }
-            }
             if let start = call.startedAt {
                 TimelineView(.periodic(from: start, by: 1)) { context in
                     Text(verbatim: CallDuration.text(from: start, to: context.date))
@@ -796,7 +783,6 @@ struct CallBubble: View {
         .accessibilityElement(children: .ignore)
         .accessibilityAddTraits(.isButton)
         .accessibilityLabel(Text(call.title))
-        .accessibilityValue(Edition.isMainland ? AIMark.words : "")
         .accessibilityHint("返回通话")
     }
 
