@@ -157993,6 +157993,278 @@
           }
         }
       }
+    },
+    "Mini Apps 更能干" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mini Apps can do more"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las miniapps hacen más"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ミニアプリがもっと便利に"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "더 강력해진 미니 앱"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mini Apps 更能幹"
+          }
+        }
+      }
+    },
+    "能存数据、请 AI 帮忙、用手机的本机能力，还能在后台运行；常用的可以固定成一个 Tab" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They can save data, ask AI for help, use your phone's device capabilities and keep running in the background. Pin the one you use most as a tab."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pueden guardar datos, pedir ayuda a la IA, usar las funciones del dispositivo y seguir funcionando en segundo plano. Fija como pestaña la que más uses."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "データの保存、AI への依頼、デバイス機能の利用ができ、バックグラウンドでも動きます。よく使うものはタブとして固定できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "데이터를 저장하고, AI에게 도움을 요청하고, 기기 기능을 쓰고, 백그라운드에서도 실행돼요. 자주 쓰는 앱은 탭으로 고정할 수 있어요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "能儲存資料、請 AI 幫忙、使用手機的本機能力，還能在背景執行；常用的可以固定成一個標籤"
+          }
+        }
+      }
+    },
+    "更多声音" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More voices"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más voces"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "声が増えました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "더 많은 목소리"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更多聲音"
+          }
+        }
+      }
+    },
+    "通话和朗读支持豆包语音合成 3.0 的音色，也能填你自己复刻的声音" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calls and Read Aloud support Doubao TTS 3.0 voices, and you can add a voice you cloned yourself."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las llamadas y la lectura en voz alta admiten las voces de Doubao TTS 3.0, y también puedes añadir una voz que hayas clonado tú."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通話と読み上げで Doubao 音声合成 3.0 の声を使えます。自分で複製した声も追加できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "통화와 소리 내어 읽기에서 Doubao 음성 합성 3.0 목소리를 쓸 수 있고, 직접 복제한 목소리도 추가할 수 있어요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通話和朗讀支援豆包語音合成 3.0 的音色，也能填入你自己複刻的聲音"
+          }
+        }
+      }
+    },
+    "双击选字" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Double-tap to select"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca dos veces para seleccionar"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ダブルタップで文字を選択"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "두 번 탭해서 글자 선택"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "點兩下選字"
+          }
+        }
+      }
+    },
+    "回复里双击就能选字，选中一段可以直接引用" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Double-tap a reply to select text, then quote the selection directly."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca dos veces una respuesta para seleccionar texto y cita directamente lo que hayas elegido."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "返信をダブルタップすると文字を選択でき、選んだ部分をそのまま引用できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "답장을 두 번 탭하면 글자를 선택할 수 있고, 선택한 부분을 바로 인용할 수 있어요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在回覆裡點兩下就能選字，選取一段可以直接引用"
+          }
+        }
+      }
+    },
+    "闹钟定在哪一天" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alarms on any date"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alarmas en cualquier fecha"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日付を指定してアラーム"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "날짜를 정하는 알람"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鬧鐘定在哪一天"
+          }
+        }
+      }
+    },
+    "闹钟可以定在指定的日期" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set an alarm for a specific date."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Programa una alarma para una fecha concreta."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アラームを特定の日付に設定できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "알람을 특정 날짜에 맞출 수 있어요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鬧鐘可以設定在指定的日期"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
