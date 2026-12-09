@@ -36,7 +36,7 @@ struct MarkdownView: View {
                 // One text view over the whole block, so a selection runs on from one paragraph into the next.
                 let list = MarkdownCache.blocks(text)
                 blocks(list, starts: Self.partStarts(list), pickedInline) { PickedPart(index: $0) }
-                    .pickedBlock(pickParts(list), byAI: true)
+                    .pickedBlock(pickParts(list))
             } else {
                 blocks(cached ? MarkdownCache.blocks(text) : MarkdownBlock.parse(text), starts: nil) { text, style, bold, secondary, _ in
                     inline(text, style, bold, secondary)

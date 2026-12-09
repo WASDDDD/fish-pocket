@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 「添加一个 API Key 开始使用」: the official credential-only editor. Only the
+/// 「添加 DeepSeek API Key 开始使用」: the official credential-only editor. Only the
 /// key is written (`credentials/set`), never the settings.
 struct OnboardingKeySheet: View {
     /// The credential reference the official route's profile names.
@@ -26,7 +26,7 @@ struct OnboardingKeySheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             VStack(alignment: .leading, spacing: 6) {
-                Text("添加一个 API Key 开始使用").font(.title3.weight(.semibold)).accessibilityAddTraits(.isHeader)
+                Text("添加 DeepSeek API Key 开始使用").font(.title3.weight(.semibold)).accessibilityAddTraits(.isHeader)
                 Text("配置 DeepSeek 官方模型，即可开始使用。").font(.subheadline).foregroundStyle(Palette.secondary)
             }
             VStack(alignment: .leading, spacing: 8) {

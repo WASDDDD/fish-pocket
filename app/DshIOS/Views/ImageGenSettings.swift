@@ -128,7 +128,7 @@ struct ImageGenSettingsPage: View {
             NavigationLink("更多设置") { ImageGenMoreSettingsPage() }
             Button { app.webRequest = UUID() } label: {
                 HStack {
-                    Text("在网页版打开画布和图库").foregroundStyle(Palette.ink)
+                    Text("在 DeepSeek 官方网页打开画布和图库").foregroundStyle(Palette.ink)
                     Spacer()
                     Image(systemName: "arrow.up.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
                 }
@@ -372,7 +372,7 @@ struct ImageGenMoreSettingsPage: View {
             .groupedRow()
 
             Section {
-                toggle("网页版输入栏显示生图切换胶囊", "showProviderPill", fallback: false)
+                toggle("DeepSeek 官方网页输入栏显示生图切换胶囊", "showProviderPill", fallback: false)
             }
             .groupedRow()
 
@@ -1092,7 +1092,7 @@ struct ImageGenProviderOptionsPage: View {
             } header: {
                 Text("工作台可选模型")
             } footer: {
-                Text("勾选的模型可以在网页版工作台里切换。默认模型总在列表里。")
+                Text("勾选的模型可以在 DeepSeek 官方网页的工作台里切换。默认模型总在列表里。")
             }
             .groupedRow()
         }

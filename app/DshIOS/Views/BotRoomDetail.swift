@@ -66,9 +66,9 @@ struct RoomDetailView: View {
                     }
                     .groupedList()
                     .sheet(isPresented: $adding) { RoomAddMembersSheet(roomId: room.id) }
-                    .sheet(isPresented: $avatarOpen) { RoomAvatarSheet(roomId: room.id) }
+                    .sheet(isPresented: $avatarOpen) { RoomAvatarSheet(roomId: room.id).sheetNotices() }
                     .botSchedules(schedules, app: app)
-                    .sheet(isPresented: $draftingGoal) { GoalDraftSheet(roomId: room.id) }
+                    .sheet(isPresented: $draftingGoal) { GoalDraftSheet(roomId: room.id).sheetNotices() }
                     .alert("让群里的 Bot 都用完全权限？", isPresented: $confirmingFullAccess) {
                         Button("取消", role: .cancel) {}
                         Button("启用", role: .destructive) { Task { await team.update(room, ["permission": "danger-full-access"]) } }
@@ -98,14 +98,14 @@ struct RoomDetailView: View {
         let team = app.botTeam
         Section {
             NavigationLink {
-                BotTextPage(title: "群名", value: room.named ? room.name : "", limit: 60, placeholder: "不填就用成员的名字", optional: true, nameKind: .group) {
+                BotTextPage(title: "群名", value: room.named ? room.name : "", limit: 60, placeholder: "不填就用成员的名字", optional: true, checked: .group) {
                     await team.update(room, ["name": .string($0)])
                 }
             } label: {
                 LabeledContent { Text(team.name(of: room)).lineLimit(1) } label: { Label("群名", systemImage: "tag") }
             }
             NavigationLink {
-                BotTextPage(title: "群公告", value: room.notice, limit: 2000, multiline: true, placeholder: "群里每个 Bot 发言前都会先读", optional: true) {
+                BotTextPage(title: "群公告", value: room.notice, limit: 2000, multiline: true, placeholder: "群里每个 Bot 发言前都会先读", optional: true, checked: .groupNotice) {
                     await team.update(room, ["notice": .string($0)])
                 }
             } label: {

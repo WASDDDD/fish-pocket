@@ -63,14 +63,14 @@ struct ExploreTabView: View {
                     row(.shortcuts, Text("快捷指令"), .shortcuts, "用 Siri 和自动化打开 Bot、Mini App")
                     // Opens over everything: the mark of the links that leave the page.
                     Button { Haptics.tap(); app.webRequest = UUID() } label: {
-                        label(Text("网页版"), .web, Text("插件自带的界面在这里打开")) { leavesArrow }
+                        label(Text("DeepSeek 官方网页"), .web, Text("插件自带的界面在这里打开")) { leavesArrow }
                     }
                     .foregroundStyle(Palette.ink)
                     row(.share, Text("分享 Fish Pocket"), .share, "海报、二维码或链接")
-                    // The mainland edition with an App Store outside mainland China: the edition for there.
-                    if GlobalEditionOffer.shared.applies, let page = AppStoreApp.globalPage {
+                    // The mainland edition, always: the edition for outside mainland China.
+                    if GlobalEditionOffer.listed, let page = AppStoreApp.globalPage {
                         Link(destination: page) {
-                            label(Text("国际版"), .global, Text("Fish Pocket Global，能用国外模型")) { leavesArrow }
+                            label(Text("国际版"), .global, Text("Fish Pocket Global，面向中国大陆以外的用户")) { leavesArrow }
                         }
                         .foregroundStyle(Palette.ink)
                     }
@@ -131,12 +131,15 @@ struct ExploreTabView: View {
             // the user is in another app.
             .task { await phoneControl.refresh() }
             .task { await app.fishPocket.loadAppOptions() }
+            // The connector list, read ahead so 连接器 opens on the current one.
+            .task { await ConnectorCatalog.shared.refresh() }
             .onAppear { watch = WatchPairing.current; miniApps.refresh() }
             .onChange(of: scenePhase) { _, phase in
                 guard phase == .active else { return }
                 watch = WatchPairing.current
                 Task { await phoneControl.refresh() }
                 Task { await app.fishPocket.loadAppOptions() }
+                Task { await ConnectorCatalog.shared.refresh() }
             }
         }
         .environment(\.systemLists, settingsLook)

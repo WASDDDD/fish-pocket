@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The confirmation before deleting for good (已归档会话's 永久删除 and 全部永久删除, deleting a Bot,
-/// deleting a group chat): what goes, then the warning (`SessionDeletion.warning`) in a box of
+/// The confirmation before deleting for good (删除会话 in a conversation's menus, 已归档会话's 永久删除
+/// and 全部永久删除, deleting a Bot, deleting a group chat): what goes, then the warning (`SessionDeletion.warning`) in a box of
 /// its own, then 永久删除 and 取消. The app's own sheet, not an alert: in an alert the warning is a
 /// line of grey small print under the message.
 ///

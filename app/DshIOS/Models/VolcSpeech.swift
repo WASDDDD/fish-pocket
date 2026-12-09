@@ -335,7 +335,7 @@ enum VoiceError: LocalizedError {
         case .timedOut: String(localized: "识别超时，请再说一次")
         case .fishPocketSignedOut: String(localized: "Fish Pocket 登录已失效，正在重新连接，请稍后再试")
         case .fishPocketBalance: String(localized: "Fish Pocket 余额不足，请到探索 → 模型设置 → Fish Pocket 账号充值（iOS 17 的 iPad 上在侧边栏）")
-        case .fishPocketPhone: String(localized: "绑定手机号后才能用 Fish Pocket 语音，请到探索 → 模型设置 → Fish Pocket 账号绑定（iOS 17 的 iPad 上在侧边栏）")
+        case .fishPocketPhone: String(localized: "按照国家有关规定，使用生成式人工智能服务需要绑定手机号，请到探索 → 模型设置 → Fish Pocket 账号绑定（iOS 17 的 iPad 上在侧边栏）")
         case .fishPocketBusy: String(localized: "同时进行的语音太多，请稍后再试")
         case .fishPocketUnavailable: String(localized: "Fish Pocket 的语音服务暂时不可用，请稍后再试")
         }

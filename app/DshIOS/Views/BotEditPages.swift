@@ -3,6 +3,7 @@ import SwiftUI
 
 /// One text of a Bot or a group, edited on its own page: 保存 in the bar, the keyboard up.
 struct BotTextPage: View {
+    @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
     let title: LocalizedStringKey
     let value: String
@@ -12,13 +13,13 @@ struct BotTextPage: View {
     /// Empty is a value of its own (cleared), not a missing one.
     var optional = false
     var note: LocalizedStringKey?
-    /// A name: checked before it is saved (`NameCheck`), and kept off when it cannot be used.
-    var nameKind: NameCheck.Kind?
+    /// Checked before it is saved (`NameCheck`), signed in first, and kept off when it cannot be used.
+    var checked: NameCheck.Kind?
     let save: (String) async -> Bool
 
     @State private var text = ""
     @State private var saving = false
-    /// The service said the name typed cannot be used.
+    /// The service said the text typed cannot be used.
     @State private var refused = false
     @FocusState private var focused: Bool
 
@@ -41,7 +42,7 @@ struct BotTextPage: View {
                 VStack(alignment: .leading, spacing: 4) {
                     if let note { Text(note) }
                     if let limit, over { Text("最多 \(limit) 个字").foregroundStyle(Palette.removed) }
-                    if refused { Text("这个名字不能用，换一个吧").foregroundStyle(Palette.removed) }
+                    if refused, let checked { Text(checked.refusalText).foregroundStyle(Palette.removed) }
                 }
             }
         }
@@ -59,11 +60,18 @@ struct BotTextPage: View {
     private func commit(_ trimmed: String) {
         saving = true
         Task {
-            if let nameKind, await !NameCheck.shared.usable(trimmed, kind: nameKind) {
-                saving = false
-                refused = true
-                Haptics.warning()
-                return
+            // A text of its own is checked, signed in first (mainland edition); cleared is not.
+            if let checked {
+                guard let turnedDown = await NameCheck.review([(checked, trimmed)], scene: checked.ofGroup ? .groupProfile : .botProfile, app: app) else {
+                    saving = false
+                    return
+                }
+                if !turnedDown.isEmpty {
+                    saving = false
+                    refused = true
+                    Haptics.warning()
+                    return
+                }
             }
             let done = await save(trimmed)
             saving = false
@@ -163,7 +171,7 @@ struct BotAppearanceSheet: View {
                             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 5), spacing: 10) {
                                 ForEach(library, id: \.["id"]) { item in
                                     if let url = item["image"].string, let image = BotPicture.image(url) {
-                                        Button { save(bot, avatar: ["image": .string(url)]) } label: {
+                                        Button { usePhoto(bot, url) } label: {
                                             Image(uiImage: image).resizable().scaledToFill()
                                                 .frame(width: 52, height: 52).clipShape(Circle())
                                                 .overlay(Circle().stroke(Palette.ink, lineWidth: bot.avatarImage == url ? 2.5 : 0).padding(-3))
@@ -202,6 +210,8 @@ struct BotAppearanceSheet: View {
                             app.showToast(String(localized: "这张照片读不出来"), tone: .warning)
                             return
                         }
+                        // Signed in and checked first (mainland edition): a photo turned down is not kept.
+                        guard await AvatarCheck.approve(url, kind: .bot, scene: .botAvatar, app: app) else { return }
                         // Kept in the library too, for the team's other Bots.
                         _ = try? await team.call("avatar-import", ["items": [["name": "photo", "image": .string(url)]]])
                         save(bot, avatar: ["image": .string(url)])
@@ -227,6 +237,14 @@ struct BotAppearanceSheet: View {
         guard key != bot.colorKey else { return }
         Haptics.select()
         Task { await app.botTeam.update(bot, ["color": .string(key)]) }
+    }
+
+    /// A photo from the library: signed in and checked first, as a new one is.
+    private func usePhoto(_ bot: BotInfo, _ url: String) {
+        Task {
+            guard await AvatarCheck.approve(url, kind: .bot, scene: .botAvatar, app: app) else { return }
+            save(bot, avatar: ["image": .string(url)])
+        }
     }
 
     private func save(_ bot: BotInfo, avatar: JSON) {

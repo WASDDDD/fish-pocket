@@ -467,6 +467,7 @@ struct ConversationView: View {
                 .presentationCornerRadius(36)
                 // A pull over the terminal is meant for its scrollback; ✕ closes the sheet.
                 .interactiveDismissDisabled(workbenchTab == .terminal)
+                .sheetNotices()
         }
         .fullScreenCover(isPresented: Binding(get: { fullBrowser != nil }, set: { if !$0 { fullBrowser = nil } })) {
             if let fullBrowser {
@@ -512,7 +513,7 @@ struct ConversationView: View {
         }
         .task(id: app.questionRequests[sessionId]?.map(\.eventId)) { model.syncQuestionWaits() }
         .cardSheet(item: interactionBinding(model), isCard: \.isCard) { sheet(for: $0, model) }
-        .sheet(isPresented: $showNewWorkspace) { NewWorkspaceView() }
+        .sheet(isPresented: $showNewWorkspace) { NewWorkspaceView().sheetNotices() }
         .sheet(isPresented: $showDeepSeekImport) { DeepSeekImportSheet(workspaceId: app.workspace(of: sessionId)?.id) }
         .sheet(item: $headerSheet) { sheet in
             Group {
@@ -2059,7 +2060,7 @@ private struct ReasoningView: View {
         .buttonStyle(.plain)
         .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 12, style: .continuous))
         .contextMenu {
-            Button { copyToPasteboard(AIMark.after(text)) } label: { Label("复制", systemImage: "doc.on.doc") }
+            Button { copyToPasteboard(text) } label: { Label("复制", systemImage: "doc.on.doc") }
             // Finished reasoning only: text still streaming is not settled enough to quote.
             if !live, let quote = actions.quote {
                 Button { quote(text) } label: { Label("引用", systemImage: "quote.opening") }
@@ -2101,7 +2102,7 @@ struct ReasoningSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button { copyToPasteboard(AIMark.after(shown)) } label: { Image(systemName: "doc.on.doc") }
+                    Button { copyToPasteboard(shown) } label: { Image(systemName: "doc.on.doc") }
                         .accessibilityLabel("复制")
                 }
             }

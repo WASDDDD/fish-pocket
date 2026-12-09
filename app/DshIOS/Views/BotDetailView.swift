@@ -36,7 +36,7 @@ struct BotDetailView: View {
                         profile(bot)
                     }
                     .groupedList()
-                    .sheet(isPresented: $appearanceOpen) { BotAppearanceSheet(botId: bot.id) }
+                    .sheet(isPresented: $appearanceOpen) { BotAppearanceSheet(botId: bot.id).sheetNotices() }
                     .sheet(item: $exchange) { BotExchangeSheet(pair: $0) }
                     .permanentDeleteConfirmation(
                         isPresented: $confirmingDelete, title: Text("删除\(bot.name)？"),
@@ -105,15 +105,15 @@ struct BotDetailView: View {
         let team = app.botTeam
         Section {
             NavigationLink {
-                BotTextPage(title: "名字", value: bot.name, limit: 40, placeholder: "名字", nameKind: .bot) { await team.update(bot, ["name": .string($0)]) }
+                BotTextPage(title: "名字", value: bot.name, limit: 40, placeholder: "名字", checked: .bot) { await team.update(bot, ["name": .string($0)]) }
             } label: { row("名字", "person.text.rectangle", bot.name) }
             NavigationLink {
                 BotTextPage(title: "角色", value: bot.role, limit: 24, placeholder: "比如：研究员、文案", optional: true,
-                            note: "一句话说清它负责什么。改了之后它会收到通知，按新角色继续。") { await team.update(bot, ["role": .string($0)]) }
+                            note: "一句话说清它负责什么。改了之后它会收到通知，按新角色继续。", checked: .botRole) { await team.update(bot, ["role": .string($0)]) }
             } label: { row("角色", "briefcase", bot.role.isEmpty ? String(localized: "未填写") : bot.role) }
             NavigationLink {
                 BotTextPage(title: "工作说明", value: bot.instructions, multiline: true, placeholder: "它做事时要遵守的要求、偏好和背景", optional: true,
-                            note: "每一轮工作都会先读这段说明。改了之后它会收到通知，按新说明继续。") { await team.update(bot, ["instructions": .string($0)]) }
+                            note: "每一轮工作都会先读这段说明。改了之后它会收到通知，按新说明继续。", checked: .botInstructions) { await team.update(bot, ["instructions": .string($0)]) }
             } label: {
                 row("工作说明", "doc.text", bot.instructions.isEmpty ? String(localized: "未填写") : ToolCall.firstLine(bot.instructions))
             }
@@ -202,7 +202,7 @@ struct BotDetailView: View {
         }
         Section {
             Button { dismiss(); app.webRequest = UUID() } label: {
-                Text("在网页版中打开").font(.footnote).foregroundStyle(.secondary).frame(maxWidth: .infinity)
+                Text("在 DeepSeek 官方网页中打开").font(.footnote).foregroundStyle(.secondary).frame(maxWidth: .infinity)
             }
             Link(destination: BotModel.websiteURL) {
                 HStack(spacing: 4) {

@@ -19,9 +19,6 @@ struct CallActivityAttributes: ActivityAttributes {
     /// The face of the one on the line, drawn by the app into the App Group (`CallAvatarFile`):
     /// the widget extension cannot draw a Bot's figure or read the app's own pictures.
     var avatar: String?
-    /// The Dynamic Island's compact and minimal views carry an 「AI」 badge, too small for the AI
-    /// label's words. Set by the app, which knows its edition: the mainland edition's do.
-    var aiBadge: Bool?
 }
 
 /// Where the call's face is kept for its Live Activity: `Call/<name>` in the App Group container,

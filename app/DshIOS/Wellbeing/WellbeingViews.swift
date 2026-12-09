@@ -127,23 +127,16 @@ struct BotNoticePage: View {
 private struct BotNoticeContent: View {
     var body: some View {
         VStack(spacing: 24) {
-            VStack(spacing: 8) {
-                Text("使用 Bot 之前")
-                    .font(.largeTitle.bold())
-                    .foregroundStyle(Palette.ink)
-                    .accessibilityAddTraits(.isHeader)
-                Text("Bot 是你在 Fish Pocket 里创建的 AI 角色，会记得你们聊过的事。")
-                    .font(.subheadline)
-                    .foregroundStyle(Palette.secondary)
-                    .multilineTextAlignment(.center)
-            }
-            .padding(.top, 8)
+            Text("使用 Bot 之前")
+                .font(.largeTitle.bold())
+                .foregroundStyle(Palette.ink)
+                .accessibilityAddTraits(.isHeader)
+                .padding(.top, 8)
+            // Kept to three short points.
             VStack(spacing: 12) {
-                NoticePoint(symbol: "sparkles", title: "它是 AI，不是真人", detail: "Bot 的文字、语音消息和通话都由 AI 生成。它会犯错，说的话不一定对。")
-                NoticePoint(symbol: "person.2", title: "别让它代替身边的人", detail: "有心事也和家人朋友说说。连续使用 2 小时，或聊得很久、很晚时，App 会提醒你休息。")
-                NoticePoint(symbol: "banknote", title: "钱和大事自己拿主意", detail: "不要因为 Bot 的话转账、借钱或投资；看病、法律上的事请找专业人士。")
-                NoticePoint(symbol: "exclamationmark.shield", title: "防诈骗，先问家人", detail: "AI 的声音和说话方式可能很像真人，但它不是真人。凡是让你转账、借钱，或者要身份证号、银行卡、验证码的，先停下来问问家人。")
-                NoticePoint(symbol: "phone", title: "难受的时候，打个电话", detail: "全国心理援助热线 \(HelpLine.mentalHealth.number)，反诈专线 \(HelpLine.antiFraud.number)，紧急情况拨 \(HelpLine.police.number)、\(HelpLine.ambulance.number)。")
+                NoticePoint(symbol: "sparkles", title: "它是 AI，不是真人", detail: "说的话不一定对，也别让它代替身边的人。")
+                NoticePoint(symbol: "exclamationmark.shield", title: "转账、借钱，先问家人", detail: "钱、看病和法律上的大事，自己拿主意。")
+                NoticePoint(symbol: "phone", title: "难受的时候，打个电话", detail: "心理援助热线 \(HelpLine.mentalHealth.number)，反诈专线 \(HelpLine.antiFraud.number)。")
             }
         }
     }

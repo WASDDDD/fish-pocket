@@ -233,15 +233,15 @@ private struct AdvancedSettingsPage: View {
                     NavigationLink("配置文件") { ConfigDocumentView() }
                 }
                 NavigationLink("引擎日志") { EngineLogView(file: engine.logFile) }
-                Button("网页版") { showWeb = true }
+                Button("DeepSeek 官方网页") { showWeb = true }
             } footer: {
-                Text("网页版用于只有网页界面的插件，设置与这里共用同一份配置。")
+                Text("DeepSeek 官方网页用于只有网页界面的插件，设置与这里共用同一份配置。")
             }
         }
         .sheet(isPresented: $showCordis) { CordisPanelView(currentSession: nil) }
         .navigationTitle("高级")
         .navigationBarTitleDisplayMode(.inline)
-        .fullScreenCover(isPresented: $showWeb) { WebFallbackView().guardianLocked("未成年人模式下，打开网页版要监护人输入密码。") { showWeb = false } }
+        .fullScreenCover(isPresented: $showWeb) { WebFallbackView().guardianLocked("未成年人模式下，打开 DeepSeek 官方网页要监护人输入密码。") { showWeb = false } }
     }
 }
 
@@ -400,7 +400,7 @@ private struct AllSettingsPage: View {
                     }
                 }
             } footer: {
-                Text("这些设置和网页版、桌面版共用同一份配置。")
+                Text("这些设置和 DeepSeek 官方网页、桌面版共用同一份配置。")
             }
         }
         .navigationTitle("全部设置")
@@ -682,7 +682,7 @@ struct SupportLinksSection: View {
                 }
             }
             // 国际版 is a row of the 探索 tab elsewhere (see there).
-            if GlobalEditionOffer.shared.applies, let page = AppStoreApp.globalPage {
+            if GlobalEditionOffer.listed, let page = AppStoreApp.globalPage {
                 Link(destination: page) {
                     LabeledContent {
                         Image(systemName: "arrow.up.right").font(.caption).foregroundStyle(.tertiary)
