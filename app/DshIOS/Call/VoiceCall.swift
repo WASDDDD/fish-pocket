@@ -469,7 +469,7 @@ final class VoiceCall {
             Task { await stale.end(nil, dismissalPolicy: .immediate) }
         }
         do {
-            let attributes = CallActivityAttributes(title: title, avatar: drawAvatar(), aiBadge: Edition.isMainland)
+            let attributes = CallActivityAttributes(title: title, avatar: drawAvatar())
             activity = try Activity.request(attributes: attributes, content: ActivityContent(state: state, staleDate: nil))
             shownState = state
         } catch {

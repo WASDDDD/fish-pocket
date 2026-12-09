@@ -734,7 +734,7 @@ extension View {
 
 /// A minimized call: the face of the one on the line with the call's ring around it (vermilion
 /// while she speaks, ink while the user does) and the call's length. In the mainland edition an
-/// 「AI」 badge on the face says who is on the line, as the call's Dynamic Island does. A tap
+/// 「AI」 badge on the face says who is on the line. A tap
 /// brings the call back.
 struct CallBubble: View {
     let call: VoiceCall
