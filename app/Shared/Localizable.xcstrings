@@ -70,6 +70,7 @@
       }
     },
     "对话和文件留在这台设备上" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -103,7 +104,42 @@
         }
       }
     },
+    "对话和文件保存在这台设备上" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your chats and files are kept on this device"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus conversaciones y archivos se guardan en este dispositivo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "会話とファイルはこのデバイスに保存されます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "대화와 파일은 이 기기에 저장됩니다"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "對話和檔案儲存在這台裝置上"
+          }
+        }
+      }
+    },
     "会话、工作区文件、设置和模型服务的凭证只保存在你的设备上。App 里没有广告，也没有第三方统计和追踪。" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -133,6 +169,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "對話、工作區檔案、設定和模型服務的憑證只儲存在你的裝置上。App 裡沒有廣告，也沒有第三方分析和追蹤。"
+          }
+        }
+      }
+    },
+    "会话、工作区文件和设置都存在本机；日历、照片、位置等，只在你授权后读取。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sessions, workspace files and settings are stored on this device. Your calendar, photos, location and the like are read only after you allow it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las sesiones, los archivos del espacio de trabajo y los ajustes se guardan en este dispositivo; el calendario, las fotos, la ubicación y demás solo se leen cuando lo permites."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セッション、ワークスペースのファイル、設定はこのデバイスに保存されます。カレンダー、写真、位置情報などは、あなたが許可したときだけ読み取ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "세션, 워크스페이스 파일, 설정은 이 기기에 저장됩니다. 캘린더, 사진, 위치 등은 허용한 뒤에만 읽습니다."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "對話、工作區檔案和設定都存在本機；行事曆、照片、位置等，只在你授權後讀取。"
           }
         }
       }
@@ -172,6 +242,7 @@
       }
     },
     "你发出的消息和附件，以及智能体为回答你读取的文件和本机数据，会发给你选择的模型服务处理。" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -201,6 +272,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你傳送的訊息和附件，以及 AI 代理為回答你而讀取的檔案和本機資料，會傳給你選擇的模型服務處理。"
+          }
+        }
+      }
+    },
+    "你发出的消息和附件，以及智能体为回答你读取的文件和本机数据，会发给你选择的模型服务处理；用 Fish Pocket 账号时经 Fish Pocket 服务器转交。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The messages and attachments you send, along with the files and on-device data the agent reads to answer you, are sent to the model service you choose for processing; with a Fish Pocket account they pass through the Fish Pocket servers."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los mensajes y adjuntos que envías, junto con los archivos y los datos del dispositivo que el agente lee para responderte, se envían al servicio de modelos que elijas para procesarlos; con una cuenta de Fish Pocket, pasan por los servidores de Fish Pocket."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "送信したメッセージと添付ファイル、そしてエージェントが回答のために読み取ったファイルやデバイス上のデータは、選んだモデルサービスに送られて処理されます。Fish Pocket アカウントを使う場合は、Fish Pocket のサーバーを経由します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보낸 메시지와 첨부 파일, 그리고 에이전트가 답하기 위해 읽은 파일과 기기 데이터는 선택한 모델 서비스로 보내져 처리됩니다. Fish Pocket 계정을 쓸 때는 Fish Pocket 서버를 거칩니다."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你傳送的訊息和附件，以及 AI 代理為回答你而讀取的檔案和本機資料，會傳給你選擇的模型服務處理；使用 Fish Pocket 帳號時經 Fish Pocket 伺服器轉交。"
           }
         }
       }
@@ -276,6 +381,7 @@
       }
     },
     "本机数据由你授权" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -310,6 +416,7 @@
       }
     },
     "日历、照片、位置等，只在你授权后、智能体用到时读取，不另存一份。" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1296,6 +1403,7 @@
       }
     },
     "Fish Pocket Global，能用国外模型" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1325,6 +1433,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fish Pocket Global，能用國外模型"
+          }
+        }
+      }
+    },
+    "Fish Pocket Global，面向中国大陆以外的用户" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fish Pocket Global, for users outside mainland China"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fish Pocket Global, para usuarios fuera de China continental"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fish Pocket Global。中国本土以外のユーザー向け"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fish Pocket Global, 중국 본토 외 지역 사용자용"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fish Pocket Global，適用於中國大陸以外的使用者"
           }
         }
       }
@@ -15631,6 +15773,7 @@
       }
     },
     "不用 API Key，也不用别家的账号。一份积分，对话、生图、语音都能用。" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -15660,6 +15803,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "不用 API Key，也不用別家的帳號。一份積分，對話、生圖、語音都能用。"
+          }
+        }
+      }
+    },
+    "不用 API Key，也不用别家的账号。一个账号，对话、生图、语音都能用。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No API key, no other accounts. One account covers chat, image generation and voice."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin clave de API ni otras cuentas. Una sola cuenta sirve para chat, generación de imágenes y voz."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "API キーもほかのアカウントも不要。ひとつのアカウントで会話、画像生成、音声が使えます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "API 키도, 다른 계정도 필요 없어요. 계정 하나로 대화, 이미지 생성, 음성을 모두 쓸 수 있어요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不用 API Key，也不用別家的帳號。一個帳號，對話、生圖、語音都能用。"
           }
         }
       }
@@ -27770,6 +27947,7 @@
       }
     },
     "用 Fish Pocket 积分对话、生图和语音，要登录 Fish Pocket 账号并绑定手机号。这些内容经 Fish Pocket 服务器交给模型服务方处理，按法律要求，服务器保存你发出的消息文字、生图提示词和访问日志 6 个月。" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -152585,6 +152763,7 @@
       }
     },
     "Fish Pocket 账号要绑定手机号" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -156481,6 +156660,7 @@
       }
     },
     "按照国家有关规定，用 Fish Pocket 积分对话、生图和语音之前，需要先绑定一个中国大陆手机号。" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -156514,7 +156694,42 @@
         }
       }
     },
+    "按照国家有关规定，使用生成式人工智能服务需要绑定手机号。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As required by Chinese regulations, using generative AI services requires linking a phone number."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Según la normativa china, para usar servicios de IA generativa debes vincular un número de teléfono."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "中国の関連規定により、生成 AI サービスを利用するには電話番号の登録が必要です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "중국 관련 규정에 따라 생성형 AI 서비스를 이용하려면 전화번호를 등록해야 해요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "依照國家相關規定，使用生成式人工智慧服務需要綁定手機號碼。"
+          }
+        }
+      }
+    },
     "一个手机号只能绑定一个 Fish Pocket 账号。" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -156923,6 +157138,7 @@
       }
     },
     "绑定手机号后，才能用 Fish Pocket 积分对话、生图和语音。" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {

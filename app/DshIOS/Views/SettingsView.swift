@@ -682,7 +682,7 @@ struct SupportLinksSection: View {
                 }
             }
             // 国际版 is a row of the 探索 tab elsewhere (see there).
-            if GlobalEditionOffer.shared.applies, let page = AppStoreApp.globalPage {
+            if GlobalEditionOffer.listed, let page = AppStoreApp.globalPage {
                 Link(destination: page) {
                     LabeledContent {
                         Image(systemName: "arrow.up.right").font(.caption).foregroundStyle(.tertiary)
