@@ -6,16 +6,23 @@ import Foundation
 /// after its members again, each name asked about once.
 @main
 enum NameCheckTests {
-    /// The service stand-in: what it answers for each name, and every name it was asked about.
+    /// The service stand-in: what it answers for each text, every text it was asked about, and how
+    /// many calls. A call fails or has no account when any of its texts does.
+    enum Reply: Sendable { case ok, no, unavailable, failed }
     actor Service {
-        var answers: [String: NameCheck.Answer]
+        var answers: [String: Reply]
         private(set) var asked: [String] = []
-        init(_ answers: [String: NameCheck.Answer]) { self.answers = answers }
-        func ask(_ kind: NameCheck.Kind, _ name: String) -> NameCheck.Answer {
-            asked.append("\(kind.rawValue):\(name)")
-            return answers[name] ?? .usable(true)
+        private(set) var calls = 0
+        init(_ answers: [String: Reply]) { self.answers = answers }
+        func ask(_ items: [NameCheck.Item]) -> NameCheck.Answer {
+            calls += 1
+            asked += items.map { "\($0.kind.rawValue):\($0.text)" }
+            let replies = items.map { answers[$0.text] ?? .ok }
+            if replies.contains(.failed) { return .failed }
+            if replies.contains(.unavailable) { return .unavailable }
+            return .refused(Set(zip(items, replies).filter { $0.1 == .no }.map(\.0.kind)))
         }
-        func set(_ name: String, _ answer: NameCheck.Answer) { answers[name] = answer }
+        func set(_ text: String, _ reply: Reply) { answers[text] = reply }
     }
 
     final class Clock: @unchecked Sendable {
@@ -33,12 +40,12 @@ enum NameCheckTests {
         let file = folder.appending(path: "name-checks.json")
         let clock = Clock()
         let service = Service([
-            "坏名字": .usable(false),
+            "坏名字": .no,
             "没账号": .unavailable,
             "出错了": .failed,
         ])
         func checker() -> NameCheck {
-            NameCheck(file: file, now: { clock.now }) { kind, name in await service.ask(kind, name) }
+            NameCheck(file: file, now: { clock.now }) { items in await service.ask(items) }
         }
         let check = checker()
 
@@ -65,6 +72,16 @@ enum NameCheckTests {
         expect(await !check.usable("坏名字", kind: .botInstructions))
         expect(await service.asked.contains("bot_instructions:坏名字"))
         expect(NameCheck.Kind.bot.isName && NameCheck.Kind.group.isName && !NameCheck.Kind.groupNotice.isName)
+        expect(NameCheck.Kind.groupBrief.ofTeam && !NameCheck.Kind.sessionTitle.ofTeam && NameCheck.Kind.sessionTitle.isLabel)
+
+        // Texts saved together: one call; the answer names the kinds turned down, and each is kept.
+        let calls = await service.calls
+        let refused = await check.refused([(.bot, "研究员"), (.botRole, "坏名字"), (.botInstructions, "  "), (.botBrief, "整理新闻")])
+        expect(refused == [.botRole])
+        expect(await service.calls == calls + 1)
+        expect(await Array(service.asked.suffix(3)) == ["bot:研究员", "bot_role:坏名字", "bot_brief:整理新闻"])
+        expect(await check.refused([(.groupNotice, " "), (.schedulePrompt, "")]).isEmpty)
+        expect(await service.calls == calls + 1)
 
         // Kept on this device by a hash only, and read back by a new checker: what the service said
         // holds when it cannot be asked.
@@ -73,14 +90,16 @@ enum NameCheckTests {
         let offline = checker()
         await service.set("坏名字", .failed)
         await service.set("好名字", .unavailable)
+        // When the service cannot be asked, what it said before about each text holds.
+        expect(await offline.refused([(.bot, "研究员"), (.botRole, "坏名字")]) == [.botRole])
         expect(await !offline.usable("坏名字", kind: .group))
         expect(await offline.usable("好名字", kind: .bot))
-        await service.set("坏名字", .usable(false))
+        await service.set("坏名字", .no)
         // What it says now wins: a review switched on there holds at once.
         let reopened = checker()
-        await service.set("好名字", .usable(false))
+        await service.set("好名字", .no)
         expect(await !reopened.usable("好名字", kind: .bot))
-        await service.set("好名字", .usable(true))
+        await service.set("好名字", .ok)
         expect(await reopened.usable("好名字", kind: .bot))
 
         // In passing: a group with a name that cannot be used is to be renamed; one named after its
@@ -100,14 +119,14 @@ enum NameCheckTests {
 
         // A failed call in passing: the next names wait a while, then are asked.
         let pass = checker()
-        await service.set("新群名", .usable(false))
+        await service.set("新群名", .no)
         expect(await pass.groupsToRename([(id: "g5", name: "出错了", named: true)]).isEmpty)
         let paused = await service.asked.count
         expect(await pass.groupsToRename([(id: "g6", name: "新群名", named: true)]).isEmpty)
         expect(await service.asked.count == paused)
         // A name the user is saving is asked about all the same.
         expect(await !pass.usable("新群名", kind: .group))
-        await service.set("又一个", .usable(false))
+        await service.set("又一个", .no)
         clock.now = clock.now.addingTimeInterval(NameCheck.pause + 1)
         expect(await pass.groupsToRename([(id: "g7", name: "又一个", named: true)]) == ["g7"])
 
@@ -118,6 +137,6 @@ enum NameCheckTests {
         expect(await saved.groupsToRename([(id: "g8", name: "出错了", named: true)]).isEmpty)
         expect(await service.asked.count == afterSave)
 
-        print("let through, a plain no, asked on every save, kept by hash, groups to rename, waiting after a failure passed")
+        print("let through, a plain no, texts saved together in one call, asked on every save, kept by hash, groups to rename, waiting after a failure passed")
     }
 }

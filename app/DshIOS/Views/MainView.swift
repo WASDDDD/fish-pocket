@@ -141,7 +141,12 @@ struct MainView: View {
     /// Back to the page the app was last on, when it is still there; a link or a notification
     /// that opened the app has already picked its own.
     private func restorePlace() {
-        guard selection == nil, let kept = UserDefaults.standard.string(forKey: Self.placeKey) else { return }
+        guard selection == nil else { return }
+        // Nothing kept (a new install): the first tab, Bot.
+        guard let kept = UserDefaults.standard.string(forKey: Self.placeKey) else {
+            if usesTabs { openBots([]) }
+            return
+        }
         let parts = kept.split(separator: ":", maxSplits: 1).map(String.init)
         // An empty value (`-dsh.lastPlace ""`) is no place.
         guard let kind = parts.first else { return }
@@ -1180,18 +1185,19 @@ struct MainView: View {
     @available(iOS 18.0, *)
     private var tabLayout: some View {
         TabView(selection: $tab) {
-            Tab(value: HomeTab.sessions) {
-                Group { if sessionsSideBySide { sessionsSplit } else { sessionsStack } }.tabBarEdgeForNotices()
-            } label: {
-                tabLabel(Text(DrawerView.sessionsTitle), "fp.message", custom: true)
-            }
-            .badge(badges.waiting)
+            // Bot first, then 会话 (the user's order).
             Tab(value: HomeTab.bot) {
                 Group { if sessionsSideBySide { botSplit } else { botStack(openDrawer: nil) } }.tabBarEdgeForNotices()
             } label: {
                 tabLabel(Text(verbatim: "Bot"), "fp.bot", custom: true)
             }
             .badge(badges.botPending)
+            Tab(value: HomeTab.sessions) {
+                Group { if sessionsSideBySide { sessionsSplit } else { sessionsStack } }.tabBarEdgeForNotices()
+            } label: {
+                tabLabel(Text(DrawerView.sessionsTitle), "fp.message", custom: true)
+            }
+            .badge(badges.waiting)
             // 活动: what keeps the app running off screen, and why (BackgroundWork.swift).
             Tab(value: HomeTab.todo) {
                 NavigationStack { ActivityPage(asTab: true, open: openWork) }.tabBarEdgeForNotices()
@@ -1229,16 +1235,16 @@ struct MainView: View {
     /// the chat, as it is from iOS 18.
     private var phoneTabLayout: some View {
         TabView(selection: $tab) {
-            Group { if sessionsSideBySide { sessionsSplit } else { sessionsStack } }
-                .tabBarEdgeForNotices()
-                .tabItem { tabLabel(Text(DrawerView.sessionsTitle), "fp.message", custom: true) }
-                .tag(HomeTab.sessions)
-                .badge(badges.waiting)
             Group { if sessionsSideBySide { botSplit } else { botStack(openDrawer: nil) } }
                 .tabBarEdgeForNotices()
                 .tabItem { tabLabel(Text(verbatim: "Bot"), "fp.bot", custom: true) }
                 .tag(HomeTab.bot)
                 .badge(badges.botPending)
+            Group { if sessionsSideBySide { sessionsSplit } else { sessionsStack } }
+                .tabBarEdgeForNotices()
+                .tabItem { tabLabel(Text(DrawerView.sessionsTitle), "fp.message", custom: true) }
+                .tag(HomeTab.sessions)
+                .badge(badges.waiting)
             NavigationStack { ActivityPage(asTab: true, open: openWork) }
                 .tabBarEdgeForNotices()
                 .tabItem { tabLabel(Text(ActivityPage.title), activitySymbol, custom: true) }

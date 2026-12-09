@@ -66,9 +66,9 @@ struct RoomDetailView: View {
                     }
                     .groupedList()
                     .sheet(isPresented: $adding) { RoomAddMembersSheet(roomId: room.id) }
-                    .sheet(isPresented: $avatarOpen) { RoomAvatarSheet(roomId: room.id) }
+                    .sheet(isPresented: $avatarOpen) { RoomAvatarSheet(roomId: room.id).sheetNotices() }
                     .botSchedules(schedules, app: app)
-                    .sheet(isPresented: $draftingGoal) { GoalDraftSheet(roomId: room.id) }
+                    .sheet(isPresented: $draftingGoal) { GoalDraftSheet(roomId: room.id).sheetNotices() }
                     .alert("让群里的 Bot 都用完全权限？", isPresented: $confirmingFullAccess) {
                         Button("取消", role: .cancel) {}
                         Button("启用", role: .destructive) { Task { await team.update(room, ["permission": "danger-full-access"]) } }

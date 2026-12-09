@@ -7,11 +7,11 @@ import Foundation
 enum AvatarCheckTests {
     /// The service stand-in: what it answers for each picture, and every picture it was asked about.
     actor Service {
-        var answers: [String: NameCheck.Answer]
+        var answers: [String: AvatarCheck.Answer]
         private(set) var asked: [String] = []
-        init(_ answers: [String: NameCheck.Answer]) { self.answers = answers }
-        func set(_ picture: String, _ answer: NameCheck.Answer) { answers[picture] = answer }
-        func ask(_ kind: AvatarCheck.Kind, _ picture: String) -> NameCheck.Answer {
+        init(_ answers: [String: AvatarCheck.Answer]) { self.answers = answers }
+        func set(_ picture: String, _ answer: AvatarCheck.Answer) { answers[picture] = answer }
+        func ask(_ kind: AvatarCheck.Kind, _ picture: String) -> AvatarCheck.Answer {
             asked.append("\(kind.rawValue):\(picture)")
             return answers[picture] ?? .usable(true)
         }

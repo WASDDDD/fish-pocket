@@ -467,6 +467,7 @@ struct ConversationView: View {
                 .presentationCornerRadius(36)
                 // A pull over the terminal is meant for its scrollback; ✕ closes the sheet.
                 .interactiveDismissDisabled(workbenchTab == .terminal)
+                .sheetNotices()
         }
         .fullScreenCover(isPresented: Binding(get: { fullBrowser != nil }, set: { if !$0 { fullBrowser = nil } })) {
             if let fullBrowser {
@@ -512,7 +513,7 @@ struct ConversationView: View {
         }
         .task(id: app.questionRequests[sessionId]?.map(\.eventId)) { model.syncQuestionWaits() }
         .cardSheet(item: interactionBinding(model), isCard: \.isCard) { sheet(for: $0, model) }
-        .sheet(isPresented: $showNewWorkspace) { NewWorkspaceView() }
+        .sheet(isPresented: $showNewWorkspace) { NewWorkspaceView().sheetNotices() }
         .sheet(isPresented: $showDeepSeekImport) { DeepSeekImportSheet(workspaceId: app.workspace(of: sessionId)?.id) }
         .sheet(item: $headerSheet) { sheet in
             Group {

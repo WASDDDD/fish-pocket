@@ -70,33 +70,36 @@ test('signed out: refused before anything is asked', async () => {
   await run('update_bot', { model: 'other/model' }, { key: undefined, fetcher });
 });
 
-test('signed in: a text the service turns down stops the call and is named', async () => {
-  const { fetcher, calls } = service({ '/v1/texts/check': { ok: false } });
+test('signed in: the name and the texts go in one call, and a text turned down stops it and is named', async () => {
+  const { fetcher, calls } = service({ '/v1/texts/check': { ok: false, refused: ['bot_instructions'] } });
   await assert.rejects(run('update_bot', { instructions: '坏说明' }, { fetcher }), { message: textRefusal('bot_instructions') });
-  assert.deepEqual(calls.map((c) => [c.where, c.body]), [['/v1/texts/check', { kind: 'bot_instructions', text: '坏说明' }]]);
+  assert.deepEqual(calls.map((c) => [c.where, c.body]), [['/v1/texts/check', { items: [{ kind: 'bot_instructions', text: '坏说明' }] }]]);
   assert.equal(calls[0].headers.authorization, `Bearer ${KEY}`);
-  await assert.rejects(run('create_group', { members: ['A'], notice: '坏公告' }, { fetcher }), { message: textRefusal('group_notice') });
+  // An older service answers a plain no for the whole call.
+  const older = service({ '/v1/texts/check': { ok: false } });
+  await assert.rejects(run('create_group', { members: ['A'], notice: '坏公告' }, { fetcher: older.fetcher }), { message: textRefusal('group_notice') });
 
-  // Only the one turned down: the name and the other texts pass.
-  const one = service({ '/v1/texts/check': { ok: true } });
-  const picky = async (url, init) => (JSON.parse(init.body).kind === 'bot_brief' ? Response.json({ ok: false }) : one.fetcher(url, init));
-  await assert.rejects(run('create_bot', { name: '小测', role: '研究员', instructions: '查资料', brief: '坏的第一件事' }, { fetcher: picky }), { message: textRefusal('bot_brief') });
-  assert.deepEqual(one.calls.map((c) => c.body.kind), ['bot', 'bot_role', 'bot_instructions']);
+  // Only the one turned down: the name and the other texts pass, all asked at once.
+  const picky = service({ '/v1/texts/check': { ok: false, refused: ['bot_brief'] } });
+  await assert.rejects(run('create_bot', { name: '小测', role: '研究员', instructions: '查资料', brief: '坏的第一件事' }, { fetcher: picky.fetcher }), { message: textRefusal('bot_brief') });
+  assert.equal(picky.calls.length, 1, 'one call for the name and every text');
+  assert.deepEqual(picky.calls[0].body.items.map((item) => item.kind), ['bot', 'bot_role', 'bot_instructions', 'bot_brief']);
 });
 
 test('signed in: a name the service turns down stops the call', async () => {
-  const { fetcher, calls } = service({ '/v1/names/check': { ok: false } });
-  await assert.rejects(run('create_bot', { name: '坏名字' }, { fetcher }), { message: nameRefusal('坏名字') });
-  assert.deepEqual(calls[0].body, { kind: 'bot', name: '坏名字' });
+  const { fetcher, calls } = service({ '/v1/texts/check': { ok: false, refused: ['bot', 'bot_role'] } });
+  await assert.rejects(run('create_bot', { name: '坏名字', role: '坏角色' }, { fetcher }), { message: nameRefusal('坏名字') });
+  assert.deepEqual(calls[0].body, { items: [{ kind: 'bot', text: '坏名字' }, { kind: 'bot_role', text: '坏角色' }] });
   assert.equal(calls[0].headers.authorization, `Bearer ${KEY}`);
   assert.equal(calls[0].headers['x-client-bundle'], 'com.wsw.dsh-ios');
-  await assert.rejects(run('update_group', { name: '坏名字' }, { fetcher }), { message: nameRefusal('坏名字') });
-  assert.deepEqual(calls[1].body, { kind: 'group', name: '坏名字' });
+  const older = service({ '/v1/texts/check': { ok: false } });
+  await assert.rejects(run('update_group', { name: '坏名字' }, { fetcher: older.fetcher }), { message: nameRefusal('坏名字') });
+  assert.deepEqual(older.calls[0].body, { items: [{ kind: 'group', text: '坏名字' }] });
 });
 
 test('anything but a plain no lets the call through', async () => {
-  for (const answer of [{ ok: true }, {}, 503, 401, new Error('offline')]) {
-    const { fetcher } = service({ '/v1/names/check': answer, '/v1/avatars/check': answer });
+  for (const answer of [{ ok: true }, { ok: true, refused: [] }, {}, 503, 401, 400, new Error('offline')]) {
+    const { fetcher } = service({ '/v1/texts/check': answer, '/v1/avatars/check': answer });
     await run('create_bot', { name: '小测', avatar: `data:image/png;base64,${PNG.toString('base64')}` }, { fetcher });
   }
   const { fetcher, calls } = service();
@@ -220,7 +223,7 @@ test('through DSH\'s tool pipeline, a refused create_bot never runs and the mode
   key = KEY;
   const original = globalThis.fetch;
   try {
-    globalThis.fetch = service({ '/v1/names/check': { ok: false } }).fetcher;
+    globalThis.fetch = service({ '/v1/texts/check': { ok: false, refused: ['bot'] } }).fetcher;
     const turnedDown = await call({ name: '坏名字' });
     assert.equal(turnedDown.isError, true);
     assert.match(JSON.stringify(turnedDown.content), /did not pass Fish Pocket/);

@@ -2,20 +2,20 @@ import SwiftUI
 import UIKit
 
 /// What the mainland edition does only with a Fish Pocket account: reporting what the AI made, and
-/// naming a Bot or a group, writing its other texts or giving one a photo (all checked by the Fish
-/// Pocket service first).
+/// saving what the user writes outside chat or a photo for a Bot or a group (all checked by the Fish
+/// Pocket service first, `NameCheck`, `AvatarCheck`).
 /// Signed out, a card says why, and 登录 opens the Fish Pocket page over whatever is on screen; it
 /// closes by itself once the account is in (and its number bound, when the service asks for one).
 @MainActor
 enum FishPocketGate {
     enum Reason {
-        case report, name, text, avatar
+        case report, name, text, content, avatar
 
         var title: String {
             switch self {
             case .report: String(localized: "登录后才能举报")
             case .name: String(localized: "登录后才能保存名字")
-            case .text: String(localized: "登录后才能保存")
+            case .text, .content: String(localized: "登录后才能保存")
             case .avatar: String(localized: "登录后才能使用照片")
             }
         }
@@ -25,6 +25,7 @@ enum FishPocketGate {
             case .report: String(localized: "举报需要登录 Fish Pocket 账号，方便我们核实情况，并把处理结果告诉你。")
             case .name: String(localized: "Bot 和群聊的名字要先经过 Fish Pocket 的内容审核，需要登录 Fish Pocket 账号。")
             case .text: String(localized: "Bot 和群聊的资料要先经过 Fish Pocket 的内容审核，需要登录 Fish Pocket 账号。")
+            case .content: String(localized: "你填写的内容要先经过 Fish Pocket 的内容审核，需要登录 Fish Pocket 账号。")
             case .avatar: String(localized: "照片头像要先经过 Fish Pocket 的内容审核，需要登录 Fish Pocket 账号。")
             }
         }
@@ -70,15 +71,35 @@ enum FishPocketGate {
 
 extension NameCheck.Kind {
     /// Why saving a text of this kind asks for the account.
-    @MainActor var gate: FishPocketGate.Reason { isName ? .name : .text }
+    @MainActor var gate: FishPocketGate.Reason { isName ? .name : ofTeam ? .text : .content }
 
-    /// What is said under a text of this kind the service turned down.
-    var refusal: LocalizedStringKey {
-        switch self {
-        case .group, .bot: "这个名字不能用，换一个吧"
-        case .botRole: "这个角色不能用，换一个吧"
-        case .botInstructions, .botBrief, .groupNotice: "这段文字不能用，改一下吧"
-        }
+    /// What is said of a text of this kind the service turned down, under it or in a toast.
+    var refusalText: String {
+        if isLabel { return String(localized: "这个名字不能用，换一个吧") }
+        if self == .botRole { return String(localized: "这个角色不能用，换一个吧") }
+        return String(localized: "这段文字不能用，改一下吧")
+    }
+}
+
+extension NameCheck {
+    /// Before saving texts the user wrote (mainland edition): signed in first, then all of them asked
+    /// about in one call. nil: the user did not sign in, and nothing is saved; otherwise the kinds
+    /// turned down (empty: save). Empty texts are not asked about, nor signed in for.
+    @MainActor static func review(_ texts: [(kind: Kind, text: String)], app: AppModel) async -> Set<Kind>? {
+        let texts = texts.filter { !clean($0.text).isEmpty }
+        guard let first = texts.first else { return [] }
+        let reason: FishPocketGate.Reason = texts.count == 1 ? first.kind.gate : texts.contains { $0.kind.ofTeam } ? .text : .content
+        guard await FishPocketGate.signedIn(app, for: reason) else { return nil }
+        return await shared.refused(texts)
+    }
+
+    /// The same, for a save with no place under the field to say why: a toast says it. False: do not save.
+    @MainActor static func approve(_ texts: [(kind: Kind, text: String)], app: AppModel) async -> Bool {
+        guard let refused = await review(texts, app: app) else { return false }
+        guard let kind = texts.map(\.kind).first(where: refused.contains) else { return true }
+        Haptics.warning()
+        app.showToast(kind.refusalText, tone: .warning)
+        return false
     }
 }
 

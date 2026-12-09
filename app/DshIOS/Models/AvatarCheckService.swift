@@ -10,7 +10,7 @@ extension AvatarCheck {
         do {
             let body: JSON = ["kind": .string(kind.rawValue), "image": .string(image)]
             let reply = try await FishPocketHTTP(base: base).send("POST", "v1/avatars/check", body: body, bearer: key, timeout: 3)
-            return reply["ok"].bool.map(NameCheck.Answer.usable) ?? .failed
+            return reply["ok"].bool.map(AvatarCheck.Answer.usable) ?? .failed
         } catch {
             return .failed
         }

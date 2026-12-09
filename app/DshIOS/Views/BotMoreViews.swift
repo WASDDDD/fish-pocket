@@ -495,6 +495,8 @@ struct GoalDraftSheet: View {
     let roomId: String
     @State private var text = ""
     @State private var saving = false
+    /// The service said the goal cannot be used (`NameCheck`).
+    @State private var refused = false
 
     var body: some View {
         NavigationStack {
@@ -502,16 +504,27 @@ struct GoalDraftSheet: View {
                 Section {
                     TextField("这个群要达成什么？", text: $text, axis: .vertical).lineLimit(4...)
                 } footer: {
-                    Text("群主会先问你几个关键问题，确认后拆成阶段，分给成员去做。")
+                    VStack(alignment: .leading, spacing: 4) {
+                        if refused { Text(NameCheck.Kind.groupGoal.refusalText).foregroundStyle(Palette.removed) }
+                        Text("群主会先问你几个关键问题，确认后拆成阶段，分给成员去做。")
+                    }
                 }
             }
             .navigationTitle("设定目标")
             .navigationBarTitleDisplayMode(.inline)
+            .onChange(of: text) { refused = false }
             .saveToolbar(canSave: !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && text.count <= 2000, saving: saving, cancel: { dismiss() }) {
                 saving = true
                 Task {
+                    defer { saving = false }
+                    // Checked first, signed in first (mainland edition).
+                    guard let turnedDown = await NameCheck.review([(.groupGoal, text)], app: app) else { return }
+                    guard turnedDown.isEmpty else {
+                        refused = true
+                        Haptics.warning()
+                        return
+                    }
                     if await app.botTeam.run("goal-draft", ["roomId": .string(roomId), "text": .string(text)]) { dismiss() }
-                    saving = false
                 }
             }
         }

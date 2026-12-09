@@ -84,6 +84,8 @@ struct NewWorkspaceView: View {
     private func createFolder() async {
         guard let parent = listing?.path else { return }
         let name = folderName.trimmingCharacters(in: .whitespaces)
+        // The folder becomes a workspace's name: checked first, signed in first (mainland edition).
+        guard await NameCheck.approve([(.workspaceName, name)], app: app) else { return }
         do {
             let created = try await app.client.call("directoryPicker/createDirectory", ["path": .string(parent), "name": .string(name)])
             Haptics.success()

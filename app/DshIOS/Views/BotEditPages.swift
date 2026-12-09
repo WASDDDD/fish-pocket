@@ -42,7 +42,7 @@ struct BotTextPage: View {
                 VStack(alignment: .leading, spacing: 4) {
                     if let note { Text(note) }
                     if let limit, over { Text("最多 \(limit) 个字").foregroundStyle(Palette.removed) }
-                    if refused, let checked { Text(checked.refusal).foregroundStyle(Palette.removed) }
+                    if refused, let checked { Text(checked.refusalText).foregroundStyle(Palette.removed) }
                 }
             }
         }
@@ -61,15 +61,17 @@ struct BotTextPage: View {
         saving = true
         Task {
             // A text of its own is checked, signed in first (mainland edition); cleared is not.
-            if let checked, !trimmed.isEmpty, await !FishPocketGate.signedIn(app, for: checked.gate) {
-                saving = false
-                return
-            }
-            if let checked, await !NameCheck.shared.usable(trimmed, kind: checked) {
-                saving = false
-                refused = true
-                Haptics.warning()
-                return
+            if let checked {
+                guard let turnedDown = await NameCheck.review([(checked, trimmed)], app: app) else {
+                    saving = false
+                    return
+                }
+                if !turnedDown.isEmpty {
+                    saving = false
+                    refused = true
+                    Haptics.warning()
+                    return
+                }
             }
             let done = await save(trimmed)
             saving = false

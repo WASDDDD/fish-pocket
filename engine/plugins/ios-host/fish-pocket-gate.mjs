@@ -10,10 +10,11 @@
 //   members again, needs nothing.
 // - Signed out (the engine has no runtime key): refused, and the model is told to ask the user to
 //   sign in first.
-// - Signed in: the name, then the texts, then the photo, go to the Fish Pocket service with the
-//   runtime key (`POST /v1/names/check`, `POST /v1/texts/check`, `POST /v1/avatars/check`). Only a
-//   plain `{ok: false}` stops the call; an error, any other answer or none within a few seconds lets
-//   it through, as in the app.
+// - Signed in: the name and the texts go to the Fish Pocket service together, in one call
+//   (`POST /v1/texts/check` with `{items}`, as the app saves them: the service is paid per call),
+//   then the photo (`POST /v1/avatars/check`), with the runtime key. Only a plain `{ok: false}`
+//   stops the call; an error, any other answer or none within a few seconds lets it through, as in
+//   the app.
 // - The other edition, and a build without the service (no FISH_POCKET_API_URL), are not held up.
 //
 // The app names its edition in FISH_POCKET_EDITION (`cn`, `global`); a build that names none is the
@@ -82,6 +83,11 @@ export function gatedPart(toolName, args) {
 
 /** `{ok: false}` and nothing else: no. Anything else, an error or no answer in time: yes. */
 async function allowed(fetcher, url, key, bundle, body) {
+  return (await answer(fetcher, url, key, bundle, body))?.ok !== false;
+}
+
+/** The service's answer, or undefined for an error or no answer in time. */
+async function answer(fetcher, url, key, bundle, body) {
   try {
     const response = await fetcher(url, {
       method: 'POST',
@@ -94,12 +100,22 @@ async function allowed(fetcher, url, key, bundle, body) {
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(CHECK_TIMEOUT_MS),
     });
-    if (!response.ok) return true;
-    const answer = await response.json();
-    return answer?.ok !== false;
+    if (!response.ok) return undefined;
+    const reply = await response.json();
+    return reply && typeof reply === 'object' ? reply : undefined;
   } catch {
-    return true;
+    return undefined;
   }
+}
+
+/**
+ * The kinds the service turned down, of the name and texts asked together. `refused` names them;
+ * a plain `{ok: false}` without it (an older service) turns down every one.
+ */
+export function refusedKinds(reply, items) {
+  if (reply?.ok !== false && !Array.isArray(reply?.refused)) return [];
+  if (Array.isArray(reply.refused)) return items.map((item) => item.kind).filter((kind) => reply.refused.includes(kind));
+  return items.map((item) => item.kind);
 }
 
 const isJpeg = (bytes) => bytes.length > 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
@@ -164,13 +180,12 @@ export async function check({ toolName, args, key, origin, bundle, fetcher = fet
   if (part === undefined) return;
   if (!key) throw new Error(SIGN_IN_REFUSAL);
   const base = `${origin.replace(/\/+$/, '')}/v1`;
-  if (part.name !== '' && !(await allowed(fetcher, `${base}/names/check`, key, bundle, { kind: part.kind, name: part.name }))) {
-    throw new Error(nameRefusal(part.name));
+  const items = [...(part.name === '' ? [] : [{ kind: part.kind, text: part.name }]), ...part.texts];
+  if (items.length > 0) {
+    const refused = refusedKinds(await answer(fetcher, `${base}/texts/check`, key, bundle, { items }), items);
+    if (refused.includes(part.kind)) throw new Error(nameRefusal(part.name));
+    if (refused.length > 0) throw new Error(textRefusal(refused[0]));
   }
-  const turnedDown = await Promise.all(part.texts.map(async (item) =>
-    ((await allowed(fetcher, `${base}/texts/check`, key, bundle, item)) ? undefined : item.kind)));
-  const refused = turnedDown.find((kind) => kind !== undefined);
-  if (refused !== undefined) throw new Error(textRefusal(refused));
   if (part.photo === '') return;
   const bytes = await photoBytes(part.photo, baseDir);
   if (bytes === undefined) return;

@@ -1,14 +1,17 @@
 import CryptoKit
 import Foundation
 
-/// Whether a text for a group or a Bot can be used, as the Fish Pocket service says: a name
-/// (`POST /v1/names/check` with `{kind, name}`), or another text the user writes for one, its role,
-/// instructions, first brief or a group's notice (`POST /v1/texts/check` with `{kind, text}`), both
-/// answered `200 {ok}`. Only the mainland edition asks.
+/// Whether texts the user writes can be used, as the Fish Pocket service says: the name of a group or
+/// a Bot, the other texts of one (its role, instructions, first brief; a group's notice, first
+/// message and goal), and the other things the user writes outside chat (an automation's name and
+/// task, a capability, the voice message rule, the names given to a session, a workspace, a
+/// terminal, a desk pet, a custom voice, a connector). The texts of one save are asked about in one
+/// call, `POST /v1/texts/check` with `{items: [{kind, text}]}`, answered `200 {ok, refused: [kind]}`:
+/// the service's review bills by the call. Only the mainland edition asks.
 ///
-/// Only a plain `{ok: false}` stops a text. Anything else lets it through: no Fish Pocket account,
-/// a service that does not know the call, an error, no answer within a few seconds. Nobody is held
-/// up by it.
+/// Only a plain refusal stops a text. Anything else lets it through: no Fish Pocket account, a
+/// service that does not know the call, an error, no answer within a few seconds. Nobody is held up
+/// by it.
 ///
 /// A text being saved is asked about every time: the service keeps its verdicts, so asking again
 /// costs it nothing, and a review switched on or a rule changed there holds at once. The answers
@@ -17,26 +20,56 @@ import Foundation
 /// asked. After a call that failed, saving or in passing, the checks made in passing wait a while
 /// before asking again.
 actor NameCheck {
-    enum Kind: String, Sendable {
+    enum Kind: String, Sendable, CaseIterable {
         /// Names.
         case group, bot
-        /// The other texts: a Bot's role, its instructions, the brief a new Bot starts from, a group's notice.
-        case botRole = "bot_role", botInstructions = "bot_instructions", botBrief = "bot_brief", groupNotice = "group_notice"
+        /// A Bot's role, its instructions, the brief a new Bot starts from.
+        case botRole = "bot_role", botInstructions = "bot_instructions", botBrief = "bot_brief"
+        /// A group's notice, the first message of a new group, its goal.
+        case groupNotice = "group_notice", groupBrief = "group_brief", groupGoal = "group_goal"
+        /// An automation task's name and what it does.
+        case scheduleTitle = "schedule_title", schedulePrompt = "schedule_prompt"
+        /// A capability's description and skill; the rule for when to send voice messages.
+        case capability, voiceRule = "voice_rule"
+        /// Names the user gives: a session, a workspace, a terminal, a desk pet, a custom voice, a connector.
+        case sessionTitle = "session_title", workspaceName = "workspace_name", terminalName = "terminal_name"
+        case petName = "pet_name", voiceName = "voice_name", connectorName = "connector_name"
 
         var isName: Bool { self == .group || self == .bot }
+
+        /// Something of a Bot or a group.
+        var ofTeam: Bool {
+            switch self {
+            case .group, .bot, .botRole, .botInstructions, .botBrief, .groupNotice, .groupBrief, .groupGoal: true
+            default: false
+            }
+        }
+
+        /// A name or a title, rather than a text.
+        var isLabel: Bool {
+            switch self {
+            case .group, .bot, .scheduleTitle, .sessionTitle, .workspaceName, .terminalName, .petName, .voiceName, .connectorName: true
+            default: false
+            }
+        }
+    }
+
+    struct Item: Sendable, Equatable {
+        var kind: Kind
+        var text: String
     }
 
     /// What asking the service came to.
     enum Answer: Sendable, Equatable {
-        /// The service answered: whether the name can be used.
-        case usable(Bool)
+        /// The service answered: the kinds it turned down (none: all of them can be used).
+        case refused(Set<Kind>)
         /// Nothing to ask: no account here, or not this edition.
         case unavailable
         /// The call failed or answered something else.
         case failed
     }
 
-    typealias Ask = @Sendable (Kind, String) async -> Answer
+    typealias Ask = @Sendable ([Item]) async -> Answer
 
     /// How long the checks in passing wait after a call that failed.
     static let pause: TimeInterval = 30 * 60
@@ -57,32 +90,30 @@ actor NameCheck {
 
     /// Before saving a text the user typed: false only when the service says it cannot be used, or
     /// cannot be asked now and said so before.
-    func usable(_ name: String, kind: Kind) async -> Bool {
-        let name = Self.clean(name)
-        guard !name.isEmpty else { return true }
-        let key = Self.key(name, kind: kind)
-        switch await ask(kind, name) {
-        case .usable(let usable):
-            remember(key, usable)
-            return usable
+    func usable(_ text: String, kind: Kind) async -> Bool {
+        await refused([(kind, text)]).isEmpty
+    }
+
+    /// Before saving texts together: the kinds the service turns down, all asked about in one call.
+    /// Empty texts are not asked about.
+    func refused(_ texts: [(kind: Kind, text: String)]) async -> Set<Kind> {
+        let items = texts.map { Item(kind: $0.kind, text: Self.clean($0.text)) }.filter { !$0.text.isEmpty }
+        guard !items.isEmpty else { return [] }
+        switch await ask(items) {
+        case .refused(let kinds):
+            remember(items.map { (Self.key($0.text, kind: $0.kind), !kinds.contains($0.kind)) })
+            return kinds.intersection(items.map(\.kind))
         case .unavailable:
-            return known[key] ?? true
+            return keptRefusals(items)
         case .failed:
             quietUntil = now().addingTimeInterval(Self.pause)
-            return known[key] ?? true
+            return keptRefusals(items)
         }
     }
 
-    /// Before saving several texts together: the kinds the service turns down, asked about at once.
-    func refused(_ texts: [(kind: Kind, text: String)]) async -> Set<Kind> {
-        await withTaskGroup(of: Kind?.self) { group in
-            for item in texts {
-                group.addTask { await self.usable(item.text, kind: item.kind) ? nil : item.kind }
-            }
-            var refused: Set<Kind> = []
-            for await kind in group { if let kind { refused.insert(kind) } }
-            return refused
-        }
+    /// When the service cannot be asked: those it turned down before.
+    private func keptRefusals(_ items: [Item]) -> Set<Kind> {
+        Set(items.filter { known[Self.key($0.text, kind: $0.kind)] == false }.map(\.kind))
     }
 
     /// In passing: what is known about a name, asking once if nothing is. nil: not known, and
@@ -93,9 +124,10 @@ actor NameCheck {
         let key = Self.key(name, kind: kind)
         if let known = known[key] { return known }
         if let quietUntil, now() < quietUntil { return nil }
-        switch await ask(kind, name) {
-        case .usable(let usable):
-            remember(key, usable)
+        switch await ask([Item(kind: kind, text: name)]) {
+        case .refused(let kinds):
+            let usable = !kinds.contains(kind)
+            remember([(key, usable)])
             return usable
         case .unavailable:
             return nil
@@ -121,8 +153,8 @@ actor NameCheck {
         var known: [String: Bool]
     }
 
-    private func remember(_ key: String, _ usable: Bool) {
-        known[key] = usable
+    private func remember(_ answers: [(key: String, usable: Bool)]) {
+        for answer in answers { known[answer.key] = answer.usable }
         guard let file, let data = try? JSONEncoder().encode(Stored(known: known)) else { return }
         try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
         try? data.write(to: file, options: .atomic)

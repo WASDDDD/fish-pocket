@@ -112,7 +112,7 @@ struct DrawerView: View {
         } message: {
             Text("文件夹和会话都会保留，会话移到「未分组」。")
         }
-        .sheet(isPresented: $showNewWorkspace) { NewWorkspaceView() }
+        .sheet(isPresented: $showNewWorkspace) { NewWorkspaceView().sheetNotices() }
         .sheet(isPresented: $showDeskPet) {
             SheetStack {
                 DeskPetSettingsPage(onCreate: { showDeskPet = false }, onRevise: { origin in

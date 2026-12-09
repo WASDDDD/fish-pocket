@@ -184,7 +184,7 @@ struct BotConnectorsPage: View {
         .navigationTitle("连接器")
         .navigationBarTitleDisplayMode(.inline)
         .searchable(text: $query, prompt: "搜索服务")
-        .sheet(isPresented: $adding) { CustomConnectorSheet() }
+        .sheet(isPresented: $adding) { CustomConnectorSheet().sheetNotices() }
         .task { await team.refreshState() }
     }
 
@@ -510,6 +510,11 @@ private struct CustomConnectorSheet: View {
             .saveToolbar(canSave: !name.trimmingCharacters(in: .whitespaces).isEmpty && url.hasPrefix("http"), saving: saving, cancel: { dismiss() }) {
                 saving = true
                 Task {
+                    // Its name is checked first, signed in first (mainland edition).
+                    guard await NameCheck.approve([(.connectorName, name)], app: app) else {
+                        saving = false
+                        return
+                    }
                     var fields: [String: JSON] = [:]
                     for line in headers.split(separator: "\n") {
                         guard let colon = line.firstIndex(of: ":") else { continue }

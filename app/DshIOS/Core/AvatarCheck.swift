@@ -14,7 +14,17 @@ import Foundation
 actor AvatarCheck {
     enum Kind: String, Sendable { case bot, group }
 
-    typealias Ask = @Sendable (Kind, String) async -> NameCheck.Answer
+    /// What asking the service came to.
+    enum Answer: Sendable, Equatable {
+        /// The service answered: whether the picture can be used.
+        case usable(Bool)
+        /// Nothing to ask: no account here, or not this edition.
+        case unavailable
+        /// The call failed or answered something else.
+        case failed
+    }
+
+    typealias Ask = @Sendable (Kind, String) async -> Answer
 
     private let ask: Ask
     private let file: URL?

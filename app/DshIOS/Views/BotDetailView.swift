@@ -36,7 +36,7 @@ struct BotDetailView: View {
                         profile(bot)
                     }
                     .groupedList()
-                    .sheet(isPresented: $appearanceOpen) { BotAppearanceSheet(botId: bot.id) }
+                    .sheet(isPresented: $appearanceOpen) { BotAppearanceSheet(botId: bot.id).sheetNotices() }
                     .sheet(item: $exchange) { BotExchangeSheet(pair: $0) }
                     .permanentDeleteConfirmation(
                         isPresented: $confirmingDelete, title: Text("删除\(bot.name)？"),

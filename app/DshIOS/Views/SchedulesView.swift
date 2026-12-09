@@ -542,7 +542,12 @@ struct ScheduleDetailView: View {
     private func save() async {
         guard let task, let current = shown, let stored else { return }
         if ScheduleRule.draftError(current, unit: unit) != nil { failure = .local; Haptics.warning(); return }
+        // A changed name or task is checked first, signed in first (mainland edition), in one call.
+        var texts: [(kind: NameCheck.Kind, text: String)] = []
+        if current.title.trimmed != stored.title { texts.append((.scheduleTitle, current.title)) }
+        if current.prompt.trimmed != stored.prompt { texts.append((.schedulePrompt, current.prompt)) }
         pending = true
+        guard await NameCheck.approve(texts, app: app) else { pending = false; return }
         failure = nil
         var patch = ScheduleRule.contentChange(current, stored)
         if current.timingKey != stored.timingKey { patch["timing"] = ScheduleRule.change(current.draft, current.kind, current.weekdays) }
