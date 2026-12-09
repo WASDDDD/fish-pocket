@@ -21,7 +21,6 @@ import { installImageGenNotes } from './image-gen-notes.mjs';
 import { installBotCare } from './bot-care.mjs';
 import { watchStartup } from './startup.mjs';
 import { installSessionModel } from './session-model.mjs';
-import { installFishPocketGate } from './fish-pocket-gate.mjs';
 
 /**
  * Debounced restart request: waits `settleMs` so the change's RPC answer
@@ -89,8 +88,6 @@ export default class IosHost {
     ctx.inject(['systemPrompt'], (promptCtx) => installBotCare(promptCtx));
     // A Mini App's model for its own conversations, without changing the default (session-model.mjs).
     ctx.inject(['connection'], (routeCtx) => installSessionModel(routeCtx));
-    // Mainland edition: DS Bot's tools save a Bot's or a group's name and photo only as the app's screens do (fish-pocket-gate.mjs).
-    ctx.inject(['tools'], (toolsCtx) => installFishPocketGate(toolsCtx));
     ctx.effect(() => {
       const manager = ctx.pluginManager;
       const change = manager.change;
