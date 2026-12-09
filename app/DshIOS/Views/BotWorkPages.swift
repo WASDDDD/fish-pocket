@@ -261,7 +261,7 @@ struct RoomAvatarSheet: View {
                             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 5), spacing: 10) {
                                 ForEach(library, id: \.["id"]) { item in
                                     if let url = item["image"].string, let image = BotPicture.image(url) {
-                                        Button { save(room, avatar: ["image": .string(url)]) } label: {
+                                        Button { usePhoto(room, url) } label: {
                                             Image(uiImage: image).resizable().scaledToFill()
                                                 .frame(width: 52, height: 52).clipShape(Circle())
                                                 .overlay(Circle().stroke(Palette.ink, lineWidth: room.avatarImage == url ? 2.5 : 0).padding(-3))
@@ -288,6 +288,8 @@ struct RoomAvatarSheet: View {
                             app.showToast(String(localized: "这张照片读不出来"), tone: .warning)
                             return
                         }
+                        // Signed in and checked first (mainland edition): a photo turned down is not kept.
+                        guard await AvatarCheck.approve(url, kind: .group, app: app) else { return }
                         // Kept in the library too, as a Bot's photo is.
                         _ = try? await team.call("avatar-import", ["items": [["name": "photo", "image": .string(url)]]])
                         save(room, avatar: ["image": .string(url)])
@@ -302,6 +304,14 @@ struct RoomAvatarSheet: View {
 
     private func loadLibrary() async {
         if let value = try? await app.botTeam.call("avatar-library", ["limit": 48]) { library = value["items"].array }
+    }
+
+    /// A photo from the library: signed in and checked first, as a new one is.
+    private func usePhoto(_ room: RoomInfo, _ url: String) {
+        Task {
+            guard await AvatarCheck.approve(url, kind: .group, app: app) else { return }
+            save(room, avatar: ["image": .string(url)])
+        }
     }
 
     private func save(_ room: RoomInfo, avatar: JSON) {

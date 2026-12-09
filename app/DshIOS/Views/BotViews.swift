@@ -813,6 +813,8 @@ struct BotCreateSheet: View {
     @State private var saving = false
     /// The service said the name typed cannot be used (`NameCheck`).
     @State private var refused = false
+    /// The model picked was put back after 取消 on the line notice; that change asks nothing.
+    @State private var reverting = false
 
     var body: some View {
         let team = app.botTeam
@@ -859,6 +861,20 @@ struct BotCreateSheet: View {
                 .onChange(of: refused) {
                     if refused { withAnimation { scroller.scrollTo(Self.nameRow, anchor: .top) } }
                 }
+                // Onto a line that is not Fish Pocket (mainland edition), as in the model list.
+                .onChange(of: model) { old, new in
+                    if reverting { reverting = false; return }
+                    let line = { (ref: String?) in ref?.split(separator: "/", maxSplits: 1).first.map(String.init) }
+                    guard let to = line(new) else { return }
+                    let from = line(old.isEmpty ? fallback : old)
+                    guard LineNotice.asks(from: from, to: to) else { return }
+                    Task {
+                        if await !LineNotice.confirmSwitch(from: from, to: to, name: ComposerContext.providerName(to, nil)) {
+                            reverting = true
+                            model = old
+                        }
+                    }
+                }
             }
         }
     }
@@ -876,6 +892,11 @@ struct BotCreateSheet: View {
         if !first.isEmpty { payload["brief"] = .string(first) }
         saving = true
         Task {
+            // The name is checked, signed in first (mainland edition).
+            if await !FishPocketGate.signedIn(app, for: .name) {
+                saving = false
+                return
+            }
             if await !NameCheck.shared.usable(name, kind: .bot) {
                 saving = false
                 refused = true
@@ -973,6 +994,11 @@ struct RoomCreateSheet: View {
         if !admin.isEmpty { payload["admin"] = .string(admin) }
         saving = true
         Task {
+            // A name of its own is checked, signed in first (mainland edition); none is named after the members.
+            if !trimmed.isEmpty, await !FishPocketGate.signedIn(app, for: .name) {
+                saving = false
+                return
+            }
             if await !NameCheck.shared.usable(trimmed, kind: .group) {
                 saving = false
                 refused = true

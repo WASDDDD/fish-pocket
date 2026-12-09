@@ -1,38 +1,26 @@
 import SwiftUI
 import UIKit
 
-/// The mainland edition, before the user first sets up a model, image or speech service of their
-/// own (their own key or address): what using one means. Those requests go from this device
-/// straight to the provider the user picked, never through Fish Pocket's servers, so the provider
-/// answers for what its model makes. Shown once; 「取消」 leaves the setup without saving anything.
-/// Each of those setup pages also says it in a line at its foot (`OwnServiceFooter`).
+/// The mainland edition, each time the user sets up a model, image or speech service of their own
+/// (their own key or address): what using one means. Those requests go from this device straight
+/// to the provider the user picked, never through Fish Pocket, so the provider answers
+/// for what its model makes. 「取消」 leaves the setup without saving anything. Each of those setup
+/// pages also says it in a line at its foot (`OwnServiceFooter`).
 ///
-/// Where it is asked: the pages that set such a service up (`ownServiceGate`), and the buttons that
-/// start one (`confirm`). Services set up before keep working; their pages ask once like the rest.
+/// Where it is asked: the pages that set such a service up, each time one opens (`ownServiceGate`),
+/// and the buttons that start one, each tap (`confirm`). Services set up before keep working.
 @MainActor
 enum OwnServiceNotice {
-    private static let key = "dsh.ownService.noticeAccepted"
-
-    /// Debug builds forget the answer with the launch argument `-dshResetOwnServiceNotice YES`.
-    private static let resetOnce: Void = {
-        #if DEBUG
-        if UserDefaults.standard.bool(forKey: "dshResetOwnServiceNotice") {
-            UserDefaults.standard.removeObject(forKey: key)
-        }
-        #endif
-    }()
-
-    /// Still to be shown: the mainland edition, not read yet.
-    static var pending: Bool {
-        _ = resetOnce
-        return Edition.isMainland && !UserDefaults.standard.bool(forKey: key)
-    }
+    /// Shown at all: the mainland edition.
+    static var pending: Bool { Edition.isMainland }
 
     /// The one on screen, which a second ask waits for instead of showing another.
     private static var showing: Task<Bool, Never>?
+    /// When it was last read: the page a button opens just after does not ask again.
+    private static var acceptedAt: Date?
 
-    /// True once the user has read it, now or before, and at once where it is not shown; false when
-    /// they cancel it or swipe it away.
+    /// True once the user has read it, and at once where it is not shown; false when they cancel
+    /// it or swipe it away.
     static func confirm() async -> Bool {
         guard pending else { return true }
         if let showing { return await showing.value }
@@ -40,8 +28,13 @@ enum OwnServiceNotice {
         showing = task
         let accepted = await task.value
         showing = nil
-        if accepted { UserDefaults.standard.set(true, forKey: key) }
+        if accepted { acceptedAt = Date() }
         return accepted
+    }
+
+    /// Read a moment ago, by the tap that brought the page asking now.
+    static var justAccepted: Bool {
+        acceptedAt.map { Date().timeIntervalSince($0) < 3 } ?? false
     }
 
     private static func present() async -> Bool {
@@ -160,7 +153,7 @@ struct OwnServiceFooter: View {
 }
 
 extension View {
-    /// A page that sets up a service of the user's own: the first time, the notice comes first
+    /// A page that sets up a service of the user's own: each time it opens, the notice comes first
     /// (`OwnServiceNotice`), and 「取消」 there closes the page, or runs `cancel`, without saving.
     /// `active` false leaves the page alone (one of the account's own ways in, say).
     func ownServiceGate(_ active: Bool = true, cancel: (() -> Void)? = nil) -> some View {
@@ -172,13 +165,18 @@ private struct OwnServiceGate: ViewModifier {
     let active: Bool
     let cancel: (() -> Void)?
     @Environment(\.dismiss) private var dismiss
+    /// Asked on this page already: back to it from a page it pushed, it does not ask again.
+    @State private var asked = false
 
     func body(content: Content) -> some View {
         content.task(id: active) {
-            guard active, OwnServiceNotice.pending else { return }
+            guard active, OwnServiceNotice.pending, !asked else { return }
+            // Turned on by a choice on the page that has just asked (the user's own key in a picker).
+            if OwnServiceNotice.justAccepted { asked = true; return }
             // After the page has finished coming in: a sheet presented mid-push can be refused.
             try? await Task.sleep(for: .milliseconds(450))
             guard !Task.isCancelled else { return }
+            asked = true
             if await !OwnServiceNotice.confirm() {
                 if let cancel { cancel() } else { dismiss() }
             }

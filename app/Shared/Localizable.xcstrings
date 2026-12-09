@@ -1,6 +1,448 @@
 {
   "sourceLanguage" : "zh-Hans",
   "strings" : {
+    "AI 的回复可能不准确，也可能不适当，请注意甄别，不要轻信或随意传播。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI replies may be inaccurate or inappropriate. Judge them with care, and don't take them at face value or pass them around carelessly."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las respuestas de la IA pueden ser inexactas o inapropiadas. Valóralas con criterio y no te las creas sin más ni las difundas a la ligera."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI の返信は不正確だったり、不適切だったりすることがあります。よく見極め、うのみにしたり安易に広めたりしないでください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI의 답변은 정확하지 않거나 적절하지 않을 수 있어요. 잘 가려서 보고, 그대로 믿거나 함부로 퍼뜨리지 마세요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI 的回覆可能不準確，也可能不適當，請注意辨別，不要輕信或隨意散布。"
+          }
+        }
+      }
+    },
+    "Bot 和群聊的名字要先经过 Fish Pocket 的内容审核，需要登录 Fish Pocket 账号。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bot and group chat names go through Fish Pocket's content review first, so you need to sign in to a Fish Pocket account."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los nombres de los bots y de los grupos pasan primero por la revisión de contenido de Fish Pocket, así que necesitas iniciar sesión en una cuenta de Fish Pocket."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bot とグループチャットの名前は、先に Fish Pocket の内容審査を受けます。Fish Pocket アカウントへのサインインが必要です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bot과 그룹 채팅의 이름은 먼저 Fish Pocket의 콘텐츠 심사를 거쳐요. Fish Pocket 계정에 로그인해야 해요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bot 和群組的名字要先經過 Fish Pocket 的內容審核，需要登入 Fish Pocket 帳號。"
+          }
+        }
+      }
+    },
+    "DeepSeek 深度求索" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek 深度求索"
+          }
+        }
+      }
+    },
+    "Fish Pocket 不对这些内容做安全审核，内容安全需要你自己负责。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fish Pocket doesn't review this content for safety. You're responsible for its safety yourself."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fish Pocket no revisa la seguridad de este contenido. La seguridad del contenido es responsabilidad tuya."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fish Pocket はこれらの内容の安全審査を行いません。内容の安全性はご自身の責任となります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fish Pocket은 이 내용의 안전 심사를 하지 않아요. 콘텐츠 안전은 직접 책임져야 해요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fish Pocket 不對這些內容做安全審核，內容安全需要你自己負責。"
+          }
+        }
+      }
+    },
+    "Kimi 编程（月之暗面）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kimi For Coding (Moonshot AI)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kimi For Coding (Moonshot AI)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kimi For Coding（Moonshot AI）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kimi For Coding (Moonshot AI)"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kimi 程式設計（月之暗面）"
+          }
+        }
+      }
+    },
+    "Kimi（月之暗面）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kimi (Moonshot AI)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kimi (Moonshot AI)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kimi（Moonshot AI）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kimi (Moonshot AI)"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kimi（月之暗面）"
+          }
+        }
+      }
+    },
+    "MiniMax 稀宇科技" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MiniMax"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MiniMax"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MiniMax"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MiniMax"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MiniMax 稀宇科技"
+          }
+        }
+      }
+    },
+    "举报需要登录 Fish Pocket 账号，方便我们核实情况，并把处理结果告诉你。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reporting needs a Fish Pocket account, so we can look into what happened and tell you how it was handled."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para reportar necesitas iniciar sesión en una cuenta de Fish Pocket; así podemos comprobar lo ocurrido y contarte cómo se resolvió."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "報告には Fish Pocket アカウントへのサインインが必要です。状況を確認し、対応の結果をお知らせするためです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "신고하려면 Fish Pocket 계정에 로그인해야 해요. 상황을 확인하고 처리 결과를 알려 드리기 위해서예요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "檢舉需要登入 Fish Pocket 帳號，方便我們核實情況，並把處理結果告訴你。"
+          }
+        }
+      }
+    },
+    "切换到「%@」" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch to “%@”"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar a «%@»"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」に切り替え"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%@’(으)로 전환"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切換到「%@」"
+          }
+        }
+      }
+    },
+    "小米 MiMo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xiaomi MiMo"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xiaomi MiMo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xiaomi MiMo"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xiaomi MiMo"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "小米 MiMo"
+          }
+        }
+      }
+    },
+    "小米 MiMo Token Plan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xiaomi MiMo Token Plan"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xiaomi MiMo Token Plan"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xiaomi MiMo Token Plan"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xiaomi MiMo Token Plan"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "小米 MiMo Token Plan"
+          }
+        }
+      }
+    },
+    "已有 DeepSeek 开放平台的 API Key，填进来直接用。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Have an API key from the DeepSeek Open Platform? Paste it in and go."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Tienes una clave de API de la plataforma abierta de DeepSeek? Pégala y listo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek オープンプラットフォームの API Key をお持ちなら、入力するだけで使えます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek 오픈 플랫폼의 API Key가 있다면 입력해서 바로 쓸 수 있어요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已有 DeepSeek 開放平台的 API Key，填進來直接用。"
+          }
+        }
+      }
+    },
+    "智谱 GLM 编程套餐" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zhipu GLM Coding Plan"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zhipu GLM Coding Plan"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zhipu GLM Coding Plan"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zhipu GLM Coding Plan"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "智譜 GLM 程式設計方案"
+          }
+        }
+      }
+    },
     "欢迎使用 Fish Pocket" : {
       "localizations" : {
         "en" : {
@@ -341,6 +783,312 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fish Pocket 帳號是選用的"
+          }
+        }
+      }
+    },
+    "添加 DeepSeek API Key" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add DeepSeek API Key"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agregar clave API de DeepSeek"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek API Key を追加"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek API Key 추가"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新增 DeepSeek API Key"
+          }
+        }
+      }
+    },
+    "添加 DeepSeek API Key 开始使用" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a DeepSeek API key to get started"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agrega una clave API de DeepSeek para comenzar"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek API Key を追加して始めましょう"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek API Key를 추가해 시작하세요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新增 DeepSeek API Key 開始使用"
+          }
+        }
+      }
+    },
+    "照片头像要先经过 Fish Pocket 的内容审核，需要登录 Fish Pocket 账号。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo avatars go through Fish Pocket's content review first, so you need to sign in to a Fish Pocket account."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las fotos de perfil pasan primero por la revisión de contenido de Fish Pocket, así que necesitas iniciar sesión en una cuenta de Fish Pocket."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写真のアイコンは、先に Fish Pocket の内容審査を受けます。Fish Pocket アカウントへのサインインが必要です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사진 프로필은 먼저 Fish Pocket의 콘텐츠 심사를 거쳐요. Fish Pocket 계정에 로그인해야 해요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "照片頭像要先經過 Fish Pocket 的內容審核，需要登入 Fish Pocket 帳號。"
+          }
+        }
+      }
+    },
+    "登录 DeepSeek 或 Fish Pocket 账号，或者添加 DeepSeek API Key，就能开始对话。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in to your DeepSeek or Fish Pocket account, or add a DeepSeek API key, to start chatting."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicia sesión en tu cuenta de DeepSeek o de Fish Pocket, o agrega una clave API de DeepSeek, para empezar a chatear."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek または Fish Pocket アカウントにサインインするか、DeepSeek API Key を追加すると、会話を始められます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek 또는 Fish Pocket 계정에 로그인하거나 DeepSeek API Key를 추가하면 대화를 시작할 수 있어요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登入 DeepSeek 或 Fish Pocket 帳號，或者新增 DeepSeek API Key，就能開始對話。"
+          }
+        }
+      }
+    },
+    "登录 DeepSeek 账号后，对话从这台设备直接发给 DeepSeek，不经过 Fish Pocket 的服务器。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Once you sign in to a DeepSeek account, your chats go from this device straight to DeepSeek, not through Fish Pocket's servers."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando inicias sesión en una cuenta de DeepSeek, tus conversaciones van directamente de este dispositivo a DeepSeek, sin pasar por los servidores de Fish Pocket."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek アカウントにサインインすると、会話はこのデバイスから DeepSeek に直接送られ、Fish Pocket のサーバーを経由しません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek 계정에 로그인하면 대화가 이 기기에서 DeepSeek으로 바로 전송되며, Fish Pocket 서버를 거치지 않아요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登入 DeepSeek 帳號後，對話從這台裝置直接傳給 DeepSeek，不經過 Fish Pocket 的伺服器。"
+          }
+        }
+      }
+    },
+    "登录 DeepSeek 账号，或添加一个 DeepSeek API Key，就能开始对话。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in to your DeepSeek account or add a DeepSeek API key to start chatting."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicia sesión en tu cuenta DeepSeek o agrega una clave API de DeepSeek para empezar a chatear."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek アカウントにサインインするか DeepSeek API Key を追加すると、会話を始められます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek 계정에 로그인하거나 DeepSeek API Key를 추가하면 대화를 시작할 수 있어요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登入 DeepSeek 帳號，或新增一個 DeepSeek API Key，就能開始對話。"
+          }
+        }
+      }
+    },
+    "登录后才能举报" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign In to Report"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicia sesión para reportar"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "報告するにはサインインが必要です"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "로그인해야 신고할 수 있어요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登入後才能檢舉"
+          }
+        }
+      }
+    },
+    "登录后才能使用照片" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign In to Use a Photo"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicia sesión para usar una foto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写真を使うにはサインインが必要です"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "로그인해야 사진을 쓸 수 있어요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登入後才能使用照片"
+          }
+        }
+      }
+    },
+    "登录后才能保存名字" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign In to Save the Name"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicia sesión para guardar el nombre"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名前を保存するにはサインインが必要です"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "로그인해야 이름을 저장할 수 있어요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登入後才能儲存名字"
           }
         }
       }
@@ -752,6 +1500,278 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "不同意"
+          }
+        }
+      }
+    },
+    "蚂蚁百灵" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ant Ling"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ant Ling"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ant Ling"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ant Ling"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "螞蟻百靈"
+          }
+        }
+      }
+    },
+    "请先登录 Fish Pocket 账号。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in to your Fish Pocket account first."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primero inicia sesión en tu cuenta de Fish Pocket."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "先に Fish Pocket アカウントにサインインしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "먼저 Fish Pocket 계정에 로그인하세요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請先登入 Fish Pocket 帳號。"
+          }
+        }
+      }
+    },
+    "还没有可用的模型。登录 DeepSeek 或 Fish Pocket 账号，或者添加 DeepSeek API Key。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No model is available yet. Sign in to your DeepSeek or Fish Pocket account, or add a DeepSeek API key."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no hay ningún modelo disponible. Inicia sesión en tu cuenta de DeepSeek o de Fish Pocket, o agrega una clave API de DeepSeek."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "利用できるモデルがまだありません。DeepSeek または Fish Pocket アカウントにサインインするか、DeepSeek API Key を追加してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 사용할 수 있는 모델이 없어요. DeepSeek 또는 Fish Pocket 계정에 로그인하거나 DeepSeek API Key를 추가하세요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "還沒有可用的模型。登入 DeepSeek 或 Fish Pocket 帳號，或者新增 DeepSeek API Key。"
+          }
+        }
+      }
+    },
+    "还没有可用的模型。登录 DeepSeek 账号，或者添加 DeepSeek API Key。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No model is available yet. Sign in to your DeepSeek account or add a DeepSeek API key."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no hay ningún modelo disponible. Inicia sesión en tu cuenta de DeepSeek o agrega una clave API de DeepSeek."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "利用できるモデルがまだありません。DeepSeek アカウントにサインインするか、DeepSeek API Key を追加してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 사용할 수 있는 모델이 없어요. DeepSeek 계정에 로그인하거나 DeepSeek API Key를 추가하세요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "還沒有可用的模型。登入 DeepSeek 帳號，或者新增 DeepSeek API Key。"
+          }
+        }
+      }
+    },
+    "这张图片不能用，换一张吧" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This image can't be used. Try another one."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta imagen no se puede usar. Prueba con otra."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この画像は使えません。別の画像にしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 이미지는 사용할 수 없어요. 다른 이미지로 바꿔 주세요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這張圖片不能用，換一張吧"
+          }
+        }
+      }
+    },
+    "这条线路的对话从这台设备直接发给你选择的服务商，不经过 Fish Pocket 的服务器。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With this way to connect, your chats go from this device straight to the provider you chose, not through Fish Pocket's servers."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con esta forma de conexión, tus conversaciones van directamente de este dispositivo al proveedor que elegiste, sin pasar por los servidores de Fish Pocket."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この接続方法では、会話はこのデバイスから選んだ提供元に直接送られ、Fish Pocket のサーバーを経由しません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 연결 방식에서는 대화가 이 기기에서 선택한 제공업체로 바로 전송되며, Fish Pocket 서버를 거치지 않아요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這條線路的對話從這台裝置直接傳給你選擇的服務商，不經過 Fish Pocket 的伺服器。"
+          }
+        }
+      }
+    },
+    "通义千问 Token Plan 个人版（阿里云百炼）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qwen Token Plan Individual (Alibaba Cloud Model Studio)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qwen Token Plan Individual (Alibaba Cloud Model Studio)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qwen Token Plan 個人版（Alibaba Cloud Model Studio）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qwen Token Plan 개인용 (Alibaba Cloud Model Studio)"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通義千問 Token Plan 個人版（阿里雲百煉）"
+          }
+        }
+      }
+    },
+    "通义千问 Token Plan（阿里云百炼）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qwen Token Plan (Alibaba Cloud Model Studio)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qwen Token Plan (Alibaba Cloud Model Studio)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qwen Token Plan（Alibaba Cloud Model Studio）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qwen Token Plan (Alibaba Cloud Model Studio)"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通義千問 Token Plan（阿里雲百煉）"
           }
         }
       }

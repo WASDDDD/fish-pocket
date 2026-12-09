@@ -3,6 +3,7 @@ import SwiftUI
 
 /// One text of a Bot or a group, edited on its own page: 保存 in the bar, the keyboard up.
 struct BotTextPage: View {
+    @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
     let title: LocalizedStringKey
     let value: String
@@ -59,6 +60,11 @@ struct BotTextPage: View {
     private func commit(_ trimmed: String) {
         saving = true
         Task {
+            // A name of its own is checked, signed in first (mainland edition); cleared is not.
+            if nameKind != nil, !trimmed.isEmpty, await !FishPocketGate.signedIn(app, for: .name) {
+                saving = false
+                return
+            }
             if let nameKind, await !NameCheck.shared.usable(trimmed, kind: nameKind) {
                 saving = false
                 refused = true
@@ -163,7 +169,7 @@ struct BotAppearanceSheet: View {
                             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 5), spacing: 10) {
                                 ForEach(library, id: \.["id"]) { item in
                                     if let url = item["image"].string, let image = BotPicture.image(url) {
-                                        Button { save(bot, avatar: ["image": .string(url)]) } label: {
+                                        Button { usePhoto(bot, url) } label: {
                                             Image(uiImage: image).resizable().scaledToFill()
                                                 .frame(width: 52, height: 52).clipShape(Circle())
                                                 .overlay(Circle().stroke(Palette.ink, lineWidth: bot.avatarImage == url ? 2.5 : 0).padding(-3))
@@ -202,6 +208,8 @@ struct BotAppearanceSheet: View {
                             app.showToast(String(localized: "这张照片读不出来"), tone: .warning)
                             return
                         }
+                        // Signed in and checked first (mainland edition): a photo turned down is not kept.
+                        guard await AvatarCheck.approve(url, kind: .bot, app: app) else { return }
                         // Kept in the library too, for the team's other Bots.
                         _ = try? await team.call("avatar-import", ["items": [["name": "photo", "image": .string(url)]]])
                         save(bot, avatar: ["image": .string(url)])
@@ -227,6 +235,14 @@ struct BotAppearanceSheet: View {
         guard key != bot.colorKey else { return }
         Haptics.select()
         Task { await app.botTeam.update(bot, ["color": .string(key)]) }
+    }
+
+    /// A photo from the library: signed in and checked first, as a new one is.
+    private func usePhoto(_ bot: BotInfo, _ url: String) {
+        Task {
+            guard await AvatarCheck.approve(url, kind: .bot, app: app) else { return }
+            save(bot, avatar: ["image": .string(url)])
+        }
     }
 
     private func save(_ bot: BotInfo, avatar: JSON) {
