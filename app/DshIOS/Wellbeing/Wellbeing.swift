@@ -223,6 +223,16 @@ final class Wellbeing {
     private init() {
         let stored = (try? Data(contentsOf: Self.file)).flatMap { try? JSONDecoder().decode(Stored.self, from: $0) }
         var settings = stored?.settings ?? Settings()
+        #if DEBUG
+        // `-dshResetAge YES`: as on a device that was never asked, so the consent page asks the age
+        // again. The Keychain's copy goes too, or a fresh install would bring it back.
+        if UserDefaults.standard.bool(forKey: "dshResetAge") {
+            Kept.delete()
+            settings.adult = nil
+            settings.contact = nil
+            settings.minor = nil
+        }
+        #endif
         // A fresh install: the age and minor mode come back from the Keychain, which outlives the app.
         var usage = stored?.usage ?? Usage()
         if Self.applies, stored == nil, let kept = Kept.read() {
@@ -763,6 +773,12 @@ final class Wellbeing {
             guard SecItemCopyMatching(query as CFDictionary, &result) == errSecSuccess, let data = result as? Data else { return nil }
             return try? JSONDecoder().decode(Kept.self, from: data)
         }
+
+        #if DEBUG
+        static func delete() {
+            SecItemDelete(query as CFDictionary)
+        }
+        #endif
 
         func write() {
             guard let data = try? JSONEncoder().encode(self) else { return }
