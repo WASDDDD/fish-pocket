@@ -5,16 +5,19 @@ import SwiftUI
 /// Bot's as `agentPreset` (`update-bot`, null for DS Bot's default). A preset DS Bot cannot run a
 /// Bot on, one that replaces the Bot's own prompt, is listed greyed with the reason. A part keeps
 /// the preset it was made with: on a change ds-bot moves each of the Bot's chats, its groups too,
-/// on to a fresh part at its next idle moment.
+/// on to a fresh part at its next idle moment. With no Bot, the preset new Bots start from
+/// (`prefs.defaultBotPreset`, 0.4.7): a create that names none takes it, and one that has since
+/// gone or broken is skipped for DS Bot's default.
 struct BotPresetPage: View {
     @Environment(AppModel.self) private var app
-    let botId: String
+    /// nil: the preset for new Bots.
+    var botId: String?
     @State private var answer: JSON = .null
     @State private var failure: String?
     @State private var saving = false
 
     var body: some View {
-        let saved = app.botTeam.bot(botId)?.agentPreset
+        let saved = botId.map { app.botTeam.bot($0)?.agentPreset } ?? app.botTeam.prefs["defaultBotPreset"].string
         let presets = answer["presets"].array
         List {
             Section {
@@ -34,13 +37,17 @@ struct BotPresetPage: View {
                     }
                 }
             } footer: {
-                Text("预设决定它用哪些工具和提示词干活。改了之后，它一空下来就换一段新的对话，群聊里也一样，之前的对话还能往前翻。")
+                if botId == nil {
+                    Text("新建的 Bot 用这个预设干活，之后在它自己的资料页里还能换。已有的 Bot 不变。")
+                } else {
+                    Text("预设决定它用哪些工具和提示词干活。改了之后，它一空下来就换一段新的对话，群聊里也一样，之前的对话还能往前翻。")
+                }
             }
             .groupedRow()
         }
         .groupedList()
         .disabled(saving)
-        .navigationTitle("Agent 预设")
+        .navigationTitle(botId == nil ? "新 Bot 的 Agent 预设" : "Agent 预设")
         .navigationBarTitleDisplayMode(.inline)
         .task { await load() }
         .refreshable { await load() }
@@ -105,12 +112,24 @@ struct BotPresetPage: View {
     }
 
     private func pick(_ id: String?, usable: Bool) {
-        guard usable, let bot = app.botTeam.bot(botId), bot.agentPreset != id else { return }
-        Haptics.select()
-        saving = true
-        Task {
-            await app.botTeam.update(bot, ["agentPreset": id.map(JSON.string) ?? .null])
-            saving = false
+        guard usable else { return }
+        let value = id.map(JSON.string) ?? .null
+        if let botId {
+            guard let bot = app.botTeam.bot(botId), bot.agentPreset != id else { return }
+            Haptics.select()
+            saving = true
+            Task {
+                await app.botTeam.update(bot, ["agentPreset": value])
+                saving = false
+            }
+        } else {
+            guard app.botTeam.prefs["defaultBotPreset"].string != id else { return }
+            Haptics.select()
+            saving = true
+            Task {
+                _ = await app.botTeam.setPrefs(["defaultBotPreset": value])
+                saving = false
+            }
         }
     }
 

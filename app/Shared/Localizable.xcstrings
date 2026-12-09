@@ -1,6 +1,246 @@
 {
   "sourceLanguage" : "zh-Hans",
   "strings" : {
+    "会话列表打不开" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can't Open Your Sessions"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pueden abrir las sesiones"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セッション一覧を開けません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "세션 목록을 열 수 없어요"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "会话列表打不开"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "對話列表打不開"
+          }
+        }
+      }
+    },
+    "有 %lld 个会话文件夹的名字和里面的记录对不上，引擎因此读不出会话列表，现在所有会话和 Bot 都打不开。把出错的文件夹移出会话目录、重启引擎后，其他会话就能恢复正常。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld session folders don't match the records inside them, so the engine can't read the session list, and no session or Bot can be opened right now. Moving the broken folders out of the sessions folder and restarting the engine brings the other sessions back."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld carpetas de sesión no coinciden con los registros que contienen, así que el motor no puede leer la lista de sesiones y ahora no se puede abrir ninguna sesión ni ningún Bot. Si sacas las carpetas con errores de la carpeta de sesiones y reinicias el motor, las demás sesiones volverán a funcionar."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 個のセッションフォルダの名前が中の記録と一致しないため、エンジンがセッション一覧を読み込めず、いまはどのセッションも Bot も開けません。問題のあるフォルダをセッションフォルダの外に移してエンジンを再起動すると、ほかのセッションは元どおりになります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "세션 폴더 %lld개의 이름이 안에 있는 기록과 맞지 않아 엔진이 세션 목록을 읽지 못하고, 지금은 모든 세션과 Bot을 열 수 없어요. 문제가 있는 폴더를 세션 폴더 밖으로 옮기고 엔진을 다시 시작하면 다른 세션은 정상으로 돌아와요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有 %lld 个会话文件夹的名字和里面的记录对不上，引擎因此读不出会话列表，现在所有会话和 Bot 都打不开。把出错的文件夹移出会话目录、重启引擎后，其他会话就能恢复正常。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有 %lld 個對話資料夾的名稱和裡面的紀錄對不上，引擎因此讀不出對話列表，現在所有對話和 Bot 都打不開。把出錯的資料夾移出對話目錄、重新啟動引擎後，其他對話就能恢復正常。"
+          }
+        }
+      }
+    },
+    "暂不处理" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not Now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora no"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今はしない"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "나중에"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂不处理"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暫不處理"
+          }
+        }
+      }
+    },
+    "暂不处理的话，会话和 Bot 会一直打不开，下次打开 App 时会再问你。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you leave it for now, sessions and Bots stay unavailable. You'll be asked again the next time you open the app."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si lo dejas para más tarde, las sesiones y los Bots seguirán sin poder abrirse. Te lo volveremos a preguntar la próxima vez que abras la app."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今はしない場合、セッションと Bot は開けないままです。次に App を開いたときにもう一度確認します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "나중에 하면 세션과 Bot은 계속 열 수 없어요. 다음에 앱을 열 때 다시 물어볼게요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂不处理的话，会话和 Bot 会一直打不开，下次打开 App 时会再问你。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暫不處理的話，對話和 Bot 會一直打不開，下次打開 App 時會再問你。"
+          }
+        }
+      }
+    },
+    "已移走出错的会话" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Broken Sessions Moved"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se movieron las sesiones con errores"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "問題のあるセッションを移しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "문제가 있는 세션을 옮겼어요"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已移走出错的会话"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已移走出錯的對話"
+          }
+        }
+      }
+    },
+    "已把 %lld 个出错的会话文件夹移到 %@，其他会话已恢复正常。想找回它们，可以让 Agent 按记录里的名字放回会话目录。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moved %1$lld broken session folders to %2$@. Your other sessions are back to normal. To get them back, ask the Agent to put them in the sessions folder under the names in their records."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se movieron %1$lld carpetas de sesión con errores a %2$@. Las demás sesiones ya funcionan con normalidad. Para recuperarlas, pide al Agent que las vuelva a poner en la carpeta de sesiones con los nombres que figuran en sus registros."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "問題のあるセッションフォルダ %1$lld 個を %2$@ に移しました。ほかのセッションは元どおりです。戻したいときは、記録にある名前でセッションフォルダに戻すよう Agent に頼めます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "문제가 있는 세션 폴더 %1$lld개를 %2$@(으)로 옮겼어요. 다른 세션은 정상으로 돌아왔어요. 되찾으려면 Agent에게 기록에 있는 이름으로 세션 폴더에 다시 넣어 달라고 하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已把 %1$lld 个出错的会话文件夹移到 %2$@，其他会话已恢复正常。想找回它们，可以让 Agent 按记录里的名字放回会话目录。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已把 %1$lld 個出錯的對話資料夾移到 %2$@，其他對話已恢復正常。想找回它們，可以請 Agent 依紀錄裡的名稱放回對話目錄。"
+          }
+        }
+      }
+    },
     "欢迎使用 Fish Pocket" : {
       "localizations" : {
         "en" : {
@@ -645,6 +885,86 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "不同意"
+          }
+        }
+      }
+    },
+    "移走的会话不会再出现在会话列表里。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sessions moved away no longer appear in your session list."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las sesiones que se muevan dejarán de aparecer en la lista de sesiones."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移したセッションはセッション一覧に表示されなくなります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "옮긴 세션은 더 이상 세션 목록에 나타나지 않아요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移走的会话不会再出现在会话列表里。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移走的對話不會再出現在對話列表裡。"
+          }
+        }
+      }
+    },
+    "移走并重启" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move and Restart"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mover y reiniciar"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移して再起動"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "옮기고 다시 시작"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移走并重启"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移走並重新啟動"
           }
         }
       }
@@ -3403,6 +3723,40 @@
         }
       }
     },
+    "现在没法开始新的一段，过一会儿再试" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can't start a new conversation right now. Try again in a moment"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se puede empezar una conversación nueva ahora. Vuelve a intentarlo en un momento"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今は新しい会話を始められません。少ししてからもう一度お試しください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지금은 새 대화를 시작할 수 없어요. 잠시 후 다시 시도하세요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "現在沒辦法開始新的一段，過一會兒再試"
+          }
+        }
+      }
+    },
     "登录同一个 Fish Pocket 账号，余额和订阅两边都能用" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -5309,6 +5663,40 @@
         }
       }
     },
+    "少发一些内容，或者给它换个模型。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send less, or switch its model."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envía menos contenido o cambia su modelo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "送る内容を減らすか、モデルを変更してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내용을 줄여서 보내거나 모델을 바꾸세요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "少傳一些內容，或者給它換個模型。"
+          }
+        }
+      }
+    },
     "桌宠显示在会话和 Bot 聊天里，跟着你打字、陪 AI 干活，拖动可以换位置。开着待机动作时，10 秒没有动静它会打个盹。" : {
       "localizations" : {
         "en" : {
@@ -6666,6 +7054,40 @@
         }
       }
     },
+    "%@停下了：%@。%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ stopped: %2$@. %3$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ se detuvo: %2$@. %3$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ が停止しました：%2$@。%3$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@이(가) 멈췄어요: %2$@. %3$@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@停下了：%2$@。%3$@"
+          }
+        }
+      }
+    },
     "%@停下了：%@。给它换个模型，或者让它继续。" : {
       "localizations" : {
         "en" : {
@@ -6992,6 +7414,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@學會了一個技能：%2$@"
+          }
+        }
+      }
+    },
+    "%@将没有管理员。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ will have no admin."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ se quedará sin administrador."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ の管理者がいなくなります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@에 관리자가 없어져요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@將沒有管理員。"
           }
         }
       }
@@ -15053,6 +15509,40 @@
         }
       }
     },
+    "换个说法，或者让它开始干净的新一段。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rephrase it, or have it start a clean new conversation."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dilo de otra forma o haz que empiece una conversación nueva y limpia."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "言い方を変えるか、まっさらな新しい会話を始めさせてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다르게 말해 보거나 깨끗한 새 대화를 시작하게 하세요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "換個說法，或者讓它開始乾淨的新一段。"
+          }
+        }
+      }
+    },
     "换到新模型时，这段对话没能压缩到它装得下的长度。重试，或者换个模型。" : {
       "localizations" : {
         "en" : {
@@ -15185,6 +15675,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "模型服務拒絕了這次的內容。換個說法重新傳送，或者點「重試」。"
+          }
+        }
+      }
+    },
+    "模型服务拒绝了这次请求" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the model service refused the request"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "el servicio del modelo rechazó la solicitud"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "モデルのサービスがリクエストを拒否しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모델 서비스가 이번 요청을 거부했어요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型服務拒絕了這次請求"
+          }
+        }
+      }
+    },
+    "模型服务拦下了这次的内容" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the model service blocked the content"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "el servicio del modelo bloqueó el contenido"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "モデルのサービスがこの内容をブロックしました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모델 서비스가 이번 내용을 막았어요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型服務擋下了這次的內容"
           }
         }
       }
@@ -18850,6 +19408,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "這段對話找不到了"
+          }
+        }
+      }
+    },
+    "这段对话的历史没法重新读出来。开始新的一段接着聊。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This conversation's history couldn't be read back. Start a new conversation to keep going."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo volver a leer el historial de esta conversación. Empieza una conversación nueva para seguir."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この会話の履歴を読み直せませんでした。新しい会話を始めて続けてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 대화 기록을 다시 읽지 못했어요. 새 대화를 시작해 이어 가세요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這段對話的歷史沒辦法重新讀出來。開始新的一段接著聊。"
+          }
+        }
+      }
+    },
+    "这段对话的历史里有一次没完成的工具调用，没法接着发。开始新的一段接着聊。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This conversation's history has an unfinished tool call, so it can't be sent as it is. Start a new conversation to keep going."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El historial de esta conversación tiene una llamada a herramienta sin terminar, así que no se puede enviar tal cual. Empieza una conversación nueva para seguir."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この会話の履歴に完了していないツール呼び出しがあるため、このままでは送信できません。新しい会話を始めて続けてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 대화 기록에 끝나지 않은 도구 호출이 있어서 그대로 보낼 수 없어요. 새 대화를 시작해 이어 가세요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這段對話的歷史裡有一次沒完成的工具呼叫，沒辦法接著傳。開始新的一段接著聊。"
           }
         }
       }
@@ -29058,6 +29684,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "等好友買積分"
+          }
+        }
+      }
+    },
+    "等它这一轮说完，再开始新的一段" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wait for it to finish this turn, then start a new conversation"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espera a que termine este turno y luego empieza una conversación nueva"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このターンが終わるのを待ってから、新しい会話を始めてください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이번 턴이 끝날 때까지 기다린 뒤 새 대화를 시작하세요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "等它這一輪說完，再開始新的一段"
           }
         }
       }
@@ -39795,6 +40455,40 @@
         }
       }
     },
+    "之前的对话还在，往上翻、搜索都找得到" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Earlier messages stay; scroll up or search to find them"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los mensajes anteriores se quedan; desplázate hacia arriba o búscalos"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以前の会話は残り、上にスクロールしたり検索したりして見られます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이전 대화는 남아 있고, 위로 스크롤하거나 검색해서 찾을 수 있어요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "之前的對話還在，往上翻、搜尋都找得到"
+          }
+        }
+      }
+    },
     "之前问过的" : {
       "localizations" : {
         "en" : {
@@ -45859,6 +46553,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "儲值記錄"
+          }
+        }
+      }
+    },
+    "充值，或者给它换个模型。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top up, or switch its model."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recarga saldo o cambia su modelo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チャージするか、モデルを変更してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "충전하거나 모델을 바꾸세요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "儲值，或者給它換個模型。"
           }
         }
       }
@@ -58199,6 +58927,40 @@
         }
       }
     },
+    "团队协作服务出错了" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the team coordination service hit an error"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "el servicio de coordinación del equipo tuvo un error"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チームの連携サービスでエラーが起きました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "팀 협업 서비스에 오류가 났어요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "團隊協作服務出錯了"
+          }
+        }
+      }
+    },
     "团队工作区" : {
       "localizations" : {
         "en" : {
@@ -62680,6 +63442,74 @@
         }
       }
     },
+    "它在群里的对话打不开" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "its group conversation couldn't open"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no se pudo abrir su conversación del grupo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "グループでの会話を開けませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그룹 대화를 열 수 없음"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它在群組裡的對話打不開"
+          }
+        }
+      }
+    },
+    "它在群里的对话打不开，下次会开一段新的" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "its group conversation couldn't open, so it starts a new one next time"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no se pudo abrir su conversación del grupo, así que la próxima vez empezará una nueva"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "グループでの会話を開けなかったため、次回は新しい会話を始めます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그룹 대화를 열 수 없어서 다음에는 새 대화를 시작해요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它在群組裡的對話打不開，下次會開一段新的"
+          }
+        }
+      }
+    },
     "它已装在本机并正在启用。停用后它不再运行，以后可以在「已安装」里重新启用。" : {
       "localizations" : {
         "en" : {
@@ -64311,6 +65141,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "對話、聯絡人和文章"
+          }
+        }
+      }
+    },
+    "对话历史没法重新读出来" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the conversation history couldn't be read back"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no se pudo volver a leer el historial"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "会話の履歴を読み直せませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "대화 기록을 다시 읽지 못함"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "對話歷史沒辦法重新讀出來"
+          }
+        }
+      }
+    },
+    "对话历史里有一次没完成的工具调用" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the conversation history has an unfinished tool call"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "el historial tiene una llamada a herramienta sin terminar"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "会話の履歴に完了していないツール呼び出しがあります"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "대화 기록에 끝나지 않은 도구 호출이 있음"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "對話歷史裡有一次沒完成的工具呼叫"
           }
         }
       }
@@ -69237,6 +70135,40 @@
         }
       }
     },
+    "已经有叫「%@」的文件夹了" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A folder named “%@” already exists"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya existe una carpeta llamada «%@»"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」という名前のフォルダはすでにあります"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%@’ 폴더가 이미 있어요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已經有叫「%@」的資料夾了"
+          }
+        }
+      }
+    },
     "已经记过了" : {
       "localizations" : {
         "en" : {
@@ -69301,6 +70233,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已經連續使用 %lld 小時了"
+          }
+        }
+      }
+    },
+    "已经连续失败 %lld 次。开始干净的新一段，能清掉卡住的上下文或上游的拦截。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It has failed %lld times in a row. A clean new conversation can clear stuck context or a block upstream."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falló %lld veces seguidas. Una conversación nueva y limpia puede quitar el contexto atascado o un bloqueo del servicio."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 回連続で失敗しました。まっさらな新しい会話を始めると、詰まったコンテキストやサービス側のブロックを解消できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld번 연속으로 실패했어요. 깨끗한 새 대화를 시작하면 막힌 컨텍스트나 서비스 쪽 차단이 풀릴 수 있어요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已經連續失敗 %lld 次。開始乾淨的新一段，能清掉卡住的上下文或上游的攔截。"
           }
         }
       }
@@ -70518,6 +71484,40 @@
         }
       }
     },
+    "建在 %@ 里。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It goes in %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se creará en %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ に作成します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 안에 만들어요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "建在 %@ 裡。"
+          }
+        }
+      }
+    },
     "建相簿、收藏、隐藏、把图存进相册或删掉，在对话里说一声就行。删照片前 iOS 会再问你一次。" : {
       "localizations" : {
         "en" : {
@@ -71313,6 +72313,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "引擎啟動中"
+          }
+        }
+      }
+    },
+    "引擎在这一轮结束前停了" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the engine stopped before this turn finished"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "el motor se detuvo antes de que terminara este turno"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このターンが終わる前にエンジンが止まりました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이번 턴이 끝나기 전에 엔진이 멈췄어요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "引擎在這一輪結束前停了"
           }
         }
       }
@@ -75536,6 +76570,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "開啟後，Bot 回覆的步驟裡會附上它的思考和用時。這兩項和網頁版共用。"
+          }
+        }
+      }
+    },
+    "打开后，Bot 回复的步骤里会带上它的思考和用时。这几项和网页版共用。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When on, a Bot's steps include its reasoning and how long it took. These settings are shared with the Web UI."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si se activa, los pasos de un Bot incluyen su razonamiento y cuánto tardó. Estos ajustes se comparten con la versión web."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オンにすると、Bot の返信のステップに思考内容と所要時間が表示されます。これらの設定は Web 版と共通です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "켜면 Bot 답변의 단계에 생각 내용과 소요 시간이 표시돼요. 이 설정들은 웹 버전과 공유돼요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開啟後，Bot 回覆的步驟裡會附上它的思考和用時。這幾項和網頁版共用。"
           }
         }
       }
@@ -82947,6 +84015,40 @@
         }
       }
     },
+    "文件夹没能建好" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't create the folder"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo crear la carpeta"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フォルダを作成できませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "폴더를 만들지 못했어요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "資料夾沒能建立"
+          }
+        }
+      }
+    },
     "文件夹过多，仅显示开头部分。" : {
       "localizations" : {
         "en" : {
@@ -83420,6 +84522,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "新"
+          }
+        }
+      }
+    },
+    "新 Bot 的 Agent 预设" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agent Preset for New Bots"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preajuste del agente de los Bots nuevos"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新しい Bot のエージェントプリセット"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새 Bot의 에이전트 프리셋"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新 Bot 的 Agent 預設組合"
           }
         }
       }
@@ -86466,6 +87602,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "顯示隱藏檔案"
+          }
+        }
+      }
+    },
+    "显示隐藏文件夹" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Hidden Folders"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar carpetas ocultas"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隠しフォルダを表示"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "숨긴 폴더 보기"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "顯示隱藏資料夾"
           }
         }
       }
@@ -93123,6 +94293,40 @@
         }
       }
     },
+    "检查它所用模型的 API Key。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check the API key of its model."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisa la clave de API de su modelo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使っているモデルの API キーを確認してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사용하는 모델의 API 키를 확인하세요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "檢查它所用模型的 API Key。"
+          }
+        }
+      }
+    },
     "检查更新" : {
       "localizations" : {
         "en" : {
@@ -93572,6 +94776,74 @@
         }
       }
     },
+    "模型回了一条空回复" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the model returned an empty reply"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "el modelo devolvió una respuesta vacía"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "モデルの返信が空でした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모델이 빈 답변을 보냈어요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型回了一則空回覆"
+          }
+        }
+      }
+    },
+    "模型服务出错了" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the model service failed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "el servicio del modelo falló"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "モデルのサービスでエラーが起きました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모델 서비스에 오류가 났어요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型服務出錯了"
+          }
+        }
+      }
+    },
     "模型没有返回内容，再试一次" : {
       "localizations" : {
         "en" : {
@@ -93709,6 +94981,108 @@
         }
       }
     },
+    "模型的回复读不出来" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the model's reply couldn't be read"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no se pudo leer la respuesta del modelo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "モデルの返信を読み取れませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모델의 답변을 읽을 수 없음"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型的回覆讀不出來"
+          }
+        }
+      }
+    },
+    "模型的配置有问题" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the model's configuration is invalid"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la configuración del modelo no es válida"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "モデルの設定に問題があります"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모델 설정에 문제가 있음"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型的設定有問題"
+          }
+        }
+      }
+    },
+    "模型的配置有问题。换个模型，或者到模型设置里检查一下。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The model's configuration is invalid. Switch models, or check it in Model Settings."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La configuración del modelo no es válida. Cambia de modelo o revísala en Ajustes de modelos."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "モデルの設定に問題があります。モデルを切り替えるか、モデル設定で確認してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모델 설정에 문제가 있어요. 모델을 바꾸거나 모델 설정에서 확인하세요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型的設定有問題。換個模型，或者到模型設定裡檢查一下。"
+          }
+        }
+      }
+    },
     "模型的额度用完了" : {
       "localizations" : {
         "en" : {
@@ -93841,6 +95215,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "模型請求重試已取消"
+          }
+        }
+      }
+    },
+    "模型还没说完连接就断了" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the connection closed before the model finished"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la conexión se cerró antes de que el modelo terminara"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "モデルが話し終える前に接続が切れました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모델이 말을 마치기 전에 연결이 끊겼어요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型還沒說完連線就斷了"
           }
         }
       }
@@ -105620,6 +107028,40 @@
         }
       }
     },
+    "等一会儿，再让它继续。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wait a moment, then ask it to go on."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espera un momento y luego pídele que siga."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "少し待ってから、続けるよう指示してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "잠시 기다린 뒤 계속하라고 하세요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "等一會兒，再讓它繼續。"
+          }
+        }
+      }
+    },
     "等你允许" : {
       "localizations" : {
         "en" : {
@@ -108452,6 +109894,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "給你看一樣東西"
+          }
+        }
+      }
+    },
+    "给它换个上下文更大的模型，或者开始新的一段。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch it to a model with a larger context, or start a new conversation."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cámbialo a un modelo con más contexto o empieza una conversación nueva."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コンテキストの大きいモデルに変えるか、新しい会話を始めてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "컨텍스트가 더 큰 모델로 바꾸거나 새 대화를 시작하세요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "給它換個上下文更大的模型，或者開始新的一段。"
+          }
+        }
+      }
+    },
+    "给它换个模型，或者让它继续。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch its model, or ask it to go on."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambia su modelo o pídele que siga."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "モデルを変更するか、続けるよう指示してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모델을 바꾸거나 계속하라고 하세요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "給它換個模型，或者讓它繼續。"
           }
         }
       }
@@ -113184,6 +114694,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "讓%@停下了"
+          }
+        }
+      }
+    },
+    "让它开始新的一段再继续。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Have it start a new conversation, then go on."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haz que empiece una conversación nueva y luego siga."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新しい会話を始めさせてから続けてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새 대화를 시작하게 한 뒤 이어 가세요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "讓它開始新的一段再繼續。"
+          }
+        }
+      }
+    },
+    "让它继续，或者给它换个模型。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask it to go on, or switch its model."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pídele que siga o cambia su modelo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "続けるよう指示するか、モデルを変更してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "계속하라고 하거나 모델을 바꾸세요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "讓它繼續，或者給它換個模型。"
           }
         }
       }
@@ -121724,6 +123302,40 @@
         }
       }
     },
+    "这个名字不能用作文件夹名" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This name can't be used for a folder"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este nombre no se puede usar para una carpeta"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この名前はフォルダ名に使えません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 이름은 폴더 이름으로 쓸 수 없어요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這個名字不能用作資料夾名稱"
+          }
+        }
+      }
+    },
     "这个名字不能用，换一个吧" : {
       "localizations" : {
         "en" : {
@@ -122472,6 +124084,108 @@
         }
       }
     },
+    "这个模型不支持当前的某项请求设置。换个模型，或者重试。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This model doesn't support one of the current request settings. Switch models, or try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este modelo no admite uno de los ajustes actuales de la solicitud. Cambia de modelo o vuelve a intentarlo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このモデルは現在のリクエスト設定の一部に対応していません。モデルを切り替えるか、もう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 모델은 현재 요청 설정 중 하나를 지원하지 않아요. 모델을 바꾸거나 다시 시도하세요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這個模型不支援目前的某項請求設定。換個模型，或者重試。"
+          }
+        }
+      }
+    },
+    "这个模型不支持某项请求设置" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the model doesn't support one of the request settings"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "el modelo no admite uno de los ajustes de la solicitud"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "モデルがリクエスト設定の一部に対応していません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모델이 요청 설정 중 하나를 지원하지 않음"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這個模型不支援某項請求設定"
+          }
+        }
+      }
+    },
+    "这个模型不支持消息里的部分内容" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the model doesn't support part of the message"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "el modelo no admite parte del mensaje"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "モデルがメッセージの一部に対応していません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모델이 메시지의 일부를 지원하지 않음"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這個模型不支援訊息裡的部分內容"
+          }
+        }
+      }
+    },
     "这个模型不支持这个思考强度" : {
       "localizations" : {
         "en" : {
@@ -122502,6 +124216,176 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "這個模型不支援這個思考強度"
+          }
+        }
+      }
+    },
+    "这个模型不支持这条消息里的部分内容，比如图片或附件。换个模型，或者去掉它们重新发。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This model doesn't support part of this message, such as an image or attachment. Switch models, or remove them and send again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este modelo no admite parte de este mensaje, como una imagen o un archivo adjunto. Cambia de modelo, o quítalos y vuelve a enviarlo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このモデルは、このメッセージの一部（画像や添付ファイルなど）に対応していません。モデルを切り替えるか、それらを外して送り直してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 모델은 이 메시지의 일부(이미지나 첨부 파일 등)를 지원하지 않아요. 모델을 바꾸거나 그것을 빼고 다시 보내세요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這個模型不支援這則訊息裡的部分內容，例如圖片或附件。換個模型，或者拿掉它們重新傳。"
+          }
+        }
+      }
+    },
+    "这个模型不支持选的思考强度" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the model doesn't support the chosen thinking level"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "el modelo no admite el nivel de razonamiento elegido"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "モデルが選んだ思考レベルに対応していません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모델이 선택한 생각 강도를 지원하지 않음"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這個模型不支援選的思考強度"
+          }
+        }
+      }
+    },
+    "这个模型不支持选的思考强度。换个模型或档位。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This model doesn't support the chosen thinking level. Switch models or levels."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este modelo no admite el nivel de razonamiento elegido. Cambia de modelo o de nivel."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このモデルは選んだ思考レベルに対応していません。モデルかレベルを切り替えてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 모델은 선택한 생각 강도를 지원하지 않아요. 모델이나 단계를 바꾸세요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這個模型不支援選的思考強度。換個模型或檔位。"
+          }
+        }
+      }
+    },
+    "这个模型用不了或者找不到了" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "this model is unavailable or can't be found"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "este modelo no está disponible o no se encuentra"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このモデルは使えないか、見つかりません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 모델을 쓸 수 없거나 찾을 수 없음"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這個模型用不了或找不到了"
+          }
+        }
+      }
+    },
+    "这个模型用不了或者找不到了。换个模型。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This model is unavailable or can't be found. Switch to another model."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este modelo no está disponible o no se encuentra. Cambia a otro modelo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このモデルは使えないか、見つかりません。別のモデルに切り替えてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 모델을 쓸 수 없거나 찾을 수 없어요. 다른 모델로 바꾸세요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這個模型用不了或找不到了。換個模型。"
           }
         }
       }
@@ -123424,6 +125308,40 @@
         }
       }
     },
+    "这条消息可能没存下来。先看看对话里有没有它，没有再发一次" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This message may not have been saved. Check whether it's in the chat before sending it again"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puede que este mensaje no se haya guardado. Mira si aparece en el chat antes de volver a enviarlo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このメッセージは保存されていない可能性があります。会話にあるか確認してから送り直してください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 메시지가 저장되지 않았을 수 있어요. 대화에 있는지 먼저 확인하고 없으면 다시 보내세요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這則訊息可能沒存下來。先看看對話裡有沒有它，沒有再傳一次"
+          }
+        }
+      }
+    },
     "这条消息已经不在了" : {
       "localizations" : {
         "en" : {
@@ -123590,6 +125508,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "這次整理已經不是最近一次了，還原不了"
+          }
+        }
+      }
+    },
+    "这次的请求太大，模型服务不收。开始新的一段接着聊，或者少发一些内容。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This request is too large for the model service. Start a new conversation to keep going, or send less."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta solicitud es demasiado grande para el servicio del modelo. Empieza una conversación nueva para seguir, o envía menos contenido."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このリクエストは大きすぎて、モデルのサービスが受け付けません。新しい会話を始めて続けるか、送る内容を減らしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이번 요청이 너무 커서 모델 서비스가 받지 않아요. 새 대화를 시작해 이어 가거나 내용을 줄여서 보내세요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這次的請求太大，模型服務不收。開始新的一段接著聊，或者少傳一些內容。"
           }
         }
       }
@@ -133046,6 +134998,40 @@
         }
       }
     },
+    "它正在换到新的一段，稍等一下" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It's already moving to a new conversation. Wait a moment"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya está pasando a una conversación nueva. Espera un momento"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すでに新しい会話に移っています。少しお待ちください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이미 새 대화로 옮기는 중이에요. 잠시 기다리세요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它正在換到新的一段，稍等一下"
+          }
+        }
+      }
+    },
     "它用文件工具往这些文件夹里写东西时不再先问你，跑命令照样会问。最多 %lld 个，左滑移除。" : {
       "localizations" : {
         "en" : {
@@ -137820,6 +139806,74 @@
         }
       }
     },
+    "这种连接方式不支持这个模型" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "this connection doesn't support the model"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "esta conexión no admite el modelo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この接続方法はこのモデルに対応していません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 연결 방식은 이 모델을 지원하지 않음"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這種連線方式不支援這個模型"
+          }
+        }
+      }
+    },
+    "这种连接方式不支持这个模型。换个模型。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This connection doesn't support this model. Switch to another model."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta conexión no admite este modelo. Cambia a otro modelo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この接続方法はこのモデルに対応していません。別のモデルに切り替えてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 연결 방식은 이 모델을 지원하지 않아요. 다른 모델로 바꾸세요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這種連線方式不支援這個模型。換個模型。"
+          }
+        }
+      }
+    },
     "远程控制" : {
       "localizations" : {
         "en" : {
@@ -139386,6 +141440,40 @@
         }
       }
     },
+    "新建的 Bot 用这个预设干活，之后在它自己的资料页里还能换。已有的 Bot 不变。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Bots work with this preset, and you can change it later on each Bot's own page. Existing Bots stay as they are."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los Bots nuevos trabajan con este preajuste y puedes cambiarlo luego en la página de cada Bot. Los Bots existentes no cambian."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新しく作る Bot はこのプリセットで作業します。あとから各 Bot のページで変更できます。既存の Bot は変わりません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새로 만드는 Bot은 이 프리셋으로 일하고, 나중에 각 Bot의 페이지에서 바꿀 수 있어요. 기존 Bot은 그대로예요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新建立的 Bot 用這個預設組合工作，之後在它自己的資料頁裡還能換。已有的 Bot 不變。"
+          }
+        }
+      }
+    },
     "新标签页" : {
       "localizations" : {
         "en" : {
@@ -140690,6 +142778,40 @@
         }
       }
     },
+    "在 Bot 设置里给它换个模型。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch its model in the Bot's settings."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambia su modelo en los ajustes del Bot."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bot の設定でモデルを変更してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bot 설정에서 모델을 바꾸세요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Bot 設定裡給它換個模型。"
+          }
+        }
+      }
+    },
     "Apple 登录未完成，请重试。" : {
       "localizations" : {
         "en" : {
@@ -141642,6 +143764,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "沒有有效期限，什麼時候用完都可以。"
+          }
+        }
+      }
+    },
+    "没有权限在这里新建文件夹" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You don't have permission to create a folder here"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No tienes permiso para crear una carpeta aquí"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ここにフォルダを作成する権限がありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여기에 폴더를 만들 권한이 없어요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有權限在這裡新增資料夾"
           }
         }
       }
@@ -142813,6 +144969,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "重新登入 DeepSeek 帳號"
+          }
+        }
+      }
+    },
+    "重新登录 DeepSeek 账号。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in to the DeepSeek account again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuelve a iniciar sesión en la cuenta de DeepSeek."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek アカウントにもう一度サインインしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek 계정에 다시 로그인하세요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新登入 DeepSeek 帳號。"
           }
         }
       }
@@ -146263,6 +148453,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "重設監護人密碼？"
+          }
+        }
+      }
+    },
+    "%@文件夹不会删除，会原样放进 ~/.ios/quarantined-sessions/。以后想找回，可以让 Agent 按记录里的名字放回会话目录。移动时引擎会重启一次。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ The folders aren't deleted: they go as they are into ~/.ios/quarantined-sessions/. To get one back later, ask the Agent to put it back in the sessions folder under the name in its record. The engine restarts once while they're moved."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Las carpetas no se eliminan: se guardan tal cual en ~/.ios/quarantined-sessions/. Para recuperar una más adelante, pide al Agent que la vuelva a poner en la carpeta de sesiones con el nombre que figura en su registro. El motor se reiniciará una vez al moverlas."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@フォルダは削除されず、そのまま ~/.ios/quarantined-sessions/ に移されます。あとで戻したいときは、記録にある名前でセッションフォルダに戻すよう Agent に頼めます。移すときにエンジンが一度再起動します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 폴더는 삭제되지 않고 그대로 ~/.ios/quarantined-sessions/에 옮겨져요. 나중에 되찾고 싶으면 Agent에게 기록에 있는 이름으로 세션 폴더에 다시 넣어 달라고 하면 돼요. 옮기는 동안 엔진이 한 번 다시 시작돼요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@文件夹不会删除，会原样放进 ~/.ios/quarantined-sessions/。以后想找回，可以让 Agent 按记录里的名字放回会话目录。移动时引擎会重启一次。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@資料夾不會刪除，會原樣放進 ~/.ios/quarantined-sessions/。以後想找回，可以請 Agent 依紀錄裡的名稱放回對話目錄。移動時引擎會重新啟動一次。"
           }
         }
       }
@@ -150280,6 +152510,40 @@
         }
       }
     },
+    "请求太大，模型服务不收" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the request is too large for the model service"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la solicitud es demasiado grande para el servicio del modelo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リクエストが大きすぎて、モデルのサービスが受け付けません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "요청이 너무 커서 모델 서비스가 받지 않음"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請求太大，模型服務不收"
+          }
+        }
+      }
+    },
     "请求形态" : {
       "localizations" : {
         "en" : {
@@ -151092,6 +153356,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在網頁版開啟畫布和圖庫"
+          }
+        }
+      }
+    },
+    "在群聊「%@」里要的" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asked in the group chat “%@”"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pedida en el chat grupal «%@»"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "グループチャット「%@」で頼まれたもの"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그룹 채팅 ‘%@’에서 요청함"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在群組「%@」裡要的"
           }
         }
       }
@@ -155635,6 +157933,40 @@
         }
       }
     },
+    "不显示隐藏文件夹" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide Hidden Folders"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ocultar carpetas ocultas"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隠しフォルダを表示しない"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "숨긴 폴더 숨기기"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不顯示隱藏資料夾"
+          }
+        }
+      }
+    },
     "从 Tab 栏移除" : {
       "localizations" : {
         "en" : {
@@ -156181,6 +158513,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "換成「%@」"
+          }
+        }
+      }
+    },
+    "换模型时没能压缩对话" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the conversation couldn't be compacted for the model switch"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no se pudo compactar la conversación al cambiar de modelo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "モデルの切り替え時に会話を圧縮できませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모델을 바꿀 때 대화를 압축하지 못했어요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "換模型時沒能壓縮對話"
           }
         }
       }
@@ -157967,6 +160333,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "它的私訊記錄會永久刪除，記憶和排程任務也會移除，無法復原。它會退出所有群組，以前在群組裡說過的話還留在群組裡。"
+          }
+        }
+      }
+    },
+    "它设置的模型服务已经不在了" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the model service it's set to no longer exists"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "el servicio de modelo que tiene configurado ya no existe"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定されているモデルのサービスがもうありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설정된 모델 서비스가 더 이상 없음"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它設定的模型服務已經不在了"
           }
         }
       }

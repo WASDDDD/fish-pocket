@@ -31,6 +31,10 @@ private struct SecretRequestCard: View {
         let name = request["name"].string ?? ""
         BotCard {
             Text("\(bot.name)需要密钥 \(name)").font(.subheadline.weight(.semibold))
+            // Asked while working in a group (0.4.7): the answer goes back to that group's work.
+            if let roomId = request["roomId"].string, let room = app.botTeam.room(roomId) {
+                Label("在群聊「\(app.botTeam.name(of: room))」里要的", systemImage: "person.3").font(.caption).foregroundStyle(Palette.secondary)
+            }
             if let purpose = request["purpose"].string, !purpose.isEmpty { Text(purpose).font(.footnote).foregroundStyle(Palette.secondary) }
             if request["kind"].string == "allow" && !replacing {
                 Text("这个密钥已经保存过，允许\(bot.name)使用吗？").font(.footnote)
