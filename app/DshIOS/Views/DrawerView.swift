@@ -1118,16 +1118,14 @@ struct DrawerView: View {
                 }
             }
         }
-        .alert(deleting.map(deleteTitle) ?? "", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }), presenting: deleting) { request in
-            Button("取消", role: .cancel) {}
-            Button("永久删除", role: .destructive) { Task { await delete(request.ids) } }
-        } message: { _ in
-            Text("删除后无法恢复。") + Text(verbatim: "\n") + SessionDeletion.warning
+        .permanentDeleteConfirmation(item: $deleting, title: { Text(deleteTitle($0)) }, detail: { _ in Text("删除后无法恢复。") }) { request in
+            Task { await delete(request.ids) }
         }
     }
 
     /// Archived conversations to delete for good; `title` names the one when there is one.
-    struct DeleteRequest {
+    struct DeleteRequest: Identifiable {
+        let id = UUID()
         let ids: [String]
         let title: String?
     }
@@ -1331,11 +1329,14 @@ struct DrawerView: View {
         // No full swipe: a long leftward swipe is how the drawer closes, and must not archive.
         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
             if style == .archived, archived, !session.running {
-                Button(role: .destructive) {
+                // No destructive role: the list would take the row out at once and not put it back
+                // when the confirmation is cancelled.
+                Button {
                     deleting = DeleteRequest(ids: [session.id], title: app.title(of: session.id))
                 } label: {
                     Label("删除", systemImage: "trash")
                 }
+                .tint(Palette.swipeDestructive)
             }
             Button {
                 Haptics.tap()

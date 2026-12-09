@@ -30,9 +30,13 @@ struct SessionDeletion {
 
     let app: AppModel
 
-    /// Said under every confirmation to delete for good.
+    /// The warning in every confirmation to delete for good (`PermanentDeleteSheet`), its first
+    /// sentence bold. Its words were settled with the person: change them only with them.
+    /// The bold sentence goes in as a placeholder, so a language that puts a space between
+    /// sentences has it in its translation.
     static var warning: Text {
-        Text("永久删除由 App 内置的第三方插件完成，DSH 以后升级可能和它不兼容，导致相关会话或 Bot 出问题。")
+        let notice = Text("注意：DSH 和 DS Bot 官方都不支持永久删除。").bold()
+        return Text("\(notice)这个功能由 App 内置的第三方插件和 App 自己的代码完成，可能造成数据错误或数据冲突；DSH 或 DS Bot 升级后，还可能和它不兼容。")
     }
 
     /// The archived conversations of `ids` that are the person's own. ds-bot is asked which
@@ -56,7 +60,7 @@ struct SessionDeletion {
     }
 
     /// Delete `ids` for good. Pass only what `ownArchived` let through, or the sessions of a
-    /// Bot ds-bot has just let go of (`BotModel.deleteBot`).
+    /// Bot or group chat ds-bot has just let go of (`BotModel.deleteBot`, `deleteRoom`).
     func delete(_ ids: [String]) async throws -> Outcome {
         var outcome = Outcome()
         var seen = Set<String>()
