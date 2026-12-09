@@ -123,7 +123,7 @@ struct MiniAppScreen: View {
                 .background(page.backdrop ?? Color(uiColor: .systemBackground))
                 // Over an example: it may change or go in a later version (`ExampleNote`).
                 .safeAreaInset(edge: .top, spacing: 0) {
-                    if notice.accepted, !tooNew, !exampleNoteClosed, MiniAppExamples.ids.contains(app.id) {
+                    if exampleNoteShown {
                         ExampleNote(app: app) { withAnimation { exampleNoteClosed = true } }
                             .transition(.move(edge: .top).combined(with: .opacity))
                     }
@@ -224,12 +224,18 @@ struct MiniAppScreen: View {
         if #available(iOS 26.0, *) { true } else { false }
     }
 
+    /// An example's note is up: the page starts below it, not under the bar (the web view keeps
+    /// clear of the system's bar only, and would run under the note).
+    private var exampleNoteShown: Bool {
+        notice.accepted && !tooNew && !exampleNoteClosed && MiniAppExamples.ids.contains(app.id)
+    }
+
     /// Full screen, down to the screen's bottom edge (the page's background fills the home
     /// indicator's strip). In a tab it stops at the tab bar, where a page's own bottom bar would be
     /// hidden under it; the page's background still shows through the bar.
     private var edges: Edge.Set {
         let bottom: Edge.Set = close == nil ? [] : .bottom
-        return Self.underBar ? bottom.union(.top) : bottom
+        return Self.underBar && !exampleNoteShown ? bottom.union(.top) : bottom
     }
 
     private func errorBanner(_ error: String) -> some View {
