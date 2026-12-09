@@ -1,8 +1,9 @@
 import Foundation
 
-/// `NameCheck`: only a plain answer that a name cannot be used stops it; no account, an error or no
-/// answer lets it through. A name is asked about once, and its answer is kept by a hash. A group
-/// whose own name cannot be used is named after its members again.
+/// `NameCheck`: only a plain answer that a text cannot be used stops it; no account, an error or no
+/// answer lets it through. A text being saved is asked about every time; its answer is kept by a
+/// hash, and holds when the service cannot be asked. A group whose own name cannot be used is named
+/// after its members again, each name asked about once.
 @main
 enum NameCheckTests {
     /// The service stand-in: what it answers for each name, and every name it was asked about.
@@ -50,25 +51,37 @@ enum NameCheckTests {
         expect(await check.usable("出错了", kind: .group))
         expect(await service.asked.filter { $0 == "group:出错了" }.count == 2)
 
-        // A plain no stops the name; the answer is kept, so the next time nothing is asked.
+        // A plain no stops the name. Saving asks every time.
         expect(await !check.usable("坏名字", kind: .group))
         expect(await !check.usable(" 坏名字\n", kind: .group))
         expect(await check.usable("好名字", kind: .bot))
         expect(await check.usable("好名字", kind: .bot))
-        expect(await service.asked.filter { $0 == "group:坏名字" }.count == 1)
-        expect(await service.asked.filter { $0 == "bot:好名字" }.count == 1)
+        expect(await service.asked.filter { $0 == "group:坏名字" }.count == 2)
+        expect(await service.asked.filter { $0 == "bot:好名字" }.count == 2)
         // A group's answer is not a Bot's.
         _ = await check.usable("坏名字", kind: .bot)
         expect(await service.asked.contains("bot:坏名字"))
+        // The other texts are asked about by their own kind.
+        expect(await !check.usable("坏名字", kind: .botInstructions))
+        expect(await service.asked.contains("bot_instructions:坏名字"))
+        expect(NameCheck.Kind.bot.isName && NameCheck.Kind.group.isName && !NameCheck.Kind.groupNotice.isName)
 
-        // Kept on this device by a hash only, and read back by a new checker.
+        // Kept on this device by a hash only, and read back by a new checker: what the service said
+        // holds when it cannot be asked.
         let stored = (try? String(contentsOf: file, encoding: .utf8)) ?? ""
         expect(!stored.isEmpty && !stored.contains("坏名字") && !stored.contains("好名字"))
+        let offline = checker()
+        await service.set("坏名字", .failed)
+        await service.set("好名字", .unavailable)
+        expect(await !offline.usable("坏名字", kind: .group))
+        expect(await offline.usable("好名字", kind: .bot))
+        await service.set("坏名字", .usable(false))
+        // What it says now wins: a review switched on there holds at once.
         let reopened = checker()
-        let before = await service.asked.count
-        expect(await !reopened.usable("坏名字", kind: .group))
+        await service.set("好名字", .usable(false))
+        expect(await !reopened.usable("好名字", kind: .bot))
+        await service.set("好名字", .usable(true))
         expect(await reopened.usable("好名字", kind: .bot))
-        expect(await service.asked.count == before)
 
         // In passing: a group with a name that cannot be used is to be renamed; one named after its
         // members is not asked about; a known name is not asked about again.
@@ -105,6 +118,6 @@ enum NameCheckTests {
         expect(await saved.groupsToRename([(id: "g8", name: "出错了", named: true)]).isEmpty)
         expect(await service.asked.count == afterSave)
 
-        print("let through, a plain no, kept by hash, asked once, groups to rename, waiting after a failure passed")
+        print("let through, a plain no, asked on every save, kept by hash, groups to rename, waiting after a failure passed")
     }
 }

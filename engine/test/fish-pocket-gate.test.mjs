@@ -1,6 +1,6 @@
 // The mainland edition's hold on DS Bot's tools (plugins/ios-host/fish-pocket-gate.mjs): creating a
-// Bot or a group, and naming one or giving one a photo, need the Fish Pocket account, and the name
-// and photo pass the service's checks first, as on the app's screens.
+// Bot or a group, and setting its name, other texts or photo, need the Fish Pocket account, and they
+// pass the service's checks first, as on the app's screens.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -14,7 +14,7 @@ import * as nativeExecutor from '@deepseek-ai/dsh-tool-executor-native';
 import { Session } from '@deepseek-ai/dsh-session';
 import {
   check, gateApplies, gatedPart, installFishPocketGate, nameRefusal, photoBytes,
-  PHOTO_REFUSAL, SIGN_IN_REFUSAL,
+  PHOTO_REFUSAL, SIGN_IN_REFUSAL, textRefusal,
 } from '../plugins/ios-host/fish-pocket-gate.mjs';
 
 const ORIGIN = 'https://fish.example';
@@ -44,14 +44,19 @@ test('applies in the mainland edition with the service, and only there', () => {
   assert.equal(gateApplies({ FISH_POCKET_EDITION: 'cn' }), false, 'no service, no account to ask for');
 });
 
-test('looks at creating, and at changing a name or a photo', () => {
-  assert.deepEqual(gatedPart('create_bot', { name: ' 小测 ', role: 'r', instructions: 'i' }), { kind: 'bot', name: '小测', photo: '' });
-  assert.deepEqual(gatedPart('create_group', { members: ['A'] }), { kind: 'group', name: '', photo: '' });
-  assert.deepEqual(gatedPart('update_bot', { avatar: '/tmp/a.png' }), { kind: 'bot', name: '', photo: '/tmp/a.png' });
-  assert.equal(gatedPart('update_bot', { role: 'Editor', instructions: 'x' }), undefined);
+test('looks at creating, and at changing a name, another text or a photo', () => {
+  assert.deepEqual(gatedPart('create_bot', { name: ' 小测 ', role: 'r', instructions: ' i ', brief: 'b', model: 'm' }), {
+    kind: 'bot', name: '小测', photo: '',
+    texts: [{ kind: 'bot_role', text: 'r' }, { kind: 'bot_instructions', text: 'i' }, { kind: 'bot_brief', text: 'b' }],
+  });
+  assert.deepEqual(gatedPart('create_group', { members: ['A'] }), { kind: 'group', name: '', photo: '', texts: [] });
+  assert.deepEqual(gatedPart('update_bot', { avatar: '/tmp/a.png' }), { kind: 'bot', name: '', photo: '/tmp/a.png', texts: [] });
+  assert.deepEqual(gatedPart('update_bot', { role: 'Editor' }).texts, [{ kind: 'bot_role', text: 'Editor' }]);
+  assert.deepEqual(gatedPart('update_group', { notice: 'hi', add_members: ['B'] }).texts, [{ kind: 'group_notice', text: 'hi' }]);
+  assert.equal(gatedPart('update_bot', { instructions: '', model: 'm' }), undefined, 'clearing a text needs nothing');
   assert.equal(gatedPart('update_bot', { avatar: '' }), undefined, 'taking the photo away needs nothing');
-  assert.equal(gatedPart('update_group', { name: '' }), undefined, 'named after its members again');
-  assert.equal(gatedPart('update_group', { notice: 'hi', add_members: ['B'] }), undefined);
+  assert.equal(gatedPart('update_group', { name: '', add_members: ['B'] }), undefined, 'named after its members again');
+  assert.equal(gatedPart('update_bot', { brief: 'x' }), undefined, 'a brief is only for a new Bot');
   assert.equal(gatedPart('send_message', { name: 'x' }), undefined);
 });
 
@@ -60,8 +65,23 @@ test('signed out: refused before anything is asked', async () => {
   for (const [tool, args] of [['create_bot', { name: '小测' }], ['create_group', { members: ['A'] }], ['update_bot', { name: '新名字' }], ['update_group', { avatar: 'data:image/png;base64,AAAA' }]]) {
     await assert.rejects(run(tool, args, { key: undefined, fetcher }), { message: SIGN_IN_REFUSAL });
   }
+  await assert.rejects(run('update_bot', { role: 'Editor' }, { key: undefined, fetcher }), { message: SIGN_IN_REFUSAL });
   assert.equal(calls.length, 0);
-  await run('update_bot', { role: 'Editor' }, { key: undefined, fetcher });
+  await run('update_bot', { model: 'other/model' }, { key: undefined, fetcher });
+});
+
+test('signed in: a text the service turns down stops the call and is named', async () => {
+  const { fetcher, calls } = service({ '/v1/texts/check': { ok: false } });
+  await assert.rejects(run('update_bot', { instructions: '坏说明' }, { fetcher }), { message: textRefusal('bot_instructions') });
+  assert.deepEqual(calls.map((c) => [c.where, c.body]), [['/v1/texts/check', { kind: 'bot_instructions', text: '坏说明' }]]);
+  assert.equal(calls[0].headers.authorization, `Bearer ${KEY}`);
+  await assert.rejects(run('create_group', { members: ['A'], notice: '坏公告' }, { fetcher }), { message: textRefusal('group_notice') });
+
+  // Only the one turned down: the name and the other texts pass.
+  const one = service({ '/v1/texts/check': { ok: true } });
+  const picky = async (url, init) => (JSON.parse(init.body).kind === 'bot_brief' ? Response.json({ ok: false }) : one.fetcher(url, init));
+  await assert.rejects(run('create_bot', { name: '小测', role: '研究员', instructions: '查资料', brief: '坏的第一件事' }, { fetcher: picky }), { message: textRefusal('bot_brief') });
+  assert.deepEqual(one.calls.map((c) => c.body.kind), ['bot', 'bot_role', 'bot_instructions']);
 });
 
 test('signed in: a name the service turns down stops the call', async () => {

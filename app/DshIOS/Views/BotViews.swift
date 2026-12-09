@@ -811,8 +811,8 @@ struct BotCreateSheet: View {
     @State private var instructions = ""
     @State private var brief = ""
     @State private var saving = false
-    /// The service said the name typed cannot be used (`NameCheck`).
-    @State private var refused = false
+    /// The texts the service said cannot be used (`NameCheck`).
+    @State private var refused: Set<NameCheck.Kind> = []
     /// The model picked was put back after 取消 on the line notice; that change asks nothing.
     @State private var reverting = false
 
@@ -831,9 +831,9 @@ struct BotCreateSheet: View {
                         TextField("名字，比如：研究员", text: $name)
                         TextField("负责什么，比如：查资料、给出处", text: $role)
                     } footer: {
-                        if refused { Text("这个名字不能用，换一个吧").foregroundStyle(Palette.removed) }
+                        refusals(.bot, .botRole)
                     }
-                    .id(Self.nameRow)
+                    .id(NameCheck.Kind.bot)
                     Section("形象") { BotLookPicker(shape: $shape, color: $color) }
                     Section {
                         Picker("模型", selection: $model) {
@@ -846,20 +846,30 @@ struct BotCreateSheet: View {
                     }
                     Section {
                         TextField("它做事时要遵守的要求、偏好和背景", text: $instructions, axis: .vertical).lineLimit(3...8)
-                    } header: { Text("工作说明（可不填）") }
+                    } header: { Text("工作说明（可不填）") } footer: { refusals(.botInstructions) }
+                    .id(NameCheck.Kind.botInstructions)
                     Section {
                         TextField("比如：帮我整理这周的行业新闻", text: $brief, axis: .vertical).lineLimit(2...6)
                     } header: { Text("先交给它一件事（可不填）") } footer: {
-                        Text("不填的话，新 Bot 会先打个招呼。之后可以私聊，也可以拉进群。")
+                        VStack(alignment: .leading, spacing: 4) {
+                            refusals(.botBrief)
+                            Text("不填的话，新 Bot 会先打个招呼。之后可以私聊，也可以拉进群。")
+                        }
                     }
+                    .id(NameCheck.Kind.botBrief)
                 }
                 .navigationTitle("新建 Bot")
                 .navigationBarTitleDisplayMode(.inline)
                 .saveToolbar(canSave: !name.trimmingCharacters(in: .whitespaces).isEmpty, saving: saving, cancel: { dismiss() }) { create() }
                 .onAppear { if color == nil { color = team.colorKeys.filter { !["charcoal", "graphite", "black", "gray", "brown"].contains($0) }.randomElement() } }
-                .onChange(of: name) { refused = false }
-                .onChange(of: refused) {
-                    if refused { withAnimation { scroller.scrollTo(Self.nameRow, anchor: .top) } }
+                .onChange(of: name) { refused.remove(.bot) }
+                .onChange(of: role) { refused.remove(.botRole) }
+                .onChange(of: instructions) { refused.remove(.botInstructions) }
+                .onChange(of: brief) { refused.remove(.botBrief) }
+                .onChange(of: refused) { old, new in
+                    // To the first text turned down; the role is in the name's section.
+                    guard new.count > old.count, let first = Self.order.first(where: new.contains) else { return }
+                    withAnimation { scroller.scrollTo(first == .botRole ? NameCheck.Kind.bot : first, anchor: .top) }
                 }
                 // Onto a line that is not Fish Pocket (mainland edition), as in the model list.
                 .onChange(of: model) { old, new in
@@ -879,7 +889,18 @@ struct BotCreateSheet: View {
         }
     }
 
-    private static let nameRow = "name"
+    /// The texts checked, in the order they are on the page.
+    private static let order: [NameCheck.Kind] = [.bot, .botRole, .botInstructions, .botBrief]
+
+    /// What is said under a section with texts turned down.
+    @ViewBuilder private func refusals(_ kinds: NameCheck.Kind...) -> some View {
+        let shown = kinds.filter(refused.contains)
+        if !shown.isEmpty {
+            VStack(alignment: .leading, spacing: 4) {
+                ForEach(shown, id: \.self) { Text($0.refusal).foregroundStyle(Palette.removed) }
+            }
+        }
+    }
 
     private func create() {
         let team = app.botTeam
@@ -892,14 +913,15 @@ struct BotCreateSheet: View {
         if !first.isEmpty { payload["brief"] = .string(first) }
         saving = true
         Task {
-            // The name is checked, signed in first (mainland edition).
-            if await !FishPocketGate.signedIn(app, for: .name) {
+            // Every text is checked, signed in first (mainland edition).
+            if await !FishPocketGate.signedIn(app, for: .text) {
                 saving = false
                 return
             }
-            if await !NameCheck.shared.usable(name, kind: .bot) {
+            let turnedDown = await NameCheck.shared.refused([(.bot, name), (.botRole, role), (.botInstructions, rules), (.botBrief, first)])
+            if !turnedDown.isEmpty {
                 saving = false
-                refused = true
+                refused = turnedDown
                 Haptics.warning()
                 return
             }

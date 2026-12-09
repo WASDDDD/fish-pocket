@@ -1,15 +1,16 @@
 import Foundation
 
 /// `AvatarCheck`: only a plain answer that a photo cannot be used stops it; an error or no answer
-/// lets it through and is asked again next time. A photo is asked about once per kind, and its
-/// answer is kept by a hash.
+/// lets it through. A photo being saved is asked about every time, per kind; its answer is kept by
+/// a hash, and holds when the service cannot be asked.
 @main
 enum AvatarCheckTests {
     /// The service stand-in: what it answers for each picture, and every picture it was asked about.
     actor Service {
-        let answers: [String: NameCheck.Answer]
+        var answers: [String: NameCheck.Answer]
         private(set) var asked: [String] = []
         init(_ answers: [String: NameCheck.Answer]) { self.answers = answers }
+        func set(_ picture: String, _ answer: NameCheck.Answer) { answers[picture] = answer }
         func ask(_ kind: AvatarCheck.Kind, _ picture: String) -> NameCheck.Answer {
             asked.append("\(kind.rawValue):\(picture)")
             return answers[picture] ?? .usable(true)
@@ -38,25 +39,29 @@ enum AvatarCheckTests {
         expect(await check.usable("data:image/jpeg;base64,ERR", kind: .bot))
         expect(await service.asked.filter { $0 == "bot:data:image/jpeg;base64,ERR" }.count == 2)
 
-        // A plain no stops the photo; answers are kept, per kind.
+        // A plain no stops the photo. Saving asks every time, per kind.
         expect(await !check.usable(bad, kind: .bot))
         expect(await !check.usable(bad, kind: .bot))
         expect(await check.usable(good, kind: .group))
         expect(await check.usable(good, kind: .group))
-        expect(await service.asked.filter { $0 == "bot:\(bad)" }.count == 1)
-        expect(await service.asked.filter { $0 == "group:\(good)" }.count == 1)
+        expect(await service.asked.filter { $0 == "bot:\(bad)" }.count == 2)
+        expect(await service.asked.filter { $0 == "group:\(good)" }.count == 2)
         _ = await check.usable(bad, kind: .group)
         expect(await service.asked.contains("group:\(bad)"))
 
-        // Kept on this device by a hash only, and read back by a new checker.
+        // Kept on this device by a hash only, and read back by a new checker: what the service said
+        // holds when it cannot be asked.
         let stored = (try? String(contentsOf: file, encoding: .utf8)) ?? ""
         expect(!stored.isEmpty && !stored.contains("BAD") && !stored.contains("GOOD"))
         let reopened = checker()
-        let before = await service.asked.count
+        await service.set(bad, .failed)
+        await service.set(good, .failed)
         expect(await !reopened.usable(bad, kind: .bot))
         expect(await reopened.usable(good, kind: .group))
-        expect(await service.asked.count == before)
+        // What it says now wins: a photo let through before (the review off) is stopped once it is on.
+        await service.set(good, .usable(false))
+        expect(await !reopened.usable(good, kind: .group))
 
-        print("let through, a plain no, kept by hash per kind, asked once passed")
+        print("let through, a plain no, asked on every save, kept by hash per kind passed")
     }
 }

@@ -13,13 +13,13 @@ struct BotTextPage: View {
     /// Empty is a value of its own (cleared), not a missing one.
     var optional = false
     var note: LocalizedStringKey?
-    /// A name: checked before it is saved (`NameCheck`), and kept off when it cannot be used.
-    var nameKind: NameCheck.Kind?
+    /// Checked before it is saved (`NameCheck`), signed in first, and kept off when it cannot be used.
+    var checked: NameCheck.Kind?
     let save: (String) async -> Bool
 
     @State private var text = ""
     @State private var saving = false
-    /// The service said the name typed cannot be used.
+    /// The service said the text typed cannot be used.
     @State private var refused = false
     @FocusState private var focused: Bool
 
@@ -42,7 +42,7 @@ struct BotTextPage: View {
                 VStack(alignment: .leading, spacing: 4) {
                     if let note { Text(note) }
                     if let limit, over { Text("最多 \(limit) 个字").foregroundStyle(Palette.removed) }
-                    if refused { Text("这个名字不能用，换一个吧").foregroundStyle(Palette.removed) }
+                    if refused, let checked { Text(checked.refusal).foregroundStyle(Palette.removed) }
                 }
             }
         }
@@ -60,12 +60,12 @@ struct BotTextPage: View {
     private func commit(_ trimmed: String) {
         saving = true
         Task {
-            // A name of its own is checked, signed in first (mainland edition); cleared is not.
-            if nameKind != nil, !trimmed.isEmpty, await !FishPocketGate.signedIn(app, for: .name) {
+            // A text of its own is checked, signed in first (mainland edition); cleared is not.
+            if let checked, !trimmed.isEmpty, await !FishPocketGate.signedIn(app, for: checked.gate) {
                 saving = false
                 return
             }
-            if let nameKind, await !NameCheck.shared.usable(trimmed, kind: nameKind) {
+            if let checked, await !NameCheck.shared.usable(trimmed, kind: checked) {
                 saving = false
                 refused = true
                 Haptics.warning()

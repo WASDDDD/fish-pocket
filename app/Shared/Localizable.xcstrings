@@ -69,6 +69,40 @@
         }
       }
     },
+    "Bot 和群聊的资料要先经过 Fish Pocket 的内容审核，需要登录 Fish Pocket 账号。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bot and group chat details go through Fish Pocket's content review first, so you need to sign in to a Fish Pocket account."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los datos de los bots y de los grupos pasan primero por la revisión de contenido de Fish Pocket, así que necesitas iniciar sesión en una cuenta de Fish Pocket."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bot とグループチャットの設定内容は、先に Fish Pocket の内容審査を受けます。Fish Pocket アカウントへのサインインが必要です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bot과 그룹 채팅의 정보는 먼저 Fish Pocket의 콘텐츠 심사를 거쳐요. Fish Pocket 계정에 로그인해야 해요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bot 和群組的資料要先經過 Fish Pocket 的內容審核，需要登入 Fish Pocket 帳號。"
+          }
+        }
+      }
+    },
     "DeepSeek 深度求索" : {
       "localizations" : {
         "en" : {
@@ -1089,6 +1123,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "登入後才能儲存名字"
+          }
+        }
+      }
+    },
+    "登录后才能保存" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign In to Save"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicia sesión para guardar"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存するにはサインインが必要です"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "로그인해야 저장할 수 있어요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登入後才能儲存"
           }
         }
       }
@@ -122919,6 +122987,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "這個名字不能用，換一個吧"
+          }
+        }
+      }
+    },
+    "这个角色不能用，换一个吧" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This role can't be used. Try another one."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este rol no se puede usar. Prueba con otro."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この担当内容は使えません。別の内容にしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 담당 업무는 사용할 수 없어요. 다른 내용으로 바꿔 주세요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這個角色不能用，換一個吧"
+          }
+        }
+      }
+    },
+    "这段文字不能用，改一下吧" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This text can't be used. Please change it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este texto no se puede usar. Cámbialo, por favor."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この文章は使えません。書き直してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 내용은 사용할 수 없어요. 고쳐 주세요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這段文字不能用，改一下吧"
           }
         }
       }

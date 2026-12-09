@@ -8,8 +8,9 @@ import Foundation
 /// Only a plain `{ok: false}` stops a photo. Anything else lets it through: a service that does not
 /// know the call, an error, no answer within a few seconds.
 ///
-/// Answers are kept on this device, by a hash of the kind and the picture, so a photo is asked
-/// about once.
+/// A photo being saved is asked about every time: the service keeps its verdicts, so asking again
+/// costs it nothing, and a review switched on there holds at once. The answers are also kept on this
+/// device, by a hash of the kind and the picture, for when the service cannot be asked.
 actor AvatarCheck {
     enum Kind: String, Sendable { case bot, group }
 
@@ -26,13 +27,12 @@ actor AvatarCheck {
         known = stored?.known ?? [:]
     }
 
-    /// Before saving a picture (`data:` URL, as the Bot keeps it): false only when the service said
-    /// it cannot be used.
+    /// Before saving a picture (`data:` URL, as the Bot keeps it): false only when the service says
+    /// it cannot be used, or cannot be asked now and said so before.
     func usable(_ picture: String, kind: Kind) async -> Bool {
         guard !picture.isEmpty else { return true }
         let key = Self.key(picture, kind: kind)
-        if let known = known[key] { return known }
-        guard case .usable(let usable) = await ask(kind, picture) else { return true }
+        guard case .usable(let usable) = await ask(kind, picture) else { return known[key] ?? true }
         remember(key, usable)
         return usable
     }

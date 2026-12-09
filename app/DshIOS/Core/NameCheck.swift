@@ -1,19 +1,30 @@
 import CryptoKit
 import Foundation
 
-/// Whether a name for a group chat or a Bot can be used, as the Fish Pocket service says
-/// (`POST /v1/names/check` with `{kind, name}`, answered `200 {ok}`). Only the mainland edition asks.
+/// Whether a text for a group or a Bot can be used, as the Fish Pocket service says: a name
+/// (`POST /v1/names/check` with `{kind, name}`), or another text the user writes for one, its role,
+/// instructions, first brief or a group's notice (`POST /v1/texts/check` with `{kind, text}`), both
+/// answered `200 {ok}`. Only the mainland edition asks.
 ///
-/// Only a plain `{ok: false}` stops a name. Anything else lets it through: no Fish Pocket account,
+/// Only a plain `{ok: false}` stops a text. Anything else lets it through: no Fish Pocket account,
 /// a service that does not know the call, an error, no answer within a few seconds. Nobody is held
 /// up by it.
 ///
-/// Answers are kept on this device, by a hash of the kind and the name, so a name is asked about
-/// once. After a call that failed, saving or in passing, the checks made in passing
-/// (`groupsToRename`) wait a while before asking again; a name the user is saving is always asked
-/// about.
+/// A text being saved is asked about every time: the service keeps its verdicts, so asking again
+/// costs it nothing, and a review switched on or a rule changed there holds at once. The answers
+/// are also kept on this device, by a hash of the kind and the text, for the checks made in passing
+/// (`groupsToRename`, which ask about a name once) and for a save when the service cannot be
+/// asked. After a call that failed, saving or in passing, the checks made in passing wait a while
+/// before asking again.
 actor NameCheck {
-    enum Kind: String, Sendable { case group, bot }
+    enum Kind: String, Sendable {
+        /// Names.
+        case group, bot
+        /// The other texts: a Bot's role, its instructions, the brief a new Bot starts from, a group's notice.
+        case botRole = "bot_role", botInstructions = "bot_instructions", botBrief = "bot_brief", groupNotice = "group_notice"
+
+        var isName: Bool { self == .group || self == .bot }
+    }
 
     /// What asking the service came to.
     enum Answer: Sendable, Equatable {
@@ -44,21 +55,33 @@ actor NameCheck {
         known = stored?.known ?? [:]
     }
 
-    /// Before saving a name the user typed: false only when the service said it cannot be used.
+    /// Before saving a text the user typed: false only when the service says it cannot be used, or
+    /// cannot be asked now and said so before.
     func usable(_ name: String, kind: Kind) async -> Bool {
         let name = Self.clean(name)
         guard !name.isEmpty else { return true }
         let key = Self.key(name, kind: kind)
-        if let known = known[key] { return known }
         switch await ask(kind, name) {
         case .usable(let usable):
             remember(key, usable)
             return usable
         case .unavailable:
-            return true
+            return known[key] ?? true
         case .failed:
             quietUntil = now().addingTimeInterval(Self.pause)
-            return true
+            return known[key] ?? true
+        }
+    }
+
+    /// Before saving several texts together: the kinds the service turns down, asked about at once.
+    func refused(_ texts: [(kind: Kind, text: String)]) async -> Set<Kind> {
+        await withTaskGroup(of: Kind?.self) { group in
+            for item in texts {
+                group.addTask { await self.usable(item.text, kind: item.kind) ? nil : item.kind }
+            }
+            var refused: Set<Kind> = []
+            for await kind in group { if let kind { refused.insert(kind) } }
+            return refused
         }
     }
 

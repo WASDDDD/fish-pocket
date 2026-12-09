@@ -2,18 +2,20 @@ import SwiftUI
 import UIKit
 
 /// What the mainland edition does only with a Fish Pocket account: reporting what the AI made, and
-/// naming a Bot or a group or giving one a photo (both checked by the Fish Pocket service first).
+/// naming a Bot or a group, writing its other texts or giving one a photo (all checked by the Fish
+/// Pocket service first).
 /// Signed out, a card says why, and 登录 opens the Fish Pocket page over whatever is on screen; it
 /// closes by itself once the account is in (and its number bound, when the service asks for one).
 @MainActor
 enum FishPocketGate {
     enum Reason {
-        case report, name, avatar
+        case report, name, text, avatar
 
         var title: String {
             switch self {
             case .report: String(localized: "登录后才能举报")
             case .name: String(localized: "登录后才能保存名字")
+            case .text: String(localized: "登录后才能保存")
             case .avatar: String(localized: "登录后才能使用照片")
             }
         }
@@ -22,6 +24,7 @@ enum FishPocketGate {
             switch self {
             case .report: String(localized: "举报需要登录 Fish Pocket 账号，方便我们核实情况，并把处理结果告诉你。")
             case .name: String(localized: "Bot 和群聊的名字要先经过 Fish Pocket 的内容审核，需要登录 Fish Pocket 账号。")
+            case .text: String(localized: "Bot 和群聊的资料要先经过 Fish Pocket 的内容审核，需要登录 Fish Pocket 账号。")
             case .avatar: String(localized: "照片头像要先经过 Fish Pocket 的内容审核，需要登录 Fish Pocket 账号。")
             }
         }
@@ -61,6 +64,20 @@ enum FishPocketGate {
             guard isBeingDismissed || presentingViewController == nil else { return }
             closed?()
             closed = nil
+        }
+    }
+}
+
+extension NameCheck.Kind {
+    /// Why saving a text of this kind asks for the account.
+    @MainActor var gate: FishPocketGate.Reason { isName ? .name : .text }
+
+    /// What is said under a text of this kind the service turned down.
+    var refusal: LocalizedStringKey {
+        switch self {
+        case .group, .bot: "这个名字不能用，换一个吧"
+        case .botRole: "这个角色不能用，换一个吧"
+        case .botInstructions, .botBrief, .groupNotice: "这段文字不能用，改一下吧"
         }
     }
 }

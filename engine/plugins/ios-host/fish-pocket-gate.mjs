@@ -1,16 +1,19 @@
-// In the mainland edition a Bot's or a group's name, and a photo for one, are saved only with a
-// Fish Pocket account and only after the Fish Pocket service has checked them: the app's screens
-// do it (FishPocketGate, NameCheck, AvatarCheck in the app). The agent reaches the same things
-// through DS Bot's own tools, which do not go through those screens, so the same rules hold here,
-// when a tool is called. Nothing is added to or taken from the tool list.
+// In the mainland edition a Bot's or a group's name, the other texts the user writes for one (a
+// Bot's role, instructions and first brief, a group's notice) and a photo for one are saved only
+// with a Fish Pocket account and only after the Fish Pocket service has checked them: the app's
+// screens do it (FishPocketGate, NameCheck, AvatarCheck in the app). The agent reaches the same
+// things through DS Bot's own tools, which do not go through those screens, so the same rules hold
+// here, when a tool is called. Nothing is added to or taken from the tool list.
 //
-// - create_bot and create_group always; update_bot and update_group when they set a name or a
-//   photo. Taking a photo away, or naming a group after its members again, needs nothing.
+// - create_bot and create_group always; update_bot and update_group when they set a name, one of
+//   those texts or a photo. Clearing a text, taking a photo away, or naming a group after its
+//   members again, needs nothing.
 // - Signed out (the engine has no runtime key): refused, and the model is told to ask the user to
 //   sign in first.
-// - Signed in: the name, then the photo, go to the Fish Pocket service with the runtime key
-//   (`POST /v1/names/check`, `POST /v1/avatars/check`). Only a plain `{ok: false}` stops the call;
-//   an error, any other answer or none within a few seconds lets it through, as in the app.
+// - Signed in: the name, then the texts, then the photo, go to the Fish Pocket service with the
+//   runtime key (`POST /v1/names/check`, `POST /v1/texts/check`, `POST /v1/avatars/check`). Only a
+//   plain `{ok: false}` stops the call; an error, any other answer or none within a few seconds lets
+//   it through, as in the app.
 // - The other edition, and a build without the service (no FISH_POCKET_API_URL), are not held up.
 //
 // The app names its edition in FISH_POCKET_EDITION (`cn`, `global`); a build that names none is the
@@ -28,17 +31,29 @@ const MAX_PHOTO_BYTES = 512 * 1024;
 /** The longest side of the JPEG a photo is turned into, as the app sends it. */
 const PHOTO_SIDE = 512;
 
-/** What each tool names, and which of its arguments are a name and a photo. */
+/**
+ * What each tool names (its `name` and `avatar` are the name and the photo), and which of its other
+ * arguments are texts, by the kind `/v1/texts/check` takes.
+ */
 export const GATED = {
-  create_bot: { kind: 'bot', always: true },
-  update_bot: { kind: 'bot', always: false },
-  create_group: { kind: 'group', always: true },
-  update_group: { kind: 'group', always: false },
+  create_bot: { kind: 'bot', always: true, texts: { role: 'bot_role', instructions: 'bot_instructions', brief: 'bot_brief' } },
+  update_bot: { kind: 'bot', always: false, texts: { role: 'bot_role', instructions: 'bot_instructions' } },
+  create_group: { kind: 'group', always: true, texts: { notice: 'group_notice' } },
+  update_group: { kind: 'group', always: false, texts: { notice: 'group_notice' } },
 };
 
-export const SIGN_IN_REFUSAL = 'Not done: in this app, creating a Bot or a group, naming one and giving one a photo need the user\'s Fish Pocket account, and the user is not signed in. Ask the user to sign in first (the app\'s Explore tab → Model Settings → Fish Pocket Account; in the sidebar on an iPad before iOS 18), then try again.';
+export const SIGN_IN_REFUSAL = 'Not done: in this app, creating a Bot or a group, and setting its name, role, instructions, notice or photo, need the user\'s Fish Pocket account, and the user is not signed in. Ask the user to sign in first (the app\'s Explore tab → Model Settings → Fish Pocket Account; in the sidebar on an iPad before iOS 18), then try again.';
 
 export const nameRefusal = (name) => `Not done: the name "${name}" did not pass Fish Pocket's content review and cannot be used. Ask the user for another name.`;
+
+const TEXT_NAMES = {
+  bot_role: 'the Bot\'s role',
+  bot_instructions: 'the Bot\'s instructions',
+  bot_brief: 'the brief for the new Bot',
+  group_notice: 'the group\'s notice',
+};
+
+export const textRefusal = (kind) => `Not done: ${TEXT_NAMES[kind]} did not pass Fish Pocket's content review and cannot be used. Ask the user to change it.`;
 
 export const PHOTO_REFUSAL = 'Not done: this photo did not pass Fish Pocket\'s content review and cannot be used. Leave the photo out, or ask the user for another one.';
 
@@ -50,16 +65,19 @@ export function gateApplies(env = process.env) {
 const text = (value) => (typeof value === 'string' ? value.trim() : '');
 
 /**
- * What a call would save that the gate looks at: a name, a photo (its input as the tool takes it),
- * and whether it creates something. Undefined when it saves neither and creates nothing.
+ * What a call would save that the gate looks at: a name, the other texts, a photo (its input as the
+ * tool takes it). Undefined when it saves none of them and creates nothing.
  */
 export function gatedPart(toolName, args) {
   const rule = GATED[toolName];
   if (rule === undefined) return undefined;
   const name = text(args?.name);
   const photo = text(args?.avatar);
-  if (!rule.always && name === '' && photo === '') return undefined;
-  return { kind: rule.kind, name, photo };
+  const texts = Object.entries(rule.texts)
+    .map(([arg, kind]) => ({ kind, text: text(args?.[arg]) }))
+    .filter((item) => item.text !== '');
+  if (!rule.always && name === '' && photo === '' && texts.length === 0) return undefined;
+  return { kind: rule.kind, name, texts, photo };
 }
 
 /** `{ok: false}` and nothing else: no. Anything else, an error or no answer in time: yes. */
@@ -149,6 +167,10 @@ export async function check({ toolName, args, key, origin, bundle, fetcher = fet
   if (part.name !== '' && !(await allowed(fetcher, `${base}/names/check`, key, bundle, { kind: part.kind, name: part.name }))) {
     throw new Error(nameRefusal(part.name));
   }
+  const turnedDown = await Promise.all(part.texts.map(async (item) =>
+    ((await allowed(fetcher, `${base}/texts/check`, key, bundle, item)) ? undefined : item.kind)));
+  const refused = turnedDown.find((kind) => kind !== undefined);
+  if (refused !== undefined) throw new Error(textRefusal(refused));
   if (part.photo === '') return;
   const bytes = await photoBytes(part.photo, baseDir);
   if (bytes === undefined) return;
