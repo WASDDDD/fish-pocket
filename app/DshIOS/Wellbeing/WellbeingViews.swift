@@ -160,7 +160,11 @@ struct WellbeingPage: View {
                 NavigationLink { BotNoticePage() } label: { Label("Bot 使用须知", systemImage: "doc.text") }
                 NavigationLink { MinorModePage() } label: {
                     LabeledContent {
-                        Text(wellbeing.minorOn ? "已开启" : "未开启")
+                        if wellbeing.newAlerts > 0 {
+                            Text("\(wellbeing.newAlerts) 条新提醒").foregroundStyle(Palette.spot)
+                        } else {
+                            Text(wellbeing.minorOn ? "已开启" : "未开启")
+                        }
                     } label: {
                         Label("未成年人模式", systemImage: "figure.and.child.holdinghands")
                     }
@@ -211,7 +215,7 @@ struct EmergencyContactPage: View {
                 TextField("称呼，比如妈妈", text: $name).textContentType(.name)
                 TextField("手机号", text: $phone).keyboardType(.phonePad).textContentType(.telephoneNumber)
             } footer: {
-                Text("只保存在这台手机上。遇到危险时，可以在聊天里一键拨打。")
+                Text("出现安全风险时方便联系：在聊天里说到想伤害自己或被骗时，可以一键拨打。只保存在这台手机上。")
             }
             if Wellbeing.shared.settings.contact != nil {
                 Section {
@@ -344,7 +348,7 @@ struct HelpLinesCard: View {
 // MARK: - A closed chat
 
 /// Over a Bot's chat or a group while the notice is unread or the guardian blocked the Bot, and over
-/// any conversation or Mini App once minor mode's time for the day is used up.
+/// any conversation or Mini App once minor mode's time for the day is used up, or at night.
 struct WellbeingGate: View {
     @Environment(AppModel.self) private var app: AppModel?
     /// The conversation it covers; nil over a Mini App.
@@ -387,6 +391,7 @@ struct WellbeingGate: View {
         switch gate {
         case .notice: "doc.text"
         case .limit: "moon.zzz"
+        case .night: "moon.stars"
         case .blocked: "hand.raised"
         }
     }
@@ -395,6 +400,7 @@ struct WellbeingGate: View {
         switch gate {
         case .notice: "先看一下使用须知"
         case .limit: "今天的使用时间到了"
+        case .night: "现在是休息时间"
         case .blocked: "监护人屏蔽了这个聊天"
         }
     }
@@ -403,6 +409,7 @@ struct WellbeingGate: View {
         switch gate {
         case .notice: String(localized: "Bot 的回复由 AI 生成，它不是真人。读完须知就可以开始聊了。")
         case .limit: String(localized: "未成年人模式下，每天可以用 \(Wellbeing.shared.settings.minor?.limit ?? 0) 分钟。明天再来吧。")
+        case .night: String(localized: "未成年人模式下，22:00 到第二天 6:00 不能使用。早上 6 点以后再来吧。")
         case .blocked: String(localized: "未成年人模式下，监护人屏蔽的 Bot 和有它的群聊都不能使用。")
         }
     }

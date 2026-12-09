@@ -12,10 +12,14 @@ struct BotTextPage: View {
     /// Empty is a value of its own (cleared), not a missing one.
     var optional = false
     var note: LocalizedStringKey?
+    /// A name: checked before it is saved (`NameCheck`), and kept off when it cannot be used.
+    var nameKind: NameCheck.Kind?
     let save: (String) async -> Bool
 
     @State private var text = ""
     @State private var saving = false
+    /// The service said the name typed cannot be used.
+    @State private var refused = false
     @FocusState private var focused: Bool
 
     var body: some View {
@@ -37,6 +41,7 @@ struct BotTextPage: View {
                 VStack(alignment: .leading, spacing: 4) {
                     if let note { Text(note) }
                     if let limit, over { Text("最多 \(limit) 个字").foregroundStyle(Palette.removed) }
+                    if refused { Text("这个名字不能用，换一个吧").foregroundStyle(Palette.removed) }
                 }
             }
         }
@@ -44,6 +49,7 @@ struct BotTextPage: View {
         .navigationBarTitleDisplayMode(.inline)
         .saveToolbar(canSave: canSave(trimmed, over: over), saving: saving) { commit(trimmed) }
         .onAppear { text = value; focused = true }
+        .onChange(of: text) { refused = false }
     }
 
     private func canSave(_ trimmed: String, over: Bool) -> Bool {
@@ -53,6 +59,12 @@ struct BotTextPage: View {
     private func commit(_ trimmed: String) {
         saving = true
         Task {
+            if let nameKind, await !NameCheck.shared.usable(trimmed, kind: nameKind) {
+                saving = false
+                refused = true
+                Haptics.warning()
+                return
+            }
             let done = await save(trimmed)
             saving = false
             if done { Haptics.success(); dismiss() }

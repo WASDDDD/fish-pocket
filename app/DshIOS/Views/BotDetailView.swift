@@ -38,14 +38,10 @@ struct BotDetailView: View {
                     .groupedList()
                     .sheet(isPresented: $appearanceOpen) { BotAppearanceSheet(botId: bot.id) }
                     .sheet(item: $exchange) { BotExchangeSheet(pair: $0) }
-                    // An alert, not a confirmation dialog: from iOS 26 the dialog is a popover
-                    // pointing at the middle of the list, and on iOS 27 it has no 取消.
-                    .alert("删除\(bot.name)？", isPresented: $confirmingDelete) {
-                        Button("取消", role: .cancel) {}
-                        Button("删除", role: .destructive) { Task { await delete(bot) } }
-                    } message: {
-                        Text("它的私聊记录会永久删除，无法恢复；记忆和定时任务也会移除，它会退出所有群聊。") + Text(verbatim: "\n") + SessionDeletion.warning
-                    }
+                    .permanentDeleteConfirmation(
+                        isPresented: $confirmingDelete, title: Text("删除\(bot.name)？"),
+                        detail: Text("它的私聊记录会永久删除，记忆和定时任务也会移除，无法恢复。它会退出所有群聊，以前在群里说过的话还留在群里。")
+                    ) { Task { await delete(bot) } }
                 } else {
                     ContentUnavailableView("这个 Bot 已不在团队里", systemImage: "person.slash")
                 }
@@ -109,7 +105,7 @@ struct BotDetailView: View {
         let team = app.botTeam
         Section {
             NavigationLink {
-                BotTextPage(title: "名字", value: bot.name, limit: 40, placeholder: "名字") { await team.update(bot, ["name": .string($0)]) }
+                BotTextPage(title: "名字", value: bot.name, limit: 40, placeholder: "名字", nameKind: .bot) { await team.update(bot, ["name": .string($0)]) }
             } label: { row("名字", "person.text.rectangle", bot.name) }
             NavigationLink {
                 BotTextPage(title: "角色", value: bot.role, limit: 24, placeholder: "比如：研究员、文案", optional: true,

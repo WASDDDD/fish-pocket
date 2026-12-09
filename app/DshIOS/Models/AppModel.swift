@@ -256,16 +256,6 @@ final class AppModel {
         VolcSpeech.shared.onRuntimeKeyRefused = { [weak self] in
             Task { await self?.fishPocket.repairRuntimeKey() }
         }
-        // The mainland edition: speech on the user's own key waits for real-name verification.
-        VolcSpeech.shared.realNameVerified = { [weak self] in await self?.fishPocket.realNameVerified() ?? false }
-        VolcSpeech.shared.onRealNameRequired = { [weak self] in
-            guard let self else { return }
-            presentRealNameAlert(
-                signedIn: fishPocket.signedIn,
-                signIn: { [weak self] in self?.requestCredentials(.fishPocket) },
-                bind: { [weak self] in self?.fishPocket.phonePrompt = true }
-            )
-        }
         fishPocket.onRuntimeKeyChange = { [weak self] in
             guard let self else { return }
             Task { await FishPocketImageGen.sync(in: self.settings) }
@@ -298,6 +288,7 @@ final class AppModel {
             followMiniAppBackground()
             VoiceMessageSync.shared.attach(self)
             ConnectorsSync.shared.attach(self)
+            MinorChats.shared.attach(self)
             // Off screen the list keeps following the engine's events; the keeper only needs to
             // hear what is running now and then.
             BackgroundKeeper.shared.attach { [weak self] in self?.reportRunning() }

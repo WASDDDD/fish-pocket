@@ -469,7 +469,7 @@ final class VoiceCall {
             Task { await stale.end(nil, dismissalPolicy: .immediate) }
         }
         do {
-            let attributes = CallActivityAttributes(title: title, avatar: drawAvatar())
+            let attributes = CallActivityAttributes(title: title, avatar: drawAvatar(), aiBadge: Edition.isMainland)
             activity = try Activity.request(attributes: attributes, content: ActivityContent(state: state, staleDate: nil))
             shownState = state
         } catch {
@@ -833,7 +833,7 @@ final class VoiceCall {
         case .failed(let id, let error):
             log("synthesis failed (\(String(describing: id))): \(error.localizedDescription)")
             // Refusals: every reply of the call would fail the same way.
-            if let refusal = error as? CallError, [.synthesisRefused, .synthesis3Refused, .customVoiceRefused, .customVoiceMismatch, .customVoiceNeedsOwnKey, .realNameRequired].contains(refusal) {
+            if let refusal = error as? CallError, [.synthesisRefused, .synthesis3Refused, .customVoiceRefused, .customVoiceMismatch, .customVoiceNeedsOwnKey].contains(refusal) {
                 fail(error.localizedDescription)
                 return
             }
@@ -942,7 +942,7 @@ extension CallError: Equatable {
         switch (lhs, rhs) {
         case (.synthesisRefused, .synthesisRefused), (.synthesis3Refused, .synthesis3Refused), (.noKey, .noKey), (.noAnswer, .noAnswer),
              (.customVoiceRefused, .customVoiceRefused), (.customVoiceMismatch, .customVoiceMismatch),
-             (.customVoiceNeedsOwnKey, .customVoiceNeedsOwnKey), (.realNameRequired, .realNameRequired): true
+             (.customVoiceNeedsOwnKey, .customVoiceNeedsOwnKey): true
         case let (.synthesis(a, b), .synthesis(c, d)): a == c && b == d
         case let (.microphone(a), .microphone(b)): a == b
         default: false

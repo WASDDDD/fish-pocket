@@ -248,6 +248,9 @@ final class BotModel {
     @ObservationIgnored private var liveKey: String?
     @ObservationIgnored private var followTask: Task<Void, Never>?
     @ObservationIgnored private var refreshTask: Task<Void, Never>?
+    /// Group names being checked (`checkGroupNames`); `checkNamesAgain`: the list changed meanwhile.
+    @ObservationIgnored private var checkingNames = false
+    @ObservationIgnored private var checkNamesAgain = false
     @ObservationIgnored private var listeners: [UUID: (String, JSON) -> Void] = [:]
 
     init(app: AppModel) {
@@ -741,6 +744,9 @@ final class BotModel {
                 // go, and where the `connectors` command leaves it to DS Bot.
                 VoiceMessageSync.shared.sync()
                 ConnectorsSync.shared.sync()
+                // Minor mode keeps chat apps paused, however they were switched on.
+                MinorChats.shared.settle()
+                checkGroupNames()
             }
             if !value["activity"].isNull, activity != value["activity"].object { activity = value["activity"].object }
             if !value["work"].isNull, work != value["work"] { work = value["work"]; announceApprovals() }
@@ -756,6 +762,32 @@ final class BotModel {
             liveKey = nil
         } catch {
             // The engine is restarting or the connection dropped: the next pass reads again.
+        }
+    }
+
+    /// A group name a Bot gave with its tools, or one given on the web page, was not checked before
+    /// it was saved (`NameCheck`). Each one is checked once the list brings it; one that cannot be
+    /// used is taken off, so the group is named after its members again, and the user is told.
+    /// Bot names are not: the Bots are asked to change those themselves.
+    private func checkGroupNames() {
+        guard Edition.isMainland, FishPocketAPI.available else { return }
+        if checkingNames { checkNamesAgain = true; return }
+        checkingNames = true
+        Task {
+            repeat {
+                checkNamesAgain = false
+                let groups = rooms.map { (id: $0.id, name: $0.name, named: $0.named) }
+                var renamed = 0
+                for id in await NameCheck.shared.groupsToRename(groups) {
+                    // An empty name: ds-bot names the group after its members again.
+                    if (try? await call("update-room", ["id": .string(id), "name": ""])) != nil { renamed += 1 }
+                }
+                if renamed > 0 {
+                    app.showToast(String(localized: "群名不能用，已改回用成员的名字"), tone: .warning)
+                    await refreshState()
+                }
+            } while checkNamesAgain
+            checkingNames = false
         }
     }
 
@@ -1008,42 +1040,63 @@ final class BotModel {
         try await call("engine-archived-list")["sessions"].array.compactMap { $0["id"].string }
     }
 
-    /// Delete a Bot, then its chat for good. ds-bot archives the Bot's sessions (its chat and
-    /// every earlier part) and stops counting them as the team's: they are what its archive list
-    /// has after and did not before, and `SessionDeletion` removes them. One still settling from
-    /// the turn ds-bot just stopped is tried again a moment later. What is left (the plugin off,
-    /// a failure) stays archived, in 设置 → 已归档会话, where it can be deleted.
+    /// Delete a Bot, then its chat for good (every earlier part too). Its memory and scheduled
+    /// tasks go the way ds-bot deletes them: the memory folder is archived, not deleted. What it
+    /// said in group chats stays there, as the group's. See `deleteForGood`.
     func deleteBot(_ bot: BotInfo) async -> Bool {
+        await deleteForGood(name: bot.name, action: "delete-bot", id: bot.id, expect: Set(bot.chatSessions))
+    }
+
+    /// Delete a group chat, then its chat for good (every member's part and every earlier part).
+    /// Its memory is archived by ds-bot, as for a Bot; the members' own chats and memories stay.
+    func deleteRoom(_ room: RoomInfo) async -> Bool {
+        await deleteForGood(name: name(of: room), action: "delete-room", id: room.id,
+                            expect: Set(room.sessions + [room.sessionId]).subtracting([""]))
+    }
+
+    /// ds-bot deletes a Bot or a group by archiving it: its sessions are archived and no longer
+    /// the team's, and its memory folder moves to `memory/archive/`. The sessions are what its
+    /// archive list has after and did not before; `SessionDeletion` removes them, one still
+    /// settling from the turn ds-bot just stopped a moment later. A group's member parts are
+    /// archived without being waited for, so the list is read again, for a few seconds at most,
+    /// until every session it had (`expect`) has come by.
+    /// The memory is left as ds-bot archived it: the app does not touch ds-bot's memory files.
+    /// What is left of the sessions (the plugin off, a failure) is said in a toast; they stay
+    /// archived, in 设置 → 已归档会话, where they can be deleted.
+    private func deleteForGood(name: String, action: String, id: String, expect: Set<String>) async -> Bool {
         let before: Set<String>
         do {
             before = Set(try await archivedOutsideTeam())
-            try await call("delete-bot", ["id": .string(bot.id)])
+            try await call(action, ["id": .string(id)])
         } catch {
             app.showToast(error.localizedDescription, tone: .warning)
             return false
         }
         await refreshState()
-        var pending: [String] = []
-        var left = 0
+        var pending = Set<String>()
+        var done = Set<String>()
+        var failed = 0
         var reason: String?
         do {
-            pending = try await archivedOutsideTeam().filter { !before.contains($0) }
             let deletion = SessionDeletion(app: app)
-            for attempt in 0..<3 where !pending.isEmpty {
+            for attempt in 0..<4 {
                 if attempt > 0 { try? await Task.sleep(for: .seconds(1)) }
-                let outcome = try await deletion.delete(pending)
-                left += outcome.failed.count
+                pending.formUnion(try await archivedOutsideTeam().filter { !before.contains($0) && !done.contains($0) })
+                if pending.isEmpty && expect.isSubset(of: done) { break }
+                let outcome = try await deletion.delete(Array(pending))
+                done.formUnion(outcome.deleted)
+                done.formUnion(outcome.failed.keys)
+                failed += outcome.failed.count
                 reason = outcome.failed.values.first ?? reason
-                pending = pending.filter(outcome.running.contains)
+                pending = pending.intersection(outcome.running)
             }
         } catch {
             reason = error.localizedDescription
-            left += max(pending.count, 1)
+            failed += max(pending.count, 1)
             pending = []
         }
-        left += pending.count
-        if left > 0 {
-            app.showToast(String(localized: "\(bot.name)已删除，但还有聊天记录没删掉，可以在「设置 → 已归档会话」里删除") + (reason.map { "（\($0)）" } ?? ""), tone: .warning)
+        if failed + pending.count > 0 {
+            app.showToast(String(localized: "\(name)已删除，但还有聊天记录没删掉，可以在「设置 → 已归档会话」里删除") + (reason.map { "（\($0)）" } ?? ""), tone: .warning)
         }
         return true
     }

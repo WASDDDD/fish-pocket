@@ -90,6 +90,8 @@ struct MainView: View {
     @State private var supportDialog = false
     /// 「新功能」 after an update (`WhatsNew`).
     @State private var whatsNew: WhatsNew.Release?
+    /// The service's notice, up once (`FishPocketAccount.takeNotice`).
+    @State private var appNotice: AppNotice?
     /// What the launch screen's repair did to get the engine up (NodeEngine.takeRecoveryReport).
     @State private var recovered: [RecoveryState.Action]?
     /// It was shown: no update toast on top of it this time.
@@ -218,7 +220,7 @@ struct MainView: View {
     /// Announcements are made once, so never under a sheet.
     private var canAnnounce: Bool {
         scenePhase == .active && onboarding == nil && sheet == nil && whatsNew == nil && !globalEdition
-            && !app.fishPocket.phonePrompt
+            && !app.fishPocket.phonePrompt && appNotice == nil
     }
 
     /// The width's own layout, with the way into the plugin store.
@@ -307,7 +309,7 @@ struct MainView: View {
             app.phoneControlRequest = nil
             sheet = .phoneControl
         }
-        .fullScreenCover(isPresented: $webOpen) { WebFallbackView() }
+        .fullScreenCover(isPresented: $webOpen) { WebFallbackView().guardianLocked("未成年人模式下，打开网页版要监护人输入密码。") { webOpen = false } }
         // The Live Activity and the widgets; a cold launch keeps the link until this view is up.
         .onChange(of: link?.token, initial: true) {
             guard let request = link else { return }
@@ -408,6 +410,14 @@ struct MainView: View {
             if app.fishPocket.takePhonePrompt() {
                 app.fishPocket.phonePrompt = true
                 return
+            }
+            // A notice from the service, in the mainland edition: once each.
+            if Edition.isMainland {
+                await app.fishPocket.loadAppOptions()
+                if canAnnounce, let notice = app.fishPocket.takeNotice() {
+                    appNotice = notice
+                    return
+                }
             }
             // The mainland edition with an App Store outside mainland China: once, Fish Pocket Global.
             await GlobalEditionOffer.shared.refresh()
@@ -643,6 +653,7 @@ struct MainView: View {
         case "imagegen": sheet = .imageGen
         case "whatsnew": whatsNew = WhatsNew.current
         case "globaledition": globalEdition = AppStoreApp.globalPage != nil
+        case "notice": appNotice = .demo
         case "capabilities": sheet = .capabilities
         case "phonecontrol": sheet = .phoneControl
         case "shortcuts": if usesTabs { tab = .explore; explorePath = [.shortcuts] } else { sheet = .shortcuts }
@@ -749,6 +760,7 @@ struct MainView: View {
             SheetStack { DeskPetImportPreview(preview: preview) }.inkTint().sheetNotices()
         }
         .sheet(item: $whatsNew) { WhatsNewSheet(release: $0).inkTint() }
+        .sheet(item: $appNotice) { AppNoticeSheet(notice: $0).inkTint() }
         .modifier(ShellDialogs())
         .overlay { ShellNotices() }
         .overlay {

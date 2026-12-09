@@ -590,6 +590,8 @@ private struct WebSearchSettingsPage: View {
                 .groupedRow()
             }
         }
+        // Legacy DeepSeek search runs on the user's own key: the notice the first time it shows here.
+        .ownServiceGate(panel(.search) == .legacy)
         // Providers come and go with plugins, and a Host that starts serving `web` has ones not read yet.
         .task(id: "\(app.revision("web/providers-changed"))#\(mirror.serves("web"))") { await loadProviders() }
         .task(id: "\(ref)#\(app.settingsRevision)") { await readCredential() }
@@ -799,6 +801,7 @@ private struct WebSearchSettingsPage: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("DeepSeek 账号模型的对话用已登录的账号搜索，其他对话用这个 Key，默认和「模型设置」里的 DeepSeek API Key 是同一个。")
                 Text("地址含 API 前缀，留空用默认。")
+                if Edition.isMainland { Text(OwnServiceFooter.line) }
             }
         }
         .groupedRow()

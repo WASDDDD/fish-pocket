@@ -5,8 +5,9 @@ import UIKit
 import WidgetKit
 
 /// A voice call outside the app: in the Dynamic Island a voice mark (vermilion while she speaks)
-/// and the call's length; expanded and on the lock screen, who is on the line, what the call is
-/// doing, the AI label, and 静音 and 结束. A tap opens the call's screen (`fishpocket://call`).
+/// and the call's length, with an 「AI」 badge where the attributes ask for one; expanded and on the
+/// lock screen, who is on the line, what the call is doing, the AI label, and 静音 and 结束. A tap
+/// opens the call's screen (`fishpocket://call`).
 struct CallLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: CallActivityAttributes.self) { context in
@@ -39,7 +40,10 @@ struct CallLiveActivity: Widget {
                         .padding(.top, 6)
                 }
             } compactLeading: {
-                CallMark(state: state, avatar: context.attributes.avatar, size: 24)
+                HStack(spacing: 5) {
+                    CallMark(state: state, avatar: context.attributes.avatar, size: 24)
+                    if context.attributes.aiBadge == true { CallAIBadge(size: 10) }
+                }
             } compactTrailing: {
                 CallElapsed(state: state)
                     .font(.caption2.monospacedDigit())
@@ -47,7 +51,7 @@ struct CallLiveActivity: Widget {
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
             } minimal: {
-                CallMark(state: state, avatar: context.attributes.avatar, size: 24)
+                CallMark(state: state, avatar: context.attributes.avatar, size: 24, aiBadge: context.attributes.aiBadge == true)
             }
             .widgetURL(DshLink.call.url)
             .keylineTint(CallTint.spot)
@@ -81,11 +85,13 @@ private enum CallPhaseLabel {
 }
 
 /// The face of the one on the line, with a vermilion ring while she speaks and a small mark
-/// while muted. Without a face (no App Group, a failed drawing) a voice mark in a circle.
+/// while muted, and the 「AI」 badge opposite it when asked. Without a face (no App Group, a failed
+/// drawing) a voice mark in a circle.
 private struct CallMark: View {
     let state: CallActivityAttributes.ContentState
     let avatar: String?
     let size: CGFloat
+    var aiBadge = false
 
     var body: some View {
         ZStack {
@@ -115,7 +121,30 @@ private struct CallMark: View {
                     .offset(x: size * 0.06, y: size * 0.06)
             }
         }
+        .overlay(alignment: .bottomLeading) {
+            if aiBadge {
+                CallAIBadge(size: size * 0.33).offset(x: -size * 0.1, y: size * 0.1)
+            }
+        }
         .accessibilityLabel(Text(CallPhaseLabel.text(state)))
+    }
+}
+
+/// 「AI」 on a vermilion capsule, where the AI label's words do not fit: the Dynamic Island's
+/// compact and minimal views. Read out as the label itself.
+private struct CallAIBadge: View {
+    /// The letters' point size.
+    let size: CGFloat
+
+    var body: some View {
+        Text(verbatim: "AI")
+            .font(.system(size: size, weight: .heavy))
+            .foregroundStyle(.white)
+            .padding(.horizontal, size * 0.35)
+            .padding(.vertical, size * 0.08)
+            .background(Capsule().fill(CallTint.spot))
+            .fixedSize()
+            .accessibilityLabel(Text("内容由 AI 生成"))
     }
 }
 
