@@ -17,6 +17,7 @@ import { Worker } from 'node:worker_threads';
 import { PRELOAD } from './runtime/real-paths.mjs';
 import { placeNodeEntry } from './runtime/node-entry.mjs';
 import { removeOwnLocks } from './runtime/own-locks.mjs';
+import { narrowCredentials, quarantineMisplacedSessions } from './runtime/self-repair.mjs';
 import { disableThirdParty } from './runtime/safe-mode.mjs';
 import { stopWorker } from './runtime/worker-stop.mjs';
 import {
@@ -72,6 +73,25 @@ const recoveryReport = path.join(data, 'recovery-report.json');
 const checkpointDir = path.join(data, 'last-good');
 /** What recovery replaced: never deleted, only moved here. */
 const backupRoot = path.join(data, 'recovery');
+/** Session folders whose log names another place, moved aside before a start (runtime/self-repair.mjs). */
+const quarantineRoot = path.join(data, 'quarantined-sessions');
+
+/** Put right what DSH would refuse outright and the app has no other way to fix. Never keeps the engine from starting. */
+function selfRepair() {
+  try {
+    const mode = narrowCredentials(dirs.DSH_HOME);
+    if (mode !== undefined) console.log(`[dsh-ios] .credentials.yaml was mode ${mode.toString(8)}; narrowed to 600`);
+  } catch (error) {
+    console.error('[dsh-ios] could not check .credentials.yaml', error);
+  }
+  try {
+    for (const { from, to } of quarantineMisplacedSessions(dirs.DSH_HOME, quarantineRoot)) {
+      console.log(`[dsh-ios] session folder ${shown(from)} holds a log of another session; moved to ${shown(to)}`);
+    }
+  } catch (error) {
+    console.error('[dsh-ios] could not check the session folders', error);
+  }
+}
 /** `starting` until the URL is out; `failed` once restarting has stopped. */
 let phase = 'starting';
 /** While starting: the engine is up and only third-party plugins are still loading. */
@@ -141,6 +161,7 @@ function start() {
   // held it, and would keep every next one from starting (runtime/own-locks.mjs).
   const leftover = removeOwnLocks(dirs.DSH_HOME);
   if (leftover.length > 0) console.log(`[dsh-ios] removed locks a stopped engine left: ${leftover.map(shown).join(', ')}`);
+  selfRepair();
   published = false;
   phase = 'starting';
   thirdPartyStarting = false;
