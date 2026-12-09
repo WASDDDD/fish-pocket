@@ -63,7 +63,7 @@ struct ExploreTabView: View {
                     row(.shortcuts, Text("快捷指令"), .shortcuts, "用 Siri 和自动化打开 Bot、Mini App")
                     // Opens over everything: the mark of the links that leave the page.
                     Button { Haptics.tap(); app.webRequest = UUID() } label: {
-                        label(Text("网页版"), .web, Text("插件自带的界面在这里打开")) { leavesArrow }
+                        label(Text("DeepSeek 官方网页"), .web, Text("插件自带的界面在这里打开")) { leavesArrow }
                     }
                     .foregroundStyle(Palette.ink)
                     row(.share, Text("分享 Fish Pocket"), .share, "海报、二维码或链接")

@@ -205,7 +205,7 @@ private struct MinorModeEffects: View {
         line("heart.slash", "Bot 不扮演恋人、伴侣、亲属等亲密关系")
         line("hourglass", "每天使用 App 的时长有上限，每用 30 分钟提醒一次")
         line("moon", "每天 22:00 到第二天 6:00 不能使用，监护人可以放开")
-        line("lock", "浏览网页、打开链接、网页版、安装插件和聊天软件要监护人密码，连着的聊天软件会暂停")
+        line("lock", "浏览网页、打开链接、DeepSeek 官方网页、安装插件和聊天软件要监护人密码，连着的聊天软件会暂停")
         line("cart.badge.minus", "不能购买积分和订阅")
         line("chart.bar", "监护人能看到近 7 天的使用时长和风险提醒，能屏蔽指定的 Bot")
     }

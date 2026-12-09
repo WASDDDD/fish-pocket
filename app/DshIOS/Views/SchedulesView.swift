@@ -780,7 +780,7 @@ struct WebFallbackView: View {
         NavigationStack {
             EngineWebView(url: app.client.launchURL)
                 .modifier(FloatingBar(titled: Edition.isMainland))
-                .navigationTitle("网页版")
+                .navigationTitle("DeepSeek 官方网页")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     if Edition.isMainland {
@@ -810,12 +810,12 @@ struct WebFallbackView: View {
     }
 }
 
-/// 网页版 with the AI label under it, as a conversation's title has them (`SessionTitleMenu`), on
+/// DeepSeek 官方网页 with the AI label under it, as a conversation's title has them (`SessionTitleMenu`), on
 /// glass from iOS 26 like the bar's buttons.
 private struct WebTitle: View {
     var body: some View {
         VStack(spacing: 0) {
-            Text("网页版").font(.callout.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+            Text("DeepSeek 官方网页").font(.callout.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1)
             AIContentLabel()
         }
         .padding(.horizontal, 8)

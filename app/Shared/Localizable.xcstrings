@@ -21113,36 +21113,36 @@
         }
       }
     },
-    "在网页版右上角的「···」里选「添加到主屏幕」，以后点这个图标就进 Fish Pocket，直接打开网页版。" : {
+    "在 DeepSeek 官方网页右上角的「···」里选「添加到主屏幕」，以后点这个图标就进 Fish Pocket，直接打开 DeepSeek 官方网页。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In the Web UI, choose Add to Home Screen from the ··· menu at the top right. That icon then opens Fish Pocket straight into the Web UI."
+            "value" : "In the DeepSeek Official Web UI, choose Add to Home Screen from the ··· menu at the top right. That icon then opens Fish Pocket straight into the DeepSeek Official Web UI."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En la versión web, elige Añadir a pantalla de inicio en el menú ··· de arriba a la derecha. Ese icono abre Fish Pocket directamente en la versión web."
+            "value" : "En la web oficial de DeepSeek, elige Añadir a pantalla de inicio en el menú ··· de arriba a la derecha. Ese icono abre Fish Pocket directamente en la web oficial de DeepSeek."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Web 版の右上の「···」から「ホーム画面に追加」を選ぶと、そのアイコンから Fish Pocket の Web 版を直接開けます。"
+            "value" : "DeepSeek 公式 Web の右上の「···」から「ホーム画面に追加」を選ぶと、そのアイコンから Fish Pocket に入り、DeepSeek 公式 Web を直接開けます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "웹 버전 오른쪽 위의 ‘···’에서 ‘홈 화면에 추가’를 고르면, 그 아이콘을 누를 때 Fish Pocket이 웹 버전으로 바로 열려요."
+            "value" : "DeepSeek 공식 웹 오른쪽 위의 ‘···’에서 ‘홈 화면에 추가’를 고르면, 그 아이콘을 누를 때 Fish Pocket에서 DeepSeek 공식 웹이 바로 열려요."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在網頁版右上角的「···」裡選「加入主畫面」，之後點這個圖示就會進 Fish Pocket，直接打開網頁版。"
+            "value" : "在 DeepSeek 官方網頁右上角的「···」裡選「加入主畫面」，之後點這個圖示就會進 Fish Pocket，直接打開 DeepSeek 官方網頁。"
           }
         }
       }
@@ -28900,36 +28900,36 @@
         }
       }
     },
-    "点开直接进入，不经过网页。新建一个快捷指令，添加 Fish Pocket 的「打开网页版」动作，再点顶部的名称，选「添加到主屏幕」。" : {
+    "点开直接进入，不经过网页。新建一个快捷指令，添加 Fish Pocket 的「打开 DeepSeek 官方网页」动作，再点顶部的名称，选「添加到主屏幕」。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opens straight into the app, with no web page in between. Create a new shortcut, add Fish Pocket’s Open Web UI action, then tap the name at the top and choose Add to Home Screen."
+            "value" : "Opens straight into the app, with no web page in between. Create a new shortcut, add Fish Pocket’s Open DeepSeek Official Web UI action, then tap the name at the top and choose Add to Home Screen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abre la app directamente, sin pasar por una página web. Crea un atajo nuevo y añade la acción Abrir versión web de Fish Pocket; después toca el nombre de arriba y elige Añadir a pantalla de inicio."
+            "value" : "Abre la app directamente, sin pasar por una página web. Crea un atajo nuevo y añade la acción Abrir la web oficial de DeepSeek de Fish Pocket; después toca el nombre de arriba y elige Añadir a pantalla de inicio."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Web ページを経由せず、直接開きます。新しいショートカットを作成し、Fish Pocket の「Web 版を開く」アクションを追加したら、上部の名前をタップして「ホーム画面に追加」を選びます。"
+            "value" : "Web ページを経由せず、直接開きます。新しいショートカットを作成し、Fish Pocket の「DeepSeek 公式 Web を開く」アクションを追加したら、上部の名前をタップして「ホーム画面に追加」を選びます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "웹 페이지를 거치지 않고 바로 열려요. 새로운 단축어를 만들고 Fish Pocket의 ‘웹 버전 열기’ 동작을 추가한 다음, 위쪽의 이름을 눌러 ‘홈 화면에 추가’를 고르세요."
+            "value" : "웹 페이지를 거치지 않고 바로 열려요. 새로운 단축어를 만들고 Fish Pocket의 ‘DeepSeek 공식 웹 열기’ 동작을 추가한 다음, 위쪽의 이름을 눌러 ‘홈 화면에 추가’를 고르세요."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "點開直接進入，不經過網頁。新增一個捷徑，加入 Fish Pocket 的「開啟網頁版」動作，再點一下頂部的名稱，選「加入主畫面」。"
+            "value" : "點開直接進入，不經過網頁。新增一個捷徑，加入 Fish Pocket 的「開啟 DeepSeek 官方網頁」動作，再點一下頂部的名稱，選「加入主畫面」。"
           }
         }
       }
@@ -29528,42 +29528,42 @@
         }
       }
     },
-    "直接进入网页版。" : {
+    "直接进入 DeepSeek 官方网页。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Goes straight to the Web UI."
+            "value" : "Goes straight to the DeepSeek Official Web UI."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Va directo a la versión web."
+            "value" : "Va directo a la web oficial de DeepSeek."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Web 版に直接入ります。"
+            "value" : "DeepSeek 公式 Web に直接入ります。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "웹 버전으로 바로 들어가요."
+            "value" : "DeepSeek 공식 웹으로 바로 들어가요."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "直接进入网页版。"
+            "value" : "直接进入 DeepSeek 官方网页。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "直接進入網頁版。"
+            "value" : "直接進入 DeepSeek 官方網頁。"
           }
         }
       }
@@ -30506,36 +30506,36 @@
         }
       }
     },
-    "网页版也能放到主屏幕" : {
+    "DeepSeek 官方网页也能放到主屏幕" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Put the Web UI on your Home Screen"
+            "value" : "Put the DeepSeek Official Web UI on your Home Screen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pon la versión web en la pantalla de inicio"
+            "value" : "Pon la web oficial de DeepSeek en la pantalla de inicio"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Web 版もホーム画面に"
+            "value" : "DeepSeek 公式 Web もホーム画面に"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "웹 버전도 홈 화면에"
+            "value" : "DeepSeek 공식 웹도 홈 화면에"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "網頁版也能放到主畫面"
+            "value" : "DeepSeek 官方網頁也能放到主畫面"
           }
         }
       }
@@ -57034,36 +57034,36 @@
         }
       }
     },
-    "可交互内容 · 在网页版中操作" : {
+    "可交互内容 · 在 DeepSeek 官方网页中操作" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Interactive content · use it in the Web UI"
+            "value" : "Interactive content · use it in the DeepSeek Official Web UI"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Contenido interactivo · úsalo en la app web"
+            "value" : "Contenido interactivo · úsalo en la web oficial de DeepSeek"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "インタラクティブコンテンツ · Web 版で操作"
+            "value" : "インタラクティブコンテンツ · DeepSeek 公式 Web で操作"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "인터랙티브 콘텐츠 · 웹 버전에서 사용"
+            "value" : "인터랙티브 콘텐츠 · DeepSeek 공식 웹에서 사용"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "可互動內容 · 在網頁版中操作"
+            "value" : "可互動內容 · 在 DeepSeek 官方網頁中操作"
           }
         }
       }
@@ -61368,36 +61368,36 @@
         }
       }
     },
-    "在网页版中打开" : {
+    "在 DeepSeek 官方网页中打开" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open in Web UI"
+            "value" : "Open in DeepSeek Official Web UI"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abrir en la versión web"
+            "value" : "Abrir en la web oficial de DeepSeek"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Web 版で開く"
+            "value" : "DeepSeek 公式 Web で開く"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "웹 버전에서 열기"
+            "value" : "DeepSeek 공식 웹에서 열기"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在網頁版中打開"
+            "value" : "在 DeepSeek 官方網頁中打開"
           }
         }
       }
@@ -76486,36 +76486,36 @@
         }
       }
     },
-    "打开 Fish Pocket 的网页版。在快捷指令里把它添加到主屏幕，点一下就进入。" : {
+    "打开 DeepSeek 官方网页。在快捷指令里把它添加到主屏幕，点一下就进入。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opens Fish Pocket’s Web UI. Add it to the Home Screen from Shortcuts to get there in one tap."
+            "value" : "Opens the DeepSeek Official Web UI. Add it to the Home Screen from Shortcuts to get there in one tap."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abre la versión web de Fish Pocket. Añádela a la pantalla de inicio desde Atajos para entrar con un toque."
+            "value" : "Abre la web oficial de DeepSeek. Añádela a la pantalla de inicio desde Atajos para entrar con un toque."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fish Pocket の Web 版を開きます。ショートカットからホーム画面に追加すると、タップ 1 回で開けます。"
+            "value" : "DeepSeek 公式 Web を開きます。ショートカットからホーム画面に追加すると、タップ 1 回で開けます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fish Pocket의 웹 버전을 열어요. 단축어에서 홈 화면에 추가하면 한 번만 눌러 들어갈 수 있어요."
+            "value" : "DeepSeek 공식 웹을 열어요. 단축어에서 홈 화면에 추가하면 한 번만 눌러 들어갈 수 있어요."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "開啟 Fish Pocket 的網頁版。在捷徑裡把它加入主畫面，點一下就能進入。"
+            "value" : "開啟 DeepSeek 官方網頁。在捷徑裡把它加入主畫面，點一下就能進入。"
           }
         }
       }
@@ -76827,36 +76827,36 @@
         }
       }
     },
-    "打开后，Bot 回复的步骤里会带上它的思考和用时。这两项和网页版共用。" : {
+    "打开后，Bot 回复的步骤里会带上它的思考和用时。这两项和 DeepSeek 官方网页共用。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "When on, a Bot's steps include its reasoning and how long it took. Both settings are shared with the Web UI."
+            "value" : "When on, a Bot's steps include its reasoning and how long it took. Both settings are shared with the DeepSeek Official Web UI."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Si se activa, los pasos de un Bot incluyen su razonamiento y cuánto tardó. Ambos ajustes se comparten con la versión web."
+            "value" : "Si se activa, los pasos de un Bot incluyen su razonamiento y cuánto tardó. Ambos ajustes se comparten con la web oficial de DeepSeek."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "オンにすると、Bot の返信のステップに思考内容と所要時間が表示されます。この2つの設定は Web 版と共通です。"
+            "value" : "オンにすると、Bot の返信のステップに思考内容と所要時間が表示されます。この2つの設定は DeepSeek 公式 Web と共通です。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "켜면 Bot 답변의 단계에 생각 내용과 소요 시간이 표시돼요. 이 두 설정은 웹 버전과 공유돼요."
+            "value" : "켜면 Bot 답변의 단계에 생각 내용과 소요 시간이 표시돼요. 이 두 설정은 DeepSeek 공식 웹과 공유돼요."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "開啟後，Bot 回覆的步驟裡會附上它的思考和用時。這兩項和網頁版共用。"
+            "value" : "開啟後，Bot 回覆的步驟裡會附上它的思考和用時。這兩項和 DeepSeek 官方網頁共用。"
           }
         }
       }
@@ -77167,36 +77167,36 @@
         }
       }
     },
-    "打开网页版" : {
+    "打开 DeepSeek 官方网页" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open Web UI"
+            "value" : "Open DeepSeek Official Web UI"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abrir versión web"
+            "value" : "Abrir la web oficial de DeepSeek"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Web 版を開く"
+            "value" : "DeepSeek 公式 Web を開く"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "웹 버전 열기"
+            "value" : "DeepSeek 공식 웹 열기"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "開啟網頁版"
+            "value" : "開啟 DeepSeek 官方網頁"
           }
         }
       }
@@ -78932,36 +78932,36 @@
         }
       }
     },
-    "按 App Store 审核要求，插件自带的界面不会出现在 App 的原生界面中，但插件本身可能仍在运行。要查看它的界面，请打开网页版（设置 → 高级 → 网页版）。" : {
+    "按 App Store 审核要求，插件自带的界面不会出现在 App 的原生界面中，但插件本身可能仍在运行。要查看它的界面，请打开 DeepSeek 官方网页（设置 → 高级 → DeepSeek 官方网页）。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Under App Store review rules, a plugin’s own interface doesn’t appear in the app’s native UI, though the plugin itself may still be running. To see its interface, open the Web UI (Settings → Advanced → Web UI)."
+            "value" : "Under App Store review rules, a plugin’s own interface doesn’t appear in the app’s native UI, though the plugin itself may still be running. To see its interface, open the DeepSeek Official Web UI (Settings → Advanced → DeepSeek Official Web UI)."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Según los requisitos de revisión de la App Store, la interfaz propia de un complemento no aparece en la interfaz nativa de la app, aunque el complemento en sí puede seguir en ejecución. Para ver su interfaz, abre la versión web (Configuración → Avanzado → Versión web)."
+            "value" : "Según los requisitos de revisión de la App Store, la interfaz propia de un complemento no aparece en la interfaz nativa de la app, aunque el complemento en sí puede seguir en ejecución. Para ver su interfaz, abre la web oficial de DeepSeek (Configuración → Avanzado → Web oficial de DeepSeek)."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "App Store の審査要件により、プラグイン独自の画面は App のネイティブ画面には表示されませんが、プラグイン自体は動作している場合があります。画面を表示するには Web 版を開いてください（設定 → 詳細 → Web 版）。"
+            "value" : "App Store の審査要件により、プラグイン独自の画面は App のネイティブ画面には表示されませんが、プラグイン自体は動作している場合があります。画面を表示するには DeepSeek 公式 Web を開いてください（設定 → 詳細 → DeepSeek 公式 Web）。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "App Store 심사 규정에 따라 플러그인 자체 화면은 앱의 기본 화면에 표시되지 않지만, 플러그인은 계속 실행 중일 수 있어요. 화면을 보려면 웹 버전을 여세요(설정 → 고급 → 웹 버전)."
+            "value" : "App Store 심사 규정에 따라 플러그인 자체 화면은 앱의 기본 화면에 표시되지 않지만, 플러그인은 계속 실행 중일 수 있어요. 화면을 보려면 DeepSeek 공식 웹을 여세요(설정 → 고급 → DeepSeek 공식 웹)."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "依 App Store 審查規定，外掛自帶的介面不會出現在 App 的原生介面中，但外掛本身可能仍在執行。要查看它的介面，請開啟網頁版（設定 → 進階 → 網頁版）。"
+            "value" : "依 App Store 審查規定，外掛自帶的介面不會出現在 App 的原生介面中，但外掛本身可能仍在執行。要查看它的介面，請開啟 DeepSeek 官方網頁（設定 → 進階 → DeepSeek 官方網頁）。"
           }
         }
       }
@@ -81368,36 +81368,36 @@
         }
       }
     },
-    "插件自带的界面不会在 App 里显示，可在网页版中查看。" : {
+    "插件自带的界面不会在 App 里显示，可在 DeepSeek 官方网页中查看。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A plugin’s own interface isn’t shown in the app. You can view it in the Web UI."
+            "value" : "A plugin’s own interface isn’t shown in the app. You can view it in the DeepSeek Official Web UI."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La interfaz propia de un complemento no se muestra en la app. Puedes verla en la versión web."
+            "value" : "La interfaz propia de un complemento no se muestra en la app. Puedes verla en la web oficial de DeepSeek."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "プラグイン独自の画面は App には表示されません。Web 版で確認できます。"
+            "value" : "プラグイン独自の画面は App には表示されません。DeepSeek 公式 Web で確認できます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "플러그인 자체 화면은 앱에 표시되지 않아요. 웹 버전에서 볼 수 있어요."
+            "value" : "플러그인 자체 화면은 앱에 표시되지 않아요. DeepSeek 공식 웹에서 볼 수 있어요."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "外掛自帶的介面不會在 App 裡顯示，可在網頁版中查看。"
+            "value" : "外掛自帶的介面不會在 App 裡顯示，可在 DeepSeek 官方網頁中查看。"
           }
         }
       }
@@ -90284,36 +90284,36 @@
         }
       }
     },
-    "说明：插件自带的界面不在 App 的原生界面里显示，要在网页版里看（设置 → 高级 → 网页版）。" : {
+    "说明：插件自带的界面不在 App 的原生界面里显示，要在 DeepSeek 官方网页里看（设置 → 高级 → DeepSeek 官方网页）。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Note: a plugin's own interface doesn't appear in the app's native UI; it's in the Web UI (Settings → Advanced → Web UI)."
+            "value" : "Note: a plugin's own interface doesn't appear in the app's native UI; it's in the DeepSeek Official Web UI (Settings → Advanced → DeepSeek Official Web UI)."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nota: la interfaz propia de un complemento no aparece en la interfaz nativa de la app; está en la versión web (Configuración → Avanzado → Versión web)."
+            "value" : "Nota: la interfaz propia de un complemento no aparece en la interfaz nativa de la app; está en la web oficial de DeepSeek (Configuración → Avanzado → Web oficial de DeepSeek)."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "補足：プラグイン独自の画面は App のネイティブ画面には表示されず、Web 版で見られます（設定 → 詳細 → Web 版）。"
+            "value" : "補足：プラグイン独自の画面は App のネイティブ画面には表示されず、DeepSeek 公式 Web で見られます（設定 → 詳細 → DeepSeek 公式 Web）。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "참고: 플러그인 자체 화면은 앱의 기본 화면에 표시되지 않고, 웹 버전에서 볼 수 있어요(설정 → 고급 → 웹 버전)."
+            "value" : "참고: 플러그인 자체 화면은 앱의 기본 화면에 표시되지 않고, DeepSeek 공식 웹에서 볼 수 있어요(설정 → 고급 → DeepSeek 공식 웹)."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "有新版本，查看已安裝"
+            "value" : "說明：外掛自帶的介面不會在 App 的原生介面裡顯示，要在 DeepSeek 官方網頁裡看（設定 → 進階 → DeepSeek 官方網頁）。"
           }
         }
       }
@@ -91136,36 +91136,36 @@
         }
       }
     },
-    "未成年人模式下，打开网页版要监护人输入密码。" : {
+    "未成年人模式下，打开 DeepSeek 官方网页要监护人输入密码。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In Minor Mode, opening the Web UI needs the guardian passcode."
+            "value" : "In Minor Mode, opening the DeepSeek Official Web UI needs the guardian passcode."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En el modo para menores, abrir la versión web requiere el código del tutor."
+            "value" : "En el modo para menores, abrir la web oficial de DeepSeek requiere el código del tutor."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "未成年者モードでは、Web 版を開くには保護者のパスコードが必要です。"
+            "value" : "未成年者モードでは、DeepSeek 公式 Web を開くには保護者のパスコードが必要です。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "미성년자 모드에서는 웹 버전을 열려면 보호자 암호가 필요합니다."
+            "value" : "미성년자 모드에서는 DeepSeek 공식 웹을 열려면 보호자 암호가 필요합니다."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "未成年人模式下，打開網頁版要監護人輸入密碼。"
+            "value" : "未成年人模式下，打開 DeepSeek 官方網頁要監護人輸入密碼。"
           }
         }
       }
@@ -102396,36 +102396,36 @@
         }
       }
     },
-    "点一下就打开网页版。" : {
+    "点一下就打开 DeepSeek 官方网页。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opens the Web UI in one tap."
+            "value" : "Opens the DeepSeek Official Web UI in one tap."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abre la versión web con un toque."
+            "value" : "Abre la web oficial de DeepSeek con un toque."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "タップするだけで Web 版を開きます。"
+            "value" : "タップするだけで DeepSeek 公式 Web を開きます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "한 번 눌러 웹 버전을 열어요."
+            "value" : "한 번 눌러 DeepSeek 공식 웹을 열어요."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "點一下就開啟網頁版。"
+            "value" : "點一下就開啟 DeepSeek 官方網頁。"
           }
         }
       }
@@ -110545,70 +110545,70 @@
         }
       }
     },
-    "网页版" : {
+    "DeepSeek 官方网页" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Web UI"
+            "value" : "DeepSeek Official Web UI"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Web"
+            "value" : "Web oficial de DeepSeek"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Web 版"
+            "value" : "DeepSeek 公式 Web"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "웹 버전"
+            "value" : "DeepSeek 공식 웹"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "網頁版"
+            "value" : "DeepSeek 官方網頁"
           }
         }
       }
     },
-    "网页版用于只有网页界面的插件，设置与这里共用同一份配置。" : {
+    "DeepSeek 官方网页用于只有网页界面的插件，设置与这里共用同一份配置。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The Web UI is for plugins that only have a web interface. It shares the same configuration as these settings."
+            "value" : "The DeepSeek Official Web UI is for plugins that only have a web interface. It shares the same configuration as these settings."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La versión web es para complementos que solo tienen interfaz web. Comparte la misma configuración que estos ajustes."
+            "value" : "La web oficial de DeepSeek es para complementos que solo tienen interfaz web. Comparte la misma configuración que estos ajustes."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Web 版は Web 画面しかないプラグイン用で、ここと同じ設定を共有します。"
+            "value" : "DeepSeek 公式 Web は Web 画面しかないプラグイン用で、ここと同じ設定を共有します。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "웹 버전은 웹 화면만 있는 플러그인용이며, 여기와 같은 설정을 공유해요."
+            "value" : "DeepSeek 공식 웹은 웹 화면만 있는 플러그인용이며, 여기와 같은 설정을 공유해요."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "網頁版用於只有網頁介面的外掛，和這裡共用同一份設定。"
+            "value" : "DeepSeek 官方網頁用於只有網頁介面的外掛，和這裡共用同一份設定。"
           }
         }
       }
@@ -111017,40 +111017,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "群組名稱"
-          }
-        }
-      }
-    },
-    "群名不能用，已改回用成员的名字" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A group name can't be used, so the group is named after its members again."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un nombre de grupo no se puede usar, así que el grupo vuelve a llamarse como sus miembros."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "グループ名が使えないため、メンバーの名前に戻しました。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "그룹 이름을 사용할 수 없어 멤버 이름으로 되돌렸어요."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "群組名稱不能用，已改回用成員的名字"
           }
         }
       }
@@ -124385,36 +124351,36 @@
         }
       }
     },
-    "这些设置和网页版、桌面版共用同一份配置。" : {
+    "这些设置和 DeepSeek 官方网页、桌面版共用同一份配置。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "These settings share one configuration with the web and desktop versions."
+            "value" : "These settings share one configuration with the DeepSeek Official Web UI and the desktop version."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esta configuración se comparte con las versiones web y de escritorio."
+            "value" : "Esta configuración se comparte con la web oficial de DeepSeek y la versión de escritorio."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "これらの設定はWeb版、デスクトップ版と同じ構成を共有しています。"
+            "value" : "これらの設定は DeepSeek 公式 Web、デスクトップ版と同じ構成を共有しています。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 설정은 웹 버전, 데스크톱 버전과 같은 구성을 공유해요."
+            "value" : "이 설정은 DeepSeek 공식 웹, 데스크톱 버전과 같은 구성을 공유해요."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "這些設定和網頁版、桌面版共用同一份設定檔。"
+            "value" : "這些設定和 DeepSeek 官方網頁、桌面版共用同一份設定檔。"
           }
         }
       }
@@ -136827,36 +136793,36 @@
         }
       }
     },
-    "浏览网页、打开链接、网页版、安装插件和聊天软件要监护人密码，连着的聊天软件会暂停" : {
+    "浏览网页、打开链接、DeepSeek 官方网页、安装插件和聊天软件要监护人密码，连着的聊天软件会暂停" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Browsing the web, opening links, the Web UI, installing plugins and chat apps need the guardian passcode, and connected chat apps are paused"
+            "value" : "Browsing the web, opening links, the DeepSeek Official Web UI, installing plugins and chat apps need the guardian passcode, and connected chat apps are paused"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Navegar por la web, abrir enlaces, la versión web, instalar complementos y las apps de chat requieren el código del tutor, y las apps de chat conectadas se pausan"
+            "value" : "Navegar por la web, abrir enlaces, la web oficial de DeepSeek, instalar complementos y las apps de chat requieren el código del tutor, y las apps de chat conectadas se pausan"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Web の閲覧、リンクを開くこと、Web 版、プラグインのインストール、チャットアプリには保護者のパスコードが必要で、接続中のチャットアプリは一時停止します"
+            "value" : "Web の閲覧、リンクを開くこと、DeepSeek 公式 Web、プラグインのインストール、チャットアプリには保護者のパスコードが必要で、接続中のチャットアプリは一時停止します"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "웹 탐색, 링크 열기, 웹 버전, 플러그인 설치, 채팅 앱에는 보호자 암호가 필요하며, 연결된 채팅 앱은 일시 중지됩니다"
+            "value" : "웹 탐색, 링크 열기, DeepSeek 공식 웹, 플러그인 설치, 채팅 앱에는 보호자 암호가 필요하며, 연결된 채팅 앱은 일시 중지됩니다"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "瀏覽網頁、打開連結、網頁版、安裝外掛和聊天軟體要監護人密碼，連著的聊天軟體會暫停"
+            "value" : "瀏覽網頁、打開連結、DeepSeek 官方網頁、安裝外掛和聊天軟體要監護人密碼，連著的聊天軟體會暫停"
           }
         }
       }
@@ -145816,36 +145782,36 @@
         }
       }
     },
-    "点开直接进入，不经过网页。长按主屏幕空白处，添加小组件，搜索 Fish Pocket，选「网页版」。" : {
+    "点开直接进入，不经过网页。长按主屏幕空白处，添加小组件，搜索 Fish Pocket，选「DeepSeek 官方网页」。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opens straight into the app, with no web page in between. Touch and hold an empty spot on the Home Screen, add a widget, search for Fish Pocket and choose Web UI."
+            "value" : "Opens straight into the app, with no web page in between. Touch and hold an empty spot on the Home Screen, add a widget, search for Fish Pocket and choose DeepSeek Official Web UI."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abre la app directamente, sin pasar por una página web. Mantén pulsado un espacio vacío de la pantalla de inicio, añade un widget, busca Fish Pocket y elige Web."
+            "value" : "Abre la app directamente, sin pasar por una página web. Mantén pulsado un espacio vacío de la pantalla de inicio, añade un widget, busca Fish Pocket y elige Web oficial de DeepSeek."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Web ページを経由せず、直接開きます。ホーム画面の何もないところを長押ししてウィジェットを追加し、Fish Pocket を検索して「Web 版」を選びます。"
+            "value" : "Web ページを経由せず、直接開きます。ホーム画面の何もないところを長押ししてウィジェットを追加し、Fish Pocket を検索して「DeepSeek 公式 Web」を選びます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "웹 페이지를 거치지 않고 바로 열려요. 홈 화면의 빈 곳을 길게 눌러 위젯을 추가하고, Fish Pocket을 검색해 ‘웹 버전’을 고르세요."
+            "value" : "웹 페이지를 거치지 않고 바로 열려요. 홈 화면의 빈 곳을 길게 눌러 위젯을 추가하고, Fish Pocket을 검색해 ‘DeepSeek 공식 웹’을 고르세요."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "點開直接進入，不經過網頁。長按主畫面空白處，加入小工具，搜尋 Fish Pocket，選「網頁版」。"
+            "value" : "點開直接進入，不經過網頁。長按主畫面空白處，加入小工具，搜尋 Fish Pocket，選「DeepSeek 官方網頁」。"
           }
         }
       }
@@ -149196,36 +149162,36 @@
         }
       }
     },
-    "勾选的模型可以在网页版工作台里切换。默认模型总在列表里。" : {
+    "勾选的模型可以在 DeepSeek 官方网页的工作台里切换。默认模型总在列表里。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Checked models can be switched in the Web UI workbench. The default model is always in the list."
+            "value" : "Checked models can be switched in the DeepSeek Official Web UI workbench. The default model is always in the list."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los modelos marcados se pueden cambiar desde el área de trabajo de la versión web. El modelo predeterminado siempre está en la lista."
+            "value" : "Los modelos marcados se pueden cambiar desde el área de trabajo de la web oficial de DeepSeek. El modelo predeterminado siempre está en la lista."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "チェックしたモデルは Web 版のワークベンチで切り替えられます。デフォルトのモデルは常に一覧に含まれます。"
+            "value" : "チェックしたモデルは DeepSeek 公式 Web のワークベンチで切り替えられます。デフォルトのモデルは常に一覧に含まれます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "선택한 모델은 웹 버전 워크벤치에서 전환할 수 있어요. 기본 모델은 항상 목록에 있어요."
+            "value" : "선택한 모델은 DeepSeek 공식 웹 워크벤치에서 전환할 수 있어요. 기본 모델은 항상 목록에 있어요."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "勾選的模型可以在網頁版工作台裡切換。預設模型一定會在列表裡。"
+            "value" : "勾選的模型可以在 DeepSeek 官方網頁的工作台裡切換。預設模型一定會在列表裡。"
           }
         }
       }
@@ -151374,36 +151340,36 @@
         }
       }
     },
-    "网页版输入栏显示生图切换胶囊" : {
+    "DeepSeek 官方网页输入栏显示生图切换胶囊" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Show image provider pill in Web UI"
+            "value" : "Show image provider pill in DeepSeek Official Web UI"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Píldora de generación de imágenes en la versión web"
+            "value" : "Píldora de generación de imágenes en la web oficial de DeepSeek"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Web 版の入力欄に画像生成の切り替えカプセルを表示"
+            "value" : "DeepSeek 公式 Web の入力欄に画像生成の切り替えカプセルを表示"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "웹 버전 입력창에 이미지 생성 전환 캡슐 표시"
+            "value" : "DeepSeek 공식 웹 입력창에 이미지 생성 전환 캡슐 표시"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "網頁版輸入列顯示生圖切換膠囊"
+            "value" : "DeepSeek 官方網頁輸入列顯示生圖切換膠囊"
           }
         }
       }
@@ -152598,36 +152564,36 @@
         }
       }
     },
-    "在网页版打开画布和图库" : {
+    "在 DeepSeek 官方网页打开画布和图库" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open canvas and gallery in Web UI"
+            "value" : "Open canvas and gallery in DeepSeek Official Web UI"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abrir lienzo y galería en la web"
+            "value" : "Abrir lienzo y galería en la web oficial de DeepSeek"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Web 版でキャンバスとギャラリーを開く"
+            "value" : "DeepSeek 公式 Web でキャンバスとギャラリーを開く"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "웹 버전에서 캔버스와 갤러리 열기"
+            "value" : "DeepSeek 공식 웹에서 캔버스와 갤러리 열기"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在網頁版開啟畫布和圖庫"
+            "value" : "在 DeepSeek 官方網頁開啟畫布和圖庫"
           }
         }
       }

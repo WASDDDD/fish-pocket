@@ -335,8 +335,6 @@ private struct WorkbenchTerminal: View {
     private func rename() async {
         guard let current else { return }
         let title = newTitle.trimmed
-        // Checked first, signed in first (mainland edition).
-        guard await NameCheck.approve([(.terminalName, title)], scene: .terminalRename, app: app) else { return }
         do {
             _ = try await app.client.call("terminal/rename", ["agentId": .string(sessionId), "id": .string(current), "title": .string(title)])
             _ = await loadTerminals()

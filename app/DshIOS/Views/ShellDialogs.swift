@@ -158,13 +158,6 @@ private struct RenameWorkspaceSheet: View {
         busy = true
         failure = nil
         defer { busy = false }
-        // Checked first, signed in first (mainland edition); turned down, said under the field.
-        guard let turnedDown = await NameCheck.review([(.workspaceName, trimmed)], scene: .folderRename, app: app) else { return }
-        guard turnedDown.isEmpty else {
-            Haptics.warning()
-            failure = NameCheck.Kind.workspaceName.refusalText
-            return
-        }
         do {
             try await app.renameWorkspace(workspace.id, to: trimmed)
             Haptics.success()

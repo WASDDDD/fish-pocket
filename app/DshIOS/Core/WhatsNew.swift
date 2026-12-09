@@ -184,8 +184,8 @@ enum WhatsNew {
                     title: "直接粘贴图片",
                     detail: "在照片或别的 App 里拷贝一张图，回到输入框长按选「粘贴」，图片就放进附件里，和从相册选的一样。"),
             Feature(symbol: "plus.app",
-                    title: "网页版也能放到主屏幕",
-                    detail: "在网页版右上角的「···」里选「添加到主屏幕」，以后点这个图标就进 Fish Pocket，直接打开网页版。"),
+                    title: "DeepSeek 官方网页也能放到主屏幕",
+                    detail: "在 DeepSeek 官方网页右上角的「···」里选「添加到主屏幕」，以后点这个图标就进 Fish Pocket，直接打开 DeepSeek 官方网页。"),
         ]),
         Release(version: "1.2.1", build: 112, features: [
             Feature(symbol: "globe",

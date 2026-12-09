@@ -2,8 +2,7 @@ import Foundation
 
 /// `NameCheck`: only a plain answer that a text cannot be used stops it; no account, an error or no
 /// answer lets it through. A text being saved is asked about every time; its answer is kept by a
-/// hash, and holds when the service cannot be asked. A group whose own name cannot be used is named
-/// after its members again, each name asked about once.
+/// hash, and holds when the service cannot be asked. Every call says where it was asked from.
 @main
 enum NameCheckTests {
     /// The service stand-in: what it answers for each text, every text it was asked about, and how
@@ -27,10 +26,6 @@ enum NameCheckTests {
         func set(_ text: String, _ reply: Reply) { answers[text] = reply }
     }
 
-    final class Clock: @unchecked Sendable {
-        var now = Date(timeIntervalSince1970: 1_000_000)
-    }
-
     /// `precondition` takes no `await`: this does, and names the line that failed.
     static func expect(_ holds: Bool, line: Int = #line) {
         if !holds { fatalError("NameCheckTests: line \(line)") }
@@ -40,14 +35,13 @@ enum NameCheckTests {
         let folder = FileManager.default.temporaryDirectory.appending(path: "name-check-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: folder) }
         let file = folder.appending(path: "name-checks.json")
-        let clock = Clock()
         let service = Service([
             "坏名字": .no,
             "没账号": .unavailable,
             "出错了": .failed,
         ])
         func checker() -> NameCheck {
-            NameCheck(file: file, now: { clock.now }) { items, scene in await service.ask(items, scene) }
+            NameCheck(file: file) { items, scene in await service.ask(items, scene) }
         }
         let check = checker()
 
@@ -77,7 +71,7 @@ enum NameCheckTests {
         let codes = ReviewScene.allCases.map(\.rawValue)
         expect(Set(codes).count == codes.count && codes.allSatisfy { $0.range(of: "^[a-z]+(_[a-z]+)*$", options: .regularExpression) != nil })
         expect(NameCheck.Kind.bot.isName && NameCheck.Kind.group.isName && !NameCheck.Kind.groupNotice.isName)
-        expect(NameCheck.Kind.groupBrief.ofTeam && !NameCheck.Kind.workspaceName.ofTeam && NameCheck.Kind.workspaceName.isLabel)
+        expect(NameCheck.Kind.groupBrief.ofTeam && !NameCheck.Kind.petName.ofTeam && NameCheck.Kind.petName.isLabel)
 
         // Texts saved together: one call; the answer names the kinds turned down, and each is kept.
         let calls = await service.calls
@@ -109,42 +103,6 @@ enum NameCheckTests {
         await service.set("好名字", .ok)
         expect(await reopened.usable("好名字", kind: .bot, scene: .botProfile))
 
-        // In passing: a group with a name that cannot be used is to be renamed; one named after its
-        // members is not asked about; a known name is not asked about again.
-        let groups: [(id: String, name: String, named: Bool)] = [
-            (id: "g1", name: "坏名字", named: true),
-            (id: "g2", name: "大肥鱼、研究员", named: false),
-            (id: "g3", name: "好群名", named: true),
-            (id: "g4", name: "没账号", named: true),
-        ]
-        expect(await reopened.groupsToRename(groups) == ["g1"])
-        expect(await !service.asked.contains("group:大肥鱼、研究员"))
-        let afterFirstPass = await service.asked.count
-        expect(await reopened.groupsToRename(groups) == ["g1"])
-        // Only the name with no account behind it is asked about again: no answer was kept for it.
-        expect(await Array(service.asked.dropFirst(afterFirstPass)) == ["group:没账号"])
-        expect(await service.scenes.last == .groupNames)
-
-        // A failed call in passing: the next names wait a while, then are asked.
-        let pass = checker()
-        await service.set("新群名", .no)
-        expect(await pass.groupsToRename([(id: "g5", name: "出错了", named: true)]).isEmpty)
-        let paused = await service.asked.count
-        expect(await pass.groupsToRename([(id: "g6", name: "新群名", named: true)]).isEmpty)
-        expect(await service.asked.count == paused)
-        // A name the user is saving is asked about all the same.
-        expect(await !pass.usable("新群名", kind: .group, scene: .botProfile))
-        await service.set("又一个", .no)
-        clock.now = clock.now.addingTimeInterval(NameCheck.pause + 1)
-        expect(await pass.groupsToRename([(id: "g7", name: "又一个", named: true)]) == ["g7"])
-
-        // A save that failed: the name went through, and the pass right after does not ask again.
-        let saved = checker()
-        expect(await saved.usable("出错了", kind: .group, scene: .botProfile))
-        let afterSave = await service.asked.count
-        expect(await saved.groupsToRename([(id: "g8", name: "出错了", named: true)]).isEmpty)
-        expect(await service.asked.count == afterSave)
-
-        print("let through, a plain no, texts saved together in one call, asked on every save, kept by hash, groups to rename, waiting after a failure passed")
+        print("let through, a plain no, texts saved together in one call, asked on every save, kept by hash passed")
     }
 }

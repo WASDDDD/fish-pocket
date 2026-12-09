@@ -551,7 +551,7 @@ struct DrawerView: View {
         Button { Haptics.tap(); app.webRequest = UUID() } label: {
             HStack(spacing: 12) {
                 Image(systemName: "globe").font(.callout).foregroundStyle(Palette.ink).frame(width: 22)
-                Text("网页版").font(.subheadline).foregroundStyle(Palette.ink)
+                Text("DeepSeek 官方网页").font(.subheadline).foregroundStyle(Palette.ink)
                 Spacer()
                 Text("插件界面").font(.footnote).foregroundStyle(Palette.secondary)
             }

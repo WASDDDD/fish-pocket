@@ -314,7 +314,7 @@ struct MainView: View {
             app.phoneControlRequest = nil
             sheet = .phoneControl
         }
-        .fullScreenCover(isPresented: $webOpen) { WebFallbackView().guardianLocked("未成年人模式下，打开网页版要监护人输入密码。") { webOpen = false } }
+        .fullScreenCover(isPresented: $webOpen) { WebFallbackView().guardianLocked("未成年人模式下，打开 DeepSeek 官方网页要监护人输入密码。") { webOpen = false } }
         // The Live Activity and the widgets; a cold launch keeps the link until this view is up.
         .onChange(of: link?.token, initial: true) {
             guard let request = link else { return }
