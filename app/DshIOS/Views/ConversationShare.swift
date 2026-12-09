@@ -273,10 +273,12 @@ struct ConversationShareCard: View {
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(Palette.ink)
                     .lineLimit(1)
-                Text(AIMark.footnote)
-                    .font(.caption2)
-                    .foregroundStyle(Palette.faint)
-                    .fixedSize(horizontal: false, vertical: true)
+                if AIMark.applies {
+                    Text(AIMark.footnote)
+                        .font(.caption2)
+                        .foregroundStyle(Palette.faint)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             // In ink, so it stays a code in the dark preview too; the picture is drawn light.
