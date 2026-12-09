@@ -1910,7 +1910,8 @@
             "value" : "防詐騙，先問家人"
           }
         }
-      }
+      },
+      "extractionState" : "stale"
     },
     "AI 的声音和说话方式可能很像真人，但它不是真人。凡是让你转账、借钱，或者要身份证号、银行卡、验证码的，先停下来问问家人。" : {
       "localizations" : {
@@ -1944,7 +1945,8 @@
             "value" : "AI 的聲音和說話方式可能很像真人，但它不是真人。凡是要你轉帳、借錢，或者要身分證字號、銀行卡、驗證碼的，先停下來問問家人。"
           }
         }
-      }
+      },
+      "extractionState" : "stale"
     },
     "对话、Bot、Mini Apps 和语音通话明天再用吧。" : {
       "localizations" : {
@@ -18812,7 +18814,8 @@
             "value" : "別讓它取代身邊的人"
           }
         }
-      }
+      },
+      "extractionState" : "stale"
     },
     "到休息时间了" : {
       "localizations" : {
@@ -34576,7 +34579,8 @@
             "value" : "Bot 是你在 Fish Pocket 裡建立的 AI 角色，會記得你們聊過的事。"
           }
         }
-      }
+      },
+      "extractionState" : "stale"
     },
     "Bot 正在干活，等它做完或先让它停下" : {
       "localizations" : {
@@ -34780,7 +34784,8 @@
             "value" : "Bot 的文字、語音訊息和通話都由 AI 生成。它會犯錯，說的話不一定對。"
           }
         }
-      }
+      },
+      "extractionState" : "stale"
     },
     "CRM 记录、列表和备注" : {
       "localizations" : {
@@ -40133,7 +40138,8 @@
             "value" : "不要因為 Bot 的話轉帳、借錢或投資；看病、法律上的事請找專業人士。"
           }
         }
-      }
+      },
+      "extractionState" : "stale"
     },
     "不设群主" : {
       "localizations" : {
@@ -90071,7 +90077,8 @@
             "value" : "有心事也和家人朋友說說。連續使用 2 小時，或聊得很久、很晚時，App 會提醒你休息。"
           }
         }
-      }
+      },
+      "extractionState" : "stale"
     },
     "有改动的记忆每天整理一次：合并重复的，归档过时的，把只偶尔用到的挪到需要时才读。之后记忆又改过，就不能整批撤销了。" : {
       "localizations" : {
@@ -128389,7 +128396,8 @@
             "value" : "錢和大事自己拿主意"
           }
         }
-      }
+      },
+      "extractionState" : "stale"
     },
     "链接" : {
       "localizations" : {
@@ -159603,6 +159611,148 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "依照國家相關規定，使用生成式人工智慧服務需要綁定手機號碼，請到探索 → 模型設定 → Fish Pocket 帳號綁定（iOS 17 的 iPad 上在側邊欄）"
+          }
+        }
+      }
+    },
+    "说的话不一定对，也别让它代替身边的人。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What it says may be wrong, and it's no substitute for the people around you."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que dice puede no ser correcto, y no sustituye a las personas que tienes cerca."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "言うことが正しいとは限りません。身近な人の代わりにはしないでください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "하는 말이 틀릴 수 있고, 주변 사람을 대신할 수는 없어요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "說的話不一定對，也別讓它取代身邊的人。"
+          }
+        }
+      }
+    },
+    "转账、借钱，先问家人" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask Family Before Sending or Lending Money"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consulta a tu familia antes de transferir o prestar dinero"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "送金や借金の前に家族に相談"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "송금·대출 전에 가족과 먼저 상의하세요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轉帳、借錢，先問家人"
+          }
+        }
+      }
+    },
+    "钱、看病和法律上的大事，自己拿主意。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make your own decisions about money, health and legal matters."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decide por ti mismo sobre dinero, salud y asuntos legales."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "お金、病気、法律に関わる大事なことは自分で決めてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "돈, 건강, 법률에 관한 중요한 일은 스스로 결정하세요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "錢、看病和法律上的大事，自己拿主意。"
+          }
+        }
+      }
+    },
+    "心理援助热线 %@，反诈专线 %@。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In mainland China: mental health helpline %1$@, anti-fraud line %2$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En China continental: línea de apoyo psicológico %1$@, línea antifraude %2$@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "中国本土：心の相談ホットライン %1$@、詐欺相談 %2$@。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "중국 본토: 심리 상담 핫라인 %1$@, 사기 신고 %2$@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "心理援助热线 %1$@，反诈专线 %2$@。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "心理援助熱線 %1$@，反詐專線 %2$@。"
           }
         }
       }
