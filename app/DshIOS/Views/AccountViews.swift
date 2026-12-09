@@ -285,8 +285,11 @@ struct DeepSeekKeyRow: View {
 
     var body: some View {
         Button {
-            draft = ""
-            editing = true
+            Task {
+                guard await OwnServiceNotice.confirm() else { return }
+                draft = ""
+                editing = true
+            }
         } label: {
             LabeledContent {
                 Text(keySet ? "已设置" : "未设置").lineLimit(1)
@@ -308,7 +311,11 @@ struct DeepSeekKeyRow: View {
             // Saving nothing would wipe the key; 清除 is the way to remove it.
             .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
         } message: {
-            Text("只保存在本机引擎里，任何读取接口都不会返回它。")
+            if Edition.isMainland {
+                Text("只保存在本机引擎里，任何读取接口都不会返回它。") + Text(verbatim: "\n\n") + Text(OwnServiceFooter.line)
+            } else {
+                Text("只保存在本机引擎里，任何读取接口都不会返回它。")
+            }
         }
     }
 

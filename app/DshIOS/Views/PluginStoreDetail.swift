@@ -552,7 +552,7 @@ struct StoreWebUINote: View {
         .padding(.horizontal, 14)
         .padding(.vertical, compact ? 10 : 14)
         .background(Palette.grouped, in: RoundedRectangle(cornerRadius: compact ? 16 : 20, style: .continuous))
-        .fullScreenCover(isPresented: $showWeb) { WebFallbackView() }
+        .fullScreenCover(isPresented: $showWeb) { WebFallbackView().guardianLocked("未成年人模式下，打开网页版要监护人输入密码。") { showWeb = false } }
     }
 }
 
@@ -596,7 +596,7 @@ private struct StoreWebButton: ViewModifier {
                     Button { showWeb = true } label: { Label("网页版", systemImage: "globe") }
                 }
             }
-            .fullScreenCover(isPresented: $showWeb) { WebFallbackView() }
+            .fullScreenCover(isPresented: $showWeb) { WebFallbackView().guardianLocked("未成年人模式下，打开网页版要监护人输入密码。") { showWeb = false } }
     }
 }
 

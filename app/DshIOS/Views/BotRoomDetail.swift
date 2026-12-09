@@ -98,7 +98,7 @@ struct RoomDetailView: View {
         let team = app.botTeam
         Section {
             NavigationLink {
-                BotTextPage(title: "群名", value: room.named ? room.name : "", limit: 60, placeholder: "不填就用成员的名字", optional: true) {
+                BotTextPage(title: "群名", value: room.named ? room.name : "", limit: 60, placeholder: "不填就用成员的名字", optional: true, nameKind: .group) {
                     await team.update(room, ["name": .string($0)])
                 }
             } label: {

@@ -29,9 +29,11 @@ struct VoiceCallSettingsPage: View {
                 VolcKeySection(purpose: .call, onReady: onReady)
                 voices
             }
+            if speech.route == .ownKey { OwnServiceFooter() }
         }
         .groupedList()
         .scrollDismissesKeyboard(.immediately)
+        .ownServiceGate(speech.route == .ownKey)
         .navigationTitle("语音通话")
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: voice) { CallVoice.chosen = voice }

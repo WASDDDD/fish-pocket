@@ -105,7 +105,7 @@ struct BotDetailView: View {
         let team = app.botTeam
         Section {
             NavigationLink {
-                BotTextPage(title: "名字", value: bot.name, limit: 40, placeholder: "名字") { await team.update(bot, ["name": .string($0)]) }
+                BotTextPage(title: "名字", value: bot.name, limit: 40, placeholder: "名字", nameKind: .bot) { await team.update(bot, ["name": .string($0)]) }
             } label: { row("名字", "person.text.rectangle", bot.name) }
             NavigationLink {
                 BotTextPage(title: "角色", value: bot.role, limit: 24, placeholder: "比如：研究员、文案", optional: true,

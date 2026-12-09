@@ -21,12 +21,11 @@ App Store 上有两个 App：大陆版（`com.wsw.dsh-ios`）和国际版「Fish
 - **两个版本的 Fish Pocket 账号不互通**：每个版本连自己的 Fish Pocket 服务（构建时的 `FISH_POCKET_API_URL`，Xcode Cloud 上每个版本的工作流各填自己的地址），同一个 Apple ID 在两边是两个账号，余额、订阅各算各的。两边卖的积分包和订阅是同一套，App Store 的商品 ID 只属于一个 App，国际版用自己的商品 ID，服务按 `/v1/products` 请求头 `x-client-bundle`（签名的 Bundle ID）给它国际版的 ID。商品 ID 对照表和开关写在后端的 API 说明里。以后加积分包或订阅档位，两个 App 在 App Store Connect 上都要建。
 - **发给 Fish Pocket 服务的每个请求都带 `x-client-bundle`**（签名的 Bundle ID，`FishPocketAPI.clientBundle`）：`FishPocketHTTP` 和语音中转的握手自动带上；引擎的 `fish-pocket` 线路从环境变量 `FISH_POCKET_CLIENT_BUNDLE` 读到它，对话和读模型列表时带上。后端靠它记下每个请求来自哪个 App，签发 runtime key 时也记下，引擎拿 key 发的请求（对话、生图）按 key 记的算。除了记录，后端只按它决定一件事：给这个版本哪些对话模型（见「模型选择」）。以后新加直连服务的请求，也要带上它。
 - **大陆版只列中国大陆的服务，用户自己填地址的不限制。**版本看 `DSH_EDITION`（大陆版 `cn`，国际版 `global`），写进 Info.plist 的 `DshEdition`，由 `Core/Edition.swift` 读；没写的一律按大陆版。限制的只是 App 自己在原生界面上列出来的服务商：「其他模型服务」的目录里只留中国大陆厂商自己的服务（`Edition.mainlandModelProviders`；kimi-coding、xiaomi、ant-ling 是厂商只有一个地址的），DeepSeek、Fish Pocket 照常；生图只留 Seedream、DashScope、智谱，加上只连用户给的地址的 OpenAI 兼容渠道（中转站，Fish Pocket 账号也是其中一个）和 ComfyUI（`ImageGenProvider.inMainlandEdition`），ChatGPT、Grok、Google 的订阅登录不列；「全部设置」和插件详情页不列「其他模型服务」和生图这两张通用表单（`Edition.showsForm`），它们的选项里有所有服务商。自定义 API、中转站、公司内部的服务、改接口地址都是正常需求，不限制。`engine/test/edition.test.mjs` 读这两份名单，查每一家还在 pi-ai 目录和生图插件里、默认地址还在中国大陆。Fish Pocket 服务、语音、插件市场、远程控制、连接器、聊天软件不在这条规则里。国际版完全不受影响。
-- **只管原生界面，网页版、第三方插件、Agent 配的不管，用户以前配好的也不动。**界面上不列就是全部限制：引擎只为下一条的实名知道自己是哪个版本，不拦设置写入、网页路由和工具调用，也不在 skill、给模型的说明里写「不要用某某服务」去约束 Agent。升级上来的老用户以前配好的境外服务一律保留、照常能用（选模型的列表里照样有它们的模型，生图的默认还是原来那家），只是没了再配置的入口，所以也不用提示什么。替用户写的只有两处：一是生图插件自带的默认是 Google，默认没设过、也没存 Google 的 Key 时（新装就是这样），大陆版把默认设成 Seedream（`Edition.settleImageDefault`），设过的、在用 Google 的都不动；二是用自己的方舟 Key 生图时，图上的「AI 生成」水印大陆版一律加，设置页不给「不添加」，保存时总写「添加」，以前选了「不添加」的升级后改回一次（`Edition.settleImageWatermark`），之后网页版、Agent 再改的不管。生图设置页「默认使用」里，当前默认是境外服务时照样列着它，换走后才不列。
-- **大陆版用自己的 Key 或地址时先要实名**（`engine/plugins/fish-pocket/own-keys.mjs`）：「其他模型服务」、DeepSeek API Key、自定义接口、中转站，以及生图里用自己的 Key 或地址的渠道，按国家规定都要实名。没登录 Fish Pocket 账号、或账号没绑手机号时，这一轮不发出去，聊天里出「需要实名」卡片（`RealNameNotice`）：登录、绑手机号后重发，或者改用 DeepSeek 官方账号登录（`deepseek-account`，那条线路由 DeepSeek 提供并负责，不拦也不送审）。Fish Pocket 线路服务端本来就实名、审核，也不拦。实名之后，每一轮先把用户这一轮自己发的话和图（`input-marks.mjs` 的 `roundInput`）送 Fish Pocket 服务审核（`POST /v1/review`，只审核、不转发，请求照旧从手机直接发给用户配的服务），回复边出边送审（`/v1/review/reply`），拒绝时的说法和 Fish Pocket 线路一样。配好的 Key 一律不删。
-  - **为什么拦在引擎、引擎为什么要知道版本**：这些请求从引擎直接发给服务商，不经过 Fish Pocket 服务。会话、Bot 私聊、群聊、子智能体、计划任务、语音通话、网页版都从 `llm/stream` 出去，生图从生图工具的 `tools/execute` 出去，只有在这两处拦才拦得全；只在原生界面拦，网页版、计划任务、Bot 的聊天软件渠道都会漏。国际版不受这条管，所以 App 启动引擎时传 `FISH_POCKET_EDITION`（`NodeEngine`，取 `Edition.current`），是 `cn` 才挂这道检查。这是引擎里唯一按版本分的地方，别的限制仍然只在原生界面。
-  - 服务连不上时，以前审核通过过的 Key（`$DSH_IOS_DATA/own-key-review.json` 记着最近几个的指纹）照常放行、不审回复，从没通过过的报「暂时无法确认」；账号失效或没绑手机号（401、451）一律拦。已知缺口：被拒的这一轮留在历史里，下一轮会随历史发给用户配的服务（`llm/stream` 改不了要发的消息）；改图时引用的图不另送审；网页版的生图 Studio 不走生图工具，不在这道检查里。
-  - DS Bot 会把同一个请求改写一份（缓存键、工具范围、图片、密钥打码）从头再走一遍 `llm/stream`，这道检查按消息 id 认出是同一个、还在流式的请求，直接放过，一轮只审一次（`fingerprintOf`）。升级 DSH 或 DS Bot 后在模拟器上发一轮，看网关审计日志里是不是只有一条。
-  - **用自己的火山 Key 合成语音也要先实名**（`VolcSpeech.synthesisAllowed`）：通话里她的声音、朗读、语音消息、试听音色都从 App 直接连火山（`CallSynthesizer`、`TTS3Synthesizer`），不经过引擎，所以拦在 App 里。没登录或没绑手机号时弹「需要实名」（登录或绑手机号），这一次不合成，通话不接通。念的都是审过的回复，不另送审；语音识别不是生成，不拦；Fish Pocket 线路照旧。账号这会儿读不到时，按这台设备上次读到的算。已知缺口：朗读选 DeepSeek 时，引擎的 `ios-speech` 先用用户自己存的 DeepSeek API Key，这条没拦。
+- **只管原生界面，网页版、第三方插件、Agent 配的不管，用户以前配好的也不动。**界面上不列就是全部限制：引擎不拦设置写入、网页路由和工具调用，也不在 skill、给模型的说明里写「不要用某某服务」去约束 Agent。升级上来的老用户以前配好的境外服务一律保留、照常能用（选模型的列表里照样有它们的模型，生图的默认还是原来那家），只是没了再配置的入口，所以也不用提示什么。替用户写的只有两处：一是生图插件自带的默认是 Google，默认没设过、也没存 Google 的 Key 时（新装就是这样），大陆版把默认设成 Seedream（`Edition.settleImageDefault`），设过的、在用 Google 的都不动；二是用自己的方舟 Key 生图时，图上的「AI 生成」水印大陆版一律加，设置页不给「不添加」，保存时总写「添加」，以前选了「不添加」的升级后改回一次（`Edition.settleImageWatermark`），之后网页版、Agent 再改的不管。生图设置页「默认使用」里，当前默认是境外服务时照样列着它，换走后才不列。
+- **大陆版用自己的 Key 或地址，不要求登录、不送审，只在配置时说清楚**（`Views/OwnServiceNotice.swift`）：「其他模型服务」、DeepSeek API Key、自定义 API（中转站）、改接口地址，生图里用自己的 Key 或地址的渠道（含 OpenAI 兼容渠道和 ComfyUI），语音里火山引擎自己的 Key，配好就能直接用，不用登录 Fish Pocket 账号，内容也不经过 Fish Pocket 的服务器。原因：这些请求从手机直接发给用户自己选的服务商，回复由那家的模型生成，内容安全由那家负责；同类产品（TRAE 国内版、腾讯 WorkBuddy、OpenCat、Chatbox）也都是这样。以前有过一道引擎里的检查（没登录、没绑手机号就不发，每一轮送 Fish Pocket 服务审核），已经整个拿掉，别加回来。要做的是在配置时把这件事写清楚：
+  - **一次性说明页**（`OwnServiceNotice`）：第一次开始配置任意一种自带 Key 时弹出，点「我已了解，继续」才往下配，点「取消」就退回、不保存；点过一次记在 UserDefaults 的 `dsh.ownService.noticeAccepted`，以后不再弹。老用户以前配好的照常能用、不拦，下次打开这些配置页时也弹一次。配置页加 `.ownServiceGate()`（取消时关掉这一页），开始配置的按钮先 `await OwnServiceNotice.confirm()`。Debug 版用启动参数 `-dshResetOwnServiceNotice YES` 重新弹。
+  - **配置页底部一行**（`OwnServiceFooter`）：上面这些配置页底部都有一行短说明；DeepSeek API Key 的弹框、「添加一个 API Key 开始使用」和网页搜索里的旧版 DeepSeek 搜索没有页底，写在它们自己的说明下面。
+  - 说明页和那一行的文字是用户审定的，一字不改。现在接上的入口：模型设置的 DeepSeek API Key、首次使用的「添加一个 API Key 开始使用」、「模型」页的添加提供商和每个提供商的编辑页（含高级里的 API 地址）、自定义 API、生图的每个 API Key 渠道和 ComfyUI、语音输入 / 朗读 / 语音通话里选火山引擎自己的 Key、「全部设置」和插件详情页里模型服务的通用表单（`llm-` 开头的，DeepSeek 账号除外）、网页搜索选旧版 DeepSeek 搜索时。以后新加用户自己填 Key 或地址的模型、生图、语音服务入口，同样接上这两样。国际版两样都没有。
 - **在中国大陆以外的 App Store 用大陆版的**（`Storefront`，不看设备地区），「探索 → 其他」有一行「国际版」（iOS 17 的 iPad 上在设置底部那组链接里），打开 Fish Pocket Global 的 App Store 页面（`DSH_GLOBAL_APP_STORE_ID`，`Core/GlobalEditionOffer.swift`）。另有一张只弹一次的推荐页（`GlobalEditionSheet`，排在「新功能」后面），现在关着（`GlobalEditionOffer.announces`），打开后没看过的人弹一次。Debug 版用 `-dshStorefront USA` 当成在美国区，`-dshOpen globaledition` 直接打开推荐页。
 - **以后新加能让用户选服务商的入口**（新的模型、生图、语音服务，插件升级带来的新服务商），先判断大陆版列不列：App 自己列出来的境外服务，界面上按 `Edition.isMainland` 不列；用户自己填地址的照常。升级 DSH、pi-ai 或 dsh-image-gen 后照这条过一遍，「全部设置」里新出现的表单也看一眼选项。
 
@@ -81,6 +80,7 @@ App Store 上有两个 App：大陆版（`com.wsw.dsh-ios`）和国际版「Fish
 - 工程文件不进仓库。Xcode Cloud 克隆后跑 `app/ci_scripts/ci_post_clone.sh`：装工具、下载 nodejs-mobile 和 Python、编译 libgit2、组装引擎、生成工程。这个脚本在 Mac 上也能直接跑，改完先本地跑一遍。
 - build 号由 Xcode Cloud 分配，每次构建加 1，失败的也占号。脚本把它写进生成的工程，`app/project.yml` 里的 `CURRENT_PROJECT_VERSION` 只对本地构建有效。
 - Fish Pocket 账号要构建时带上服务地址才会出现（`FISH_POCKET_API_URL`，`app/project.yml` 里默认为空）。云端构建从工作流的环境变量读它，脚本写进生成的工程；本地构建从 `.env.local` 读它（不进 git，照 `.env.local.example` 写；Claude Code 新建 worktree 时按 `.worktreeinclude` 拷过去），`scripts/run-sim.sh`、`scripts/run-device.sh` 自动带上，打包时会打印账号功能是开还是关（不设是正常的，账号不是必需的）；自己手写 `xcodebuild` 时要在命令行上传。两个版本连的是不同的服务（见「大陆版和国际版」），本地构建国际版时把地址换成国际版的。没带地址的构建里看不到这个功能，「新功能」里也不提它。
+- 图片元数据里写的生成方编码（`FISH_POCKET_CONTENT_PRODUCER`，`Views/AIMark.swift`）和服务地址一样，云端从工作流的环境变量读，本地从 `.env.local` 读。**大陆版的 Release 构建没设它会直接报错停下**（`project.yml` 里 App 的「Check content producer code」），所以大陆版的 Xcode Cloud 工作流和本地打提审包都要带上；Debug 和国际版没设时照旧写「Fish Pocket」。
 - 改了 `app/project.yml` 里 SwiftPM 依赖的版本后，本地构建一次，把 `app/DshIOS.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved` 拷到 `app/ci_scripts/Package.resolved`。Xcode Cloud 不自己解析版本，两边对不上会构建失败。
 
 ### 分支
@@ -529,3 +529,15 @@ App 不内置图片，设置页里「微信交流群」一行是个链接，在�
 - 显不显示由 Fish Pocket 服务决定：`GET /v1/app/options` 返回 `{shop}`，App 在探索页出现和回到前台时读一次，记在 UserDefaults 里（`FishPocketAccount.shopEntry`）。不带服务地址的构建永远不显示。
 - 另外只在简体中文界面显示（`AppLinks.shopsHere`），所以这一行的文案用 `Text(verbatim:)` 直接写中文，不进 `Localizable.xcstrings`。
 - 卖什么、在哪些平台开店都写在官网页面上，改了不用发版。官网的 `/shop/` 路径不能改，已经装好的 App 都写死了它。
+
+## 服务端公告
+
+大陆版打开 App、回到前台时读 `GET /v1/app/options` 的 `notice`（`id`、`title`、`body`，可选 `url`），有就在「新功能」、绑定手机号之后弹一次（`AppNoticeSheet`），按 `id` 记住看过的，同一条不再弹；没有这个字段时什么都不显示。文字是服务端写的，原样显示、不翻译。Debug 版用 `-dshOpen notice` 看一条演示公告。
+
+## 未成年人模式
+
+大陆版的未成年人模式（`Wellbeing/`）锁的是整个 App：每天的时长、22:00 到 6:00 的夜间（监护人可以放开）。开关、监护人密码、首次选的年龄和近几天的用时存在 Keychain 里，删 App 重装还在，不会因此多出当天的时长；忘记密码要设备本人验证（面容 ID 或锁屏密码）才能重设。
+
+- **以后新加能浏览网页、打开外部链接、进网页版、装插件、连聊天软件的入口，未成年人模式下都要监护人密码**：整页用 `.guardianLocked(_:close:)`，单个操作用 `await GuardianPrompt.ask(_:)`。输对一次，10 分钟内别处不再问。
+- 连着的聊天软件在未成年人模式下由 `MinorChats` 用 DS Bot 的 `im-update` 暂停，关掉未成年人模式时恢复原来开着的。
+- 风险提醒（求助卡片出现过）只记时间、在哪和哪一类，不记聊天内容，只存在本机，监护人在未成年人模式页里看。

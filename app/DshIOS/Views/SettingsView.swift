@@ -134,10 +134,16 @@ private struct SettingsList: View {
                 }
             }
 
-            // Bots, minor mode and the help lines (`Wellbeing`), in the mainland edition.
-            if Wellbeing.applies {
+            // Bots, minor mode and the help lines (`Wellbeing`), and what the user can do about their
+            // personal information, in the mainland edition.
+            if Wellbeing.applies || PrivacyConsent.applies {
                 Section {
-                    NavigationLink { WellbeingPage() } label: { row("安全使用", "checkmark.shield", Wellbeing.shared.minorOn ? String(localized: "未成年人模式") : "") }
+                    if Wellbeing.applies {
+                        NavigationLink { WellbeingPage() } label: { row("安全使用", "checkmark.shield", Wellbeing.shared.minorOn ? String(localized: "未成年人模式") : "") }
+                    }
+                    if PrivacyConsent.applies {
+                        NavigationLink { PersonalInfoPage() } label: { row("个人信息与权利", "person.text.rectangle") }
+                    }
                 }
             }
 
@@ -235,7 +241,7 @@ private struct AdvancedSettingsPage: View {
         .sheet(isPresented: $showCordis) { CordisPanelView(currentSession: nil) }
         .navigationTitle("高级")
         .navigationBarTitleDisplayMode(.inline)
-        .fullScreenCover(isPresented: $showWeb) { WebFallbackView() }
+        .fullScreenCover(isPresented: $showWeb) { WebFallbackView().guardianLocked("未成年人模式下，打开网页版要监护人输入密码。") { showWeb = false } }
     }
 }
 
@@ -702,6 +708,7 @@ struct SupportLinksSection: View {
         } footer: {
             SupportLink.footer
         }
+        .guardsWebLinks()
         .task { await app.fishPocket.loadAppOptions() }
     }
 }

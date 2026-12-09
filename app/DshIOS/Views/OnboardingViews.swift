@@ -55,6 +55,9 @@ struct OnboardingKeySheet: View {
                 if let failure {
                     Text(failure).font(.footnote).foregroundStyle(Palette.removed).fixedSize(horizontal: false, vertical: true)
                 }
+                if Edition.isMainland {
+                    Text(OwnServiceFooter.line).font(.footnote).foregroundStyle(Palette.secondary).fixedSize(horizontal: false, vertical: true)
+                }
             }
             HStack(spacing: 10) {
                 Button("稍后配置", action: finish).buttonStyle(.capsule(.secondary)).disabled(busy)
@@ -67,7 +70,14 @@ struct OnboardingKeySheet: View {
         .padding(EdgeInsets(top: 28, leading: 22, bottom: 22, trailing: 22))
         .fittedSheet()
         .interactiveDismissDisabled()
-        .onAppear { focused = true }
+        .task {
+            // The notice comes over the sheet first, once the sheet is up; the keyboard waits for it.
+            if OwnServiceNotice.pending {
+                try? await Task.sleep(for: .milliseconds(450))
+                guard await OwnServiceNotice.confirm() else { return finish() }
+            }
+            focused = true
+        }
     }
 
     private func save() async {
