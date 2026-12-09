@@ -72,6 +72,27 @@ struct SignInConsent: View {
     static var missing: String { String(localized: "请先阅读并勾选同意《用户服务协议》和《隐私政策》。") }
 }
 
+/// The mainland edition, where signing in or binding a number asks for what someone outside
+/// mainland China may not have: a line linking Fish Pocket Global's App Store page. The same line
+/// on the sign-in page and the binding page; nothing in the other edition.
+struct GlobalEditionNote: View {
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        if Edition.isMainland, let page = AppStoreApp.globalPage {
+            let global = Text("国际版 Fish Pocket Global").underline().foregroundStyle(Palette.ink)
+            Button { openURL(page) } label: {
+                Text("非中国大陆用户，请访问\(global)。")
+                    .foregroundStyle(Palette.secondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .font(.footnote)
+            .buttonStyle(.plain)
+        }
+    }
+}
+
 /// 探索 → 模型设置 → Fish Pocket 账号, and the sheet a conversation opens. Signed out it is only
 /// the way in: what the account is in a line, and signing in at the bottom; nothing about credits,
 /// what they cost or what they buy. Signed in (and right after signing in, in place), the balance,
@@ -529,8 +550,8 @@ struct FishPocketPage: View {
                 .buttonStyle(.plain)
             }
             if account.offersInviteAtSignIn { SignInInviteCode() }
-            // The mainland edition links both in the box above.
-            if !Edition.isMainland { legalLinks.padding(.top, 2) }
+            // The mainland edition links both in the box above, and the edition for everyone else.
+            if Edition.isMainland { GlobalEditionNote().padding(.top, 2) } else { legalLinks.padding(.top, 2) }
         }
     }
 
@@ -908,7 +929,6 @@ enum MainlandPhone {
 struct PhoneBindingSheet: View {
     @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.openURL) private var openURL
     @State private var phone = ""
     @State private var code = ""
     @State private var resendAt: Date?
@@ -984,18 +1004,7 @@ struct PhoneBindingSheet: View {
                                 .frame(minHeight: 32)
                         }
                         // Whoever is asked for a mainland number may not have one: the edition that does not ask.
-                        if current == nil, Edition.isMainland, let page = AppStoreApp.globalPage {
-                            let global = Text("国际版 Fish Pocket Global").underline().foregroundStyle(Palette.ink)
-                            Button { openURL(page) } label: {
-                                Text("非中国大陆用户，请访问\(global)。")
-                                    .foregroundStyle(Palette.secondary)
-                                    .multilineTextAlignment(.center)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                            .font(.footnote)
-                            .buttonStyle(.plain)
-                            .padding(.top, 10)
-                        }
+                        if current == nil { GlobalEditionNote().padding(.top, 10) }
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.top, 12)
