@@ -303,7 +303,7 @@ struct DeepSeekKeyRow: View {
             LabeledContent {
                 Text(keySet ? "已设置" : "未设置").lineLimit(1)
             } label: {
-                Label("API Key", systemImage: "key")
+                Label("DeepSeek API Key", systemImage: "key")
             }
         }
         .task(id: app.revision("credentials/reference-updated")) { await load() }
