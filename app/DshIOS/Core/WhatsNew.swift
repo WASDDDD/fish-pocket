@@ -68,10 +68,22 @@ enum WhatsNew {
     /// Newest first. Until the app reaches an entry's version (and build, when it names one),
     /// the entry is not shown. Entries of one version are shown together, newest first.
     static let releases: [Release] = [
-        Release(version: "1.2.3", build: 132, features: [
+        Release(version: "1.2.4", features: [
             Feature(symbol: "photo.stack",
                     title: "＋ 里直接选照片",
                     detail: "输入框 ＋ 的第一行就是相册里最近的照片，点一下就加进消息，可以连着选几张，远程会话里也一样"),
+            Feature(symbol: "square.grid.2x2",
+                    title: "Mini Apps 更能干",
+                    detail: "能存数据、请 AI 帮忙、用手机的本机能力，还能在后台运行；常用的可以固定成一个 Tab"),
+            Feature(symbol: "waveform",
+                    title: "更多声音",
+                    detail: "通话和朗读支持豆包语音合成 3.0 的音色，也能填你自己复刻的声音"),
+            Feature(symbol: "text.cursor",
+                    title: "双击选字",
+                    detail: "回复里双击就能选字，选中一段可以直接引用"),
+            Feature(symbol: "alarm",
+                    title: "闹钟定在哪一天",
+                    detail: "闹钟可以定在指定的日期"),
         ]),
         Release(version: "1.2.3", features: [
             Feature(symbol: "pawprint",
