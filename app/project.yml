@@ -337,6 +337,10 @@ targetTemplates:
             CFBundleTypeRole: Viewer
             LSHandlerRank: Alternate
             LSItemContentTypes: [cc.kurocat.kurocat, cc.kurocat.kurokb]
+        # Required with document types (ITMS-90737). DeskPetLibrary reads an opened file through
+        # its security scope, so it can stay where it is; without UIFileSharingEnabled the app's
+        # own files still do not show in Files.
+        LSSupportsOpeningDocumentsInPlace: true
         # fishpocket://session/<id>, fishpocket://new and the rest (Shared/DshLink.swift); `dsh` only
         # for old links. An empty legacy scheme (a test build) registers nothing.
         CFBundleURLTypes:
