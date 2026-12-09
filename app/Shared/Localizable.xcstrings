@@ -8796,36 +8796,36 @@
         }
       }
     },
-    "%@没有回复：内容未通过安全审核" : {
+    "%@没有回复：根据相关规定，无法处理这类消息" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ didn't reply: the content didn't pass the safety review"
+            "value" : "%@ didn't reply: this kind of message can't be processed under applicable regulations"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ no respondió: el contenido no superó la revisión de seguridad"
+            "value" : "%@ no respondió: según la normativa aplicable no se puede procesar este tipo de mensaje"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ は返信しませんでした：内容が安全審査を通りませんでした"
+            "value" : "%@ は返信しませんでした：関連する規定により、この種のメッセージは処理できません"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@: 내용이 안전 심사를 통과하지 못해 답하지 않았어요"
+            "value" : "%@: 관련 규정에 따라 이런 메시지는 처리할 수 없어 답하지 않았어요"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@沒有回覆：內容未通過安全審核"
+            "value" : "%@沒有回覆：根據相關規定，無法處理這類訊息"
           }
         }
       }
@@ -17586,36 +17586,36 @@
         }
       }
     },
-    "你的消息未通过内容安全审核，已删除" : {
+    "很抱歉，根据相关规定，无法处理这类消息" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your message didn't pass the content safety review and was deleted"
+            "value" : "Sorry, this kind of message can't be processed under applicable regulations"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu mensaje no superó la revisión de seguridad de contenido y se eliminó"
+            "value" : "Lo sentimos, según la normativa aplicable no se puede procesar este tipo de mensaje"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このメッセージは内容の安全審査を通らなかったため、削除しました"
+            "value" : "申し訳ありませんが、関連する規定により、この種のメッセージは処理できません"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "메시지가 콘텐츠 안전 심사를 통과하지 못해 삭제했어요"
+            "value" : "죄송합니다. 관련 규정에 따라 이런 메시지는 처리할 수 없어요"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的訊息未通過內容安全審核，已刪除"
+            "value" : "很抱歉，根據相關規定，無法處理這類訊息"
           }
         }
       }
@@ -91952,36 +91952,36 @@
         }
       }
     },
-    "未通过内容审核的对话" : {
+    "无法处理的对话" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conversation that didn't pass content review"
+            "value" : "Conversation that couldn't be processed"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conversación que no superó la revisión de contenido"
+            "value" : "Conversación que no se pudo procesar"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "内容審査を通らなかった会話"
+            "value" : "処理できなかった会話"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "콘텐츠 심사를 통과하지 못한 대화"
+            "value" : "처리할 수 없었던 대화"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "未通過內容審核的對話"
+            "value" : "無法處理的對話"
           }
         }
       }
