@@ -477,6 +477,11 @@ struct MainView: View {
         .onChange(of: app.archived) { _, archived in
             if let selection, archived.contains(selection) { self.selection = nil }
         }
+        // So does one deleted for good (删除会话 in its menus), its page gone with it.
+        .onChange(of: app.deleted) { _, deleted in
+            if let selection, deleted.contains(selection) { self.selection = nil }
+            if usesTabs, let pushedSession, deleted.contains(pushedSession) { sessionsPath.removeAll() }
+        }
         // A blank conversation lost to an engine restart: its successor takes its place, the page
         // staying where it is (no sheet closed, no tab changed).
         .onReceive(NotificationCenter.default.publisher(for: .blankConversationReplaced)) { note in

@@ -133219,7 +133219,8 @@
             "value" : "對話：在對話列表裡左滑封存，再到「已封存的對話」裡永久刪除。Bot：在它的資料頁底部刪除，和它的私訊一起刪除。Fish Pocket 帳號：在帳號頁底部刪除，剩餘積分作廢。"
           }
         }
-      }
+      },
+      "extractionState" : "stale"
     },
     "会退出你的 Fish Pocket 账号，回到同意页面。重新同意之前不能继续使用 App。" : {
       "localizations" : {
@@ -159753,6 +159754,142 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "心理援助熱線 %1$@，反詐專線 %2$@。"
+          }
+        }
+      }
+    },
+    "删除会话" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete Session"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar sesión"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セッションを削除"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "세션 삭제"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刪除對話"
+          }
+        }
+      }
+    },
+    "这个会话不能在这里删除" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This session can’t be deleted here"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta sesión no se puede eliminar aquí"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このセッションはここでは削除できません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 세션은 여기서 삭제할 수 없어요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這個對話不能在這裡刪除"
+          }
+        }
+      }
+    },
+    "会话还在运行，停下后再删除" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The session is still running. Stop it, then delete it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La sesión sigue en curso. Detenla y luego elimínala."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セッションはまだ実行中です。止めてから削除してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "세션이 아직 실행 중이에요. 멈춘 뒤에 삭제하세요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "對話還在執行，停下後再刪除"
+          }
+        }
+      }
+    },
+    "会话：长按会话或点开会话的标题，选「删除会话」；已归档的在「已归档会话」里永久删除。Bot：在它的资料页底部删除，和它的私聊一起删除。Fish Pocket 账号：在账号页底部注销，剩余积分作废。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sessions: long-press a session or tap its title, then choose Delete Session; archived ones are deleted permanently in Archived Sessions. Bots: delete at the bottom of the Bot’s profile, together with its direct chat. Fish Pocket account: delete it at the bottom of the account page; any remaining credits are forfeited."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sesiones: mantén pulsada una sesión o toca su título y elige Eliminar sesión; las archivadas se eliminan definitivamente en Sesiones archivadas. Bots: elimínalos al final de su perfil, junto con su chat directo. Cuenta de Fish Pocket: elimínala al final de la página de la cuenta; los créditos restantes se pierden."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セッション：セッションを長押しするかタイトルをタップして「セッションを削除」を選びます。アーカイブ済みのものは「アーカイブ済みのセッション」で完全に削除します。Bot：プロフィールページの一番下で、個別チャットと一緒に削除します。Fish Pocket アカウント：アカウントページの一番下で削除します。残りのクレジットは失効します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "세션: 세션을 길게 누르거나 제목을 탭한 뒤 '세션 삭제'를 고르세요. 보관된 세션은 '보관된 세션'에서 영구 삭제하세요. Bot: 프로필 페이지 맨 아래에서 1:1 채팅과 함께 삭제하세요. Fish Pocket 계정: 계정 페이지 맨 아래에서 삭제하세요. 남은 크레딧은 사라집니다."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "對話：長按對話或點開對話的標題，選「刪除對話」；已封存的在「已封存的對話」裡永久刪除。Bot：在它的資料頁底部刪除，和它的私訊一起刪除。Fish Pocket 帳號：在帳號頁底部刪除，剩餘積分作廢。"
           }
         }
       }

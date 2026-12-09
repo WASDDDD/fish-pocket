@@ -59,7 +59,41 @@ struct SessionDeletion {
         }
     }
 
-    /// Delete `ids` for good. Pass only what `ownArchived` let through, or the sessions of a
+    /// The conversations of `ids` the 会话 list shows as the person's own, for 删除会话 in their
+    /// menus: not archived (those go through `ownArchived`), not a subagent's, and not one of the Bot
+    /// team's, which the list leaves out by the same measure (`BotModel.teamSessionIds`).
+    func ownListed(_ ids: [String]) -> [String] {
+        let team = app.botTeam.teamSessionIds
+        return ids.filter { id in
+            guard let session = app.sessions[id] else { return false }
+            return !session.isSubagent && !app.isArchived(id) && !team.contains(id)
+        }
+    }
+
+    /// 删除会话 from a conversation's menus, once the person confirmed (`ShellDialogs`): how it went
+    /// is a toast. The page it was open on leaves it (`AppModel.deleted`).
+    func deleteListed(_ id: String) async {
+        Haptics.firm()
+        guard !ownListed([id]).isEmpty else {
+            app.showToast(String(localized: "这个会话不能在这里删除"), tone: .warning)
+            return
+        }
+        do {
+            let outcome = try await delete([id])
+            if let failure = outcome.failed.values.first {
+                app.showToast(failure, tone: .warning)
+            } else if !outcome.running.isEmpty {
+                app.showToast(String(localized: "会话还在运行，停下后再删除"), tone: .warning)
+            } else if outcome.deleted.contains(id) {
+                Haptics.success()
+                app.showToast(String(localized: "已永久删除"), tone: .success)
+            }
+        } catch {
+            app.showToast(error.localizedDescription, tone: .warning)
+        }
+    }
+
+    /// Delete `ids` for good. Pass only what `ownArchived` or `ownListed` let through, or the sessions of a
     /// Bot or group chat ds-bot has just let go of (`BotModel.deleteBot`, `deleteRoom`).
     func delete(_ ids: [String]) async throws -> Outcome {
         var outcome = Outcome()

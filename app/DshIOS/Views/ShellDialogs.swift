@@ -2,7 +2,8 @@ import SwiftUI
 
 /// The shell's dialogs, attached to the root view. Renaming a session is the system
 /// text alert (the title only has to be non-empty) and archiving busy work the system
-/// action sheet; both close at once, so a failure shows as a toast.
+/// action sheet; both close at once, so a failure shows as a toast. 删除会话 asks with the sheet
+/// every deletion for good asks with (`PermanentDeleteSheet`), and deletes once it is gone.
 struct ShellDialogs: ViewModifier {
     @Environment(AppModel.self) private var app
     @State private var renaming = false
@@ -18,6 +19,10 @@ struct ShellDialogs: ViewModifier {
             },
             set: { app.renameRequest = $0 }
         )
+    }
+
+    private var deleting: Binding<SessionDeleteRequest?> {
+        Binding(get: { app.deleteRequest }, set: { app.deleteRequest = $0 })
     }
 
     private var archiving: Binding<Bool> {
@@ -43,6 +48,9 @@ struct ShellDialogs: ViewModifier {
                 Button("取消", role: .cancel) {}
             } message: { request in
                 Text(request.summary)
+            }
+            .permanentDeleteConfirmation(item: deleting, title: { Text("永久删除「\($0.title)」？") }, detail: { _ in Text("删除后无法恢复。") }) { request in
+                Task { await SessionDeletion(app: app).deleteListed(request.sessionId) }
             }
     }
 
