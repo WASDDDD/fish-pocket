@@ -157306,7 +157306,8 @@
             "value" : "綁定中國大陸手機號碼後，才能用 Fish Pocket 積分對話。綁好後把剛才的訊息重新傳送一次。"
           }
         }
-      }
+      },
+      "extractionState" : "stale"
     },
     "绑定手机号后才能用 Fish Pocket 积分对话" : {
       "localizations" : {
@@ -157340,7 +157341,8 @@
             "value" : "綁定手機號碼後才能用 Fish Pocket 積分對話"
           }
         }
-      }
+      },
+      "extractionState" : "stale"
     },
     "绑定手机号后才能用 Fish Pocket 语音，请到探索 → 模型设置 → Fish Pocket 账号绑定（iOS 17 的 iPad 上在侧边栏）" : {
       "localizations" : {
@@ -157374,7 +157376,8 @@
             "value" : "綁定手機號碼後才能用 Fish Pocket 語音，請到探索 → 模型設定 → Fish Pocket 帳號綁定（iOS 17 的 iPad 上在側邊欄）"
           }
         }
-      }
+      },
+      "extractionState" : "stale"
     },
     "非中国大陆用户，请访问%@。" : {
       "localizations" : {
@@ -158512,6 +158515,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "鬧鐘可以設定在指定的日期"
+          }
+        }
+      }
+    },
+    "按照国家有关规定，使用生成式人工智能服务需要绑定手机号。绑好后把刚才的消息重新发送一次。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As required by Chinese regulations, using generative AI services requires linking a phone number. Once it's linked, send the message again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Según la normativa china, para usar servicios de IA generativa debes vincular un número de teléfono. Cuando lo hayas vinculado, vuelve a enviar el mensaje."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "中国の関連規定により、生成 AI サービスを利用するには電話番号の登録が必要です。登録したら、直前のメッセージをもう一度送信してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "중국 관련 규정에 따라 생성형 AI 서비스를 이용하려면 전화번호를 등록해야 해요. 등록한 뒤 마지막 메시지를 다시 보내세요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "依照國家相關規定，使用生成式人工智慧服務需要綁定手機號碼。綁好後把剛才的訊息重新傳送一次。"
+          }
+        }
+      }
+    },
+    "按照国家有关规定，使用生成式人工智能服务需要绑定手机号，请到探索 → 模型设置 → Fish Pocket 账号绑定（iOS 17 的 iPad 上在侧边栏）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As required by Chinese regulations, using generative AI services requires linking a phone number. Go to Explore → Model Settings → Fish Pocket Account to link one (in the sidebar on an iPad before iOS 18)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Según la normativa china, para usar servicios de IA generativa debes vincular un número de teléfono. Ve a Explorar → Ajustes de modelos → Cuenta de Fish Pocket para vincularlo (en la barra lateral en un iPad con una versión anterior a iOS 18)."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "中国の関連規定により、生成 AI サービスを利用するには電話番号の登録が必要です。探索 → モデル設定 → Fish Pocket アカウント（iOS 18 より前の iPad ではサイドバー）で登録してください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "중국 관련 규정에 따라 생성형 AI 서비스를 이용하려면 전화번호를 등록해야 해요. 탐색 → 모델 설정 → Fish Pocket 계정에서 등록하세요(iOS 18 이전 iPad에서는 사이드바)"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "依照國家相關規定，使用生成式人工智慧服務需要綁定手機號碼，請到探索 → 模型設定 → Fish Pocket 帳號綁定（iOS 17 的 iPad 上在側邊欄）"
           }
         }
       }

@@ -157,13 +157,13 @@ struct PhoneRequiredNotice: View {
         if isLast, bound {
             ConversationCard("已绑定手机号", "把刚才的消息重新发送一次。", icon: "iphone") { resendButton(.primary) }
         } else if isLast, app.fishPocket.signedIn {
-            ConversationCard("需要绑定手机号", "绑定中国大陆手机号后，才能用 Fish Pocket 积分对话。绑好后把刚才的消息重新发送一次。", icon: "iphone") {
+            ConversationCard("需要绑定手机号", "按照国家有关规定，使用生成式人工智能服务需要绑定手机号。绑好后把刚才的消息重新发送一次。", icon: "iphone") {
                 Button("绑定手机号") { Haptics.tap(); app.fishPocket.phonePrompt = true }
                     .buttonStyle(.capsule(.primary, height: 36))
                 resendButton(.outline)
             }
         } else {
-            Label("绑定手机号后才能用 Fish Pocket 积分对话", systemImage: "exclamationmark.triangle")
+            Label("需要绑定手机号", systemImage: "exclamationmark.triangle")
                 .font(.footnote)
                 .foregroundStyle(Palette.removed)
                 .frame(maxWidth: .infinity, alignment: .center)
