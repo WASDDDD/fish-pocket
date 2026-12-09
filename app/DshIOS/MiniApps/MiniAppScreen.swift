@@ -180,6 +180,8 @@ struct MiniAppScreen: View {
         .onChange(of: page.musicOffer) { _, shown in
             if !shown { page.musicOfferDismissed() }
         }
+        // Full screen it is hosted outside the app's ink: iOS 17 and 18 drew its bar in the system's blue.
+        .inkTint()
     }
 
     /// In place of the app: it needs a newer Fish Pocket.

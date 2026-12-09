@@ -724,26 +724,31 @@ struct MainView: View {
 
     var body: some View {
         shell
-        .sheet(item: $sheet) { page(of: $0).sheetNotices() }
+        // The sheets hang outside `shell` and its ink: each takes it again, or iOS 17 and 18
+        // draw their ✕ and links in the system's blue.
+        .sheet(item: $sheet) { page(of: $0).inkTint().sheetNotices() }
         .sheet(item: $onboarding, onDismiss: onboardingDismissed) { step in
-            switch step {
-            case .signIn(let ref, let autoStart):
-                SignInSheet(
-                    autoStart: autoStart,
-                    addAPIKey: { keyEditorRef = ref },
-                    useFishPocket: fishPocketOption
-                )
-            case .key(let ref):
-                OnboardingKeySheet(ref: ref) { onboarding = nil }
+            Group {
+                switch step {
+                case .signIn(let ref, let autoStart):
+                    SignInSheet(
+                        autoStart: autoStart,
+                        addAPIKey: { keyEditorRef = ref },
+                        useFishPocket: fishPocketOption
+                    )
+                case .key(let ref):
+                    OnboardingKeySheet(ref: ref) { onboarding = nil }
+                }
             }
+            .inkTint()
         }
         .sheet(item: Binding(get: { DeskPetLibrary.shared.preview }, set: { DeskPetLibrary.shared.preview = $0 })) { pet in
-            SheetStack { DeskPetPreview(pet: pet, onRevise: reviseDeskPet) }.sheetNotices()
+            SheetStack { DeskPetPreview(pet: pet, onRevise: reviseDeskPet) }.inkTint().sheetNotices()
         }
         .sheet(item: Binding(get: { DeskPetLibrary.shared.importPreview }, set: { DeskPetLibrary.shared.importPreview = $0 })) { preview in
-            SheetStack { DeskPetImportPreview(preview: preview) }.sheetNotices()
+            SheetStack { DeskPetImportPreview(preview: preview) }.inkTint().sheetNotices()
         }
-        .sheet(item: $whatsNew) { WhatsNewSheet(release: $0) }
+        .sheet(item: $whatsNew) { WhatsNewSheet(release: $0).inkTint() }
         .modifier(ShellDialogs())
         .overlay { ShellNotices() }
         .overlay {
@@ -761,14 +766,14 @@ struct MainView: View {
         .animation(.snappy, value: supportDialog)
         // The Fish Pocket packs, opened from a conversation's out-of-balance card (QuotaNotice).
         .sheet(isPresented: Binding(get: { app.fishPocket.quotaPrompt }, set: { app.fishPocket.quotaPrompt = $0 })) {
-            FishPocketTopUpSheet().sheetNotices()
+            FishPocketTopUpSheet().inkTint().sheetNotices()
         }
         // Binding a phone number: a conversation's card (PhoneRequiredNotice), or once after an update.
         .sheet(isPresented: Binding(get: { app.fishPocket.phonePrompt }, set: { app.fishPocket.phonePrompt = $0 })) {
-            PhoneBindingSheet().sheetNotices()
+            PhoneBindingSheet().inkTint().sheetNotices()
         }
         .sheet(isPresented: $globalEdition) {
-            if let page = AppStoreApp.globalPage { GlobalEditionSheet(page: page) }
+            if let page = AppStoreApp.globalPage { GlobalEditionSheet(page: page).inkTint() }
         }
         .alert("引擎起来了", isPresented: Binding(get: { recovered != nil }, set: { if !$0 { recovered = nil } })) {
             if recovered?.contains(where: { $0.action == "safe-mode" && !($0.disabled ?? []).isEmpty }) == true {
