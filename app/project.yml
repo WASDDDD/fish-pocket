@@ -414,6 +414,9 @@ targetTemplates:
     info:
       path: LiveActivity/Info.plist
       properties:
+        # Which edition, as the app's DshEdition: the call's lock screen shows the AI label in the
+        # mainland edition only.
+        DshEdition: $(DSH_EDITION)
         CFBundleDisplayName: $(DSH_DISPLAY_NAME)
         CFBundleDevelopmentRegion: en
         CFBundleShortVersionString: $(MARKETING_VERSION)

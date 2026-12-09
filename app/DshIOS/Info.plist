@@ -87,6 +87,8 @@
 	<array>
 		<string>ictrl</string>
 	</array>
+	<key>LSSupportsOpeningDocumentsInPlace</key>
+	<true/>
 	<key>NSAlarmKitUsageDescription</key>
 	<string>让智能体按你的要求设真正的闹钟。闹钟会穿透静音和专注模式，响到你关掉为止。</string>
 	<key>NSAppTransportSecurity</key>

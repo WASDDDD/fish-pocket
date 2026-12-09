@@ -119,14 +119,20 @@ private struct CallMark: View {
     }
 }
 
-/// The AI label, as the app shows it under a conversation's title: on the lock screen only.
+/// The AI label, as the app shows it under a conversation's title: on the lock screen only, and
+/// in the mainland edition only (the extension's `DshEdition`; unset counts as mainland, as in the app).
 private struct CallAILabel: View {
+    private static let shown = (Bundle.main.object(forInfoDictionaryKey: "DshEdition") as? String)?
+        .trimmingCharacters(in: .whitespaces) != "global"
+
     var body: some View {
-        Text("内容由 AI 生成")
-            .font(.caption2)
-            .foregroundStyle(.secondary)
-            .lineLimit(1)
-            .minimumScaleFactor(0.8)
+        if Self.shown {
+            Text("内容由 AI 生成")
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+        }
     }
 }
 
