@@ -1,6 +1,246 @@
 {
   "sourceLanguage" : "zh-Hans",
   "strings" : {
+    "会话列表打不开" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can't Open Your Sessions"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pueden abrir las sesiones"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セッション一覧を開けません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "세션 목록을 열 수 없어요"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "会话列表打不开"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "對話列表打不開"
+          }
+        }
+      }
+    },
+    "有 %lld 个会话文件夹的名字和里面的记录对不上，引擎因此读不出会话列表，现在所有会话和 Bot 都打不开。把出错的文件夹移出会话目录、重启引擎后，其他会话就能恢复正常。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld session folders don't match the records inside them, so the engine can't read the session list, and no session or Bot can be opened right now. Moving the broken folders out of the sessions folder and restarting the engine brings the other sessions back."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld carpetas de sesión no coinciden con los registros que contienen, así que el motor no puede leer la lista de sesiones y ahora no se puede abrir ninguna sesión ni ningún Bot. Si sacas las carpetas con errores de la carpeta de sesiones y reinicias el motor, las demás sesiones volverán a funcionar."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 個のセッションフォルダの名前が中の記録と一致しないため、エンジンがセッション一覧を読み込めず、いまはどのセッションも Bot も開けません。問題のあるフォルダをセッションフォルダの外に移してエンジンを再起動すると、ほかのセッションは元どおりになります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "세션 폴더 %lld개의 이름이 안에 있는 기록과 맞지 않아 엔진이 세션 목록을 읽지 못하고, 지금은 모든 세션과 Bot을 열 수 없어요. 문제가 있는 폴더를 세션 폴더 밖으로 옮기고 엔진을 다시 시작하면 다른 세션은 정상으로 돌아와요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有 %lld 个会话文件夹的名字和里面的记录对不上，引擎因此读不出会话列表，现在所有会话和 Bot 都打不开。把出错的文件夹移出会话目录、重启引擎后，其他会话就能恢复正常。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有 %lld 個對話資料夾的名稱和裡面的紀錄對不上，引擎因此讀不出對話列表，現在所有對話和 Bot 都打不開。把出錯的資料夾移出對話目錄、重新啟動引擎後，其他對話就能恢復正常。"
+          }
+        }
+      }
+    },
+    "暂不处理" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not Now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora no"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今はしない"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "나중에"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂不处理"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暫不處理"
+          }
+        }
+      }
+    },
+    "暂不处理的话，会话和 Bot 会一直打不开，下次打开 App 时会再问你。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you leave it for now, sessions and Bots stay unavailable. You'll be asked again the next time you open the app."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si lo dejas para más tarde, las sesiones y los Bots seguirán sin poder abrirse. Te lo volveremos a preguntar la próxima vez que abras la app."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今はしない場合、セッションと Bot は開けないままです。次に App を開いたときにもう一度確認します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "나중에 하면 세션과 Bot은 계속 열 수 없어요. 다음에 앱을 열 때 다시 물어볼게요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂不处理的话，会话和 Bot 会一直打不开，下次打开 App 时会再问你。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暫不處理的話，對話和 Bot 會一直打不開，下次打開 App 時會再問你。"
+          }
+        }
+      }
+    },
+    "已移走出错的会话" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Broken Sessions Moved"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se movieron las sesiones con errores"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "問題のあるセッションを移しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "문제가 있는 세션을 옮겼어요"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已移走出错的会话"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已移走出錯的對話"
+          }
+        }
+      }
+    },
+    "已把 %lld 个出错的会话文件夹移到 %@，其他会话已恢复正常。想找回它们，可以让 Agent 按记录里的名字放回会话目录。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moved %1$lld broken session folders to %2$@. Your other sessions are back to normal. To get them back, ask the Agent to put them in the sessions folder under the names in their records."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se movieron %1$lld carpetas de sesión con errores a %2$@. Las demás sesiones ya funcionan con normalidad. Para recuperarlas, pide al Agent que las vuelva a poner en la carpeta de sesiones con los nombres que figuran en sus registros."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "問題のあるセッションフォルダ %1$lld 個を %2$@ に移しました。ほかのセッションは元どおりです。戻したいときは、記録にある名前でセッションフォルダに戻すよう Agent に頼めます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "문제가 있는 세션 폴더 %1$lld개를 %2$@(으)로 옮겼어요. 다른 세션은 정상으로 돌아왔어요. 되찾으려면 Agent에게 기록에 있는 이름으로 세션 폴더에 다시 넣어 달라고 하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已把 %1$lld 个出错的会话文件夹移到 %2$@，其他会话已恢复正常。想找回它们，可以让 Agent 按记录里的名字放回会话目录。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已把 %1$lld 個出錯的對話資料夾移到 %2$@，其他對話已恢復正常。想找回它們，可以請 Agent 依紀錄裡的名稱放回對話目錄。"
+          }
+        }
+      }
+    },
     "欢迎使用 Fish Pocket" : {
       "localizations" : {
         "en" : {
@@ -645,6 +885,86 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "不同意"
+          }
+        }
+      }
+    },
+    "移走的会话不会再出现在会话列表里。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sessions moved away no longer appear in your session list."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las sesiones que se muevan dejarán de aparecer en la lista de sesiones."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移したセッションはセッション一覧に表示されなくなります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "옮긴 세션은 더 이상 세션 목록에 나타나지 않아요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移走的会话不会再出现在会话列表里。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移走的對話不會再出現在對話列表裡。"
+          }
+        }
+      }
+    },
+    "移走并重启" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move and Restart"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mover y reiniciar"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移して再起動"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "옮기고 다시 시작"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移走并重启"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移走並重新啟動"
           }
         }
       }
@@ -148054,6 +148374,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "重設監護人密碼？"
+          }
+        }
+      }
+    },
+    "%@文件夹不会删除，会原样放进 ~/.ios/quarantined-sessions/。以后想找回，可以让 Agent 按记录里的名字放回会话目录。移动时引擎会重启一次。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ The folders aren't deleted: they go as they are into ~/.ios/quarantined-sessions/. To get one back later, ask the Agent to put it back in the sessions folder under the name in its record. The engine restarts once while they're moved."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Las carpetas no se eliminan: se guardan tal cual en ~/.ios/quarantined-sessions/. Para recuperar una más adelante, pide al Agent que la vuelva a poner en la carpeta de sesiones con el nombre que figura en su registro. El motor se reiniciará una vez al moverlas."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@フォルダは削除されず、そのまま ~/.ios/quarantined-sessions/ に移されます。あとで戻したいときは、記録にある名前でセッションフォルダに戻すよう Agent に頼めます。移すときにエンジンが一度再起動します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 폴더는 삭제되지 않고 그대로 ~/.ios/quarantined-sessions/에 옮겨져요. 나중에 되찾고 싶으면 Agent에게 기록에 있는 이름으로 세션 폴더에 다시 넣어 달라고 하면 돼요. 옮기는 동안 엔진이 한 번 다시 시작돼요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@文件夹不会删除，会原样放进 ~/.ios/quarantined-sessions/。以后想找回，可以让 Agent 按记录里的名字放回会话目录。移动时引擎会重启一次。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@資料夾不會刪除，會原樣放進 ~/.ios/quarantined-sessions/。以後想找回，可以請 Agent 依紀錄裡的名稱放回對話目錄。移動時引擎會重新啟動一次。"
           }
         }
       }

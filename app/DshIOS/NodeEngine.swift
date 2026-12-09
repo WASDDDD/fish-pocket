@@ -67,10 +67,13 @@ final class NodeEngine: ObservableObject {
     @discardableResult
     func requestRecovery(_ action: RecoveryAction) -> String {
         let id = UUID().uuidString
-        var body: [String: String] = ["id": id, "action": action.name]
+        var body: [String: Any] = ["id": id, "action": action.name]
         if case .edit(let path, let text) = action {
             body["path"] = path
             body["text"] = text
+        }
+        if case .quarantineSessions(let paths) = action {
+            body["paths"] = paths
         }
         if let data = try? JSONSerialization.data(withJSONObject: body) {
             try? data.write(to: Self.recoveryRequest, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
@@ -252,6 +255,9 @@ enum RecoveryAction: Equatable {
     case edit(path: String, text: String)
     /// Only start the engine again.
     case restart
+    /// Move aside the session folders that keep every session from listing (`RecoveryState.misplacedSessions`),
+    /// as the user agreed; the engine then starts again.
+    case quarantineSessions(paths: [String])
 
     var name: String {
         switch self {
@@ -260,6 +266,7 @@ enum RecoveryAction: Equatable {
         case .reset: "reset"
         case .edit: "edit"
         case .restart: "restart"
+        case .quarantineSessions: "quarantine-sessions"
         }
     }
 }
@@ -283,6 +290,8 @@ struct RecoveryState: Decodable, Equatable {
         let checkpoint: Date?
         /// Where what was replaced went, as `~/…`.
         let backup: String?
+        /// The session folders moved aside (quarantine-sessions), as `~/…`.
+        let sessions: [String]?
     }
 
     struct Change: Decodable, Equatable, Hashable {
@@ -311,6 +320,10 @@ struct RecoveryState: Decodable, Equatable {
     let checkpoint: Checkpoint?
     /// The settings files, relative to `~/.dsh`.
     let files: [String]
+    /// Session folders whose log names another session, as `~/…`: they keep every session
+    /// from listing, and the user is asked before they are moved (MisplacedSessionsSheet).
+    /// Absent from an engine that predates it.
+    let misplacedSessions: [String]?
 
     static let decoder: JSONDecoder = {
         let decoder = JSONDecoder()
