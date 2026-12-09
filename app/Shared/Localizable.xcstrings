@@ -45423,6 +45423,210 @@
         }
       }
     },
+    "「%@」是 App 自带的示例 Mini App（%@），可能随版本更新或下架。先把它的整个文件夹复制到 ~/apps/ 下一个新的文件夹（.data 里存的数据也一起复制），名字和示例区分开，作为我自己的 Mini App；之后只改这一份，示例本身不动。要改的是：" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” is an example mini app that came with the app (%2$@), and it may change or be removed in updates. First copy its whole folder to a new folder under ~/apps/ (including the data saved in .data), give it a name that sets it apart from the example, and make it my own mini app. From then on change only that copy and leave the example as it is. What I want changed: "
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%1$@» es una miniapp de ejemplo que viene con la app (%2$@) y puede cambiar o retirarse con las actualizaciones. Primero copia su carpeta entera a una carpeta nueva dentro de ~/apps/ (con los datos guardados en .data), ponle un nombre que la distinga del ejemplo y que sea mi propia miniapp. Desde entonces cambia solo esa copia y deja el ejemplo como está. Lo que quiero cambiar: "
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%1$@」はアプリに付属するサンプルのミニアプリ（%2$@）で、アップデートで変わったり、なくなったりすることがあります。まずフォルダごと ~/apps/ の下の新しいフォルダにコピーし（.data に保存されたデータも一緒に）、サンプルと区別できる名前を付けて、自分のミニアプリにしてください。以降はそのコピーだけを修正し、サンプルには手を付けないでください。修正したいこと："
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%1$@’은 앱에 들어 있는 예시 미니 앱(%2$@)이라 업데이트되거나 사라질 수 있어요. 먼저 폴더 전체를 ~/apps/ 아래 새 폴더로 복사하고(.data에 저장된 데이터도 함께), 예시와 구별되는 이름을 붙여 내 미니 앱으로 만들어 주세요. 그다음부터는 그 복사본만 고치고 예시는 그대로 두세요. 고치고 싶은 것: "
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%1$@」是 App 內建的範例 Mini App（%2$@），可能隨版本更新或下架。先把它的整個資料夾複製到 ~/apps/ 下一個新的資料夾（.data 裡存的資料也一起複製），名稱和範例區分開，當作我自己的 Mini App；之後只改這一份，範例本身不動。要改的是："
+          }
+        }
+      }
+    },
+    "App 自带的示例 Mini App「%@」（%@）运行时出错了：\n\n%@\n\n示例可能随版本更新或下架。先把它的整个文件夹复制到 ~/apps/ 下一个新的文件夹（.data 里存的数据也一起复制），名字和示例区分开，作为我自己的 Mini App，在这一份上修好，示例本身不动。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The example mini app “%1$@” that came with the app (%2$@) hit an error while running:\n\n%3$@\n\nExamples may change or be removed in updates. First copy its whole folder to a new folder under ~/apps/ (including the data saved in .data), give it a name that sets it apart from the example, make it my own mini app, and fix that copy. Leave the example as it is."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La miniapp de ejemplo «%1$@» que viene con la app (%2$@) ha dado un error al ejecutarse:\n\n%3$@\n\nLos ejemplos pueden cambiar o retirarse con las actualizaciones. Primero copia su carpeta entera a una carpeta nueva dentro de ~/apps/ (con los datos guardados en .data), ponle un nombre que la distinga del ejemplo, que sea mi propia miniapp, y arregla esa copia. Deja el ejemplo como está."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリに付属するサンプルのミニアプリ「%1$@」（%2$@）の実行中にエラーが発生しました：\n\n%3$@\n\nサンプルはアップデートで変わったり、なくなったりすることがあります。まずフォルダごと ~/apps/ の下の新しいフォルダにコピーし（.data に保存されたデータも一緒に）、サンプルと区別できる名前を付けて自分のミニアプリにし、そのコピーを直してください。サンプルには手を付けないでください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱에 들어 있는 예시 미니 앱 ‘%1$@’(%2$@) 실행 중 오류가 났어요:\n\n%3$@\n\n예시는 업데이트되거나 사라질 수 있어요. 먼저 폴더 전체를 ~/apps/ 아래 새 폴더로 복사하고(.data에 저장된 데이터도 함께), 예시와 구별되는 이름을 붙여 내 미니 앱으로 만든 다음 그 복사본을 고쳐 주세요. 예시는 그대로 두세요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App 內建的範例 Mini App「%1$@」（%2$@）執行時出錯了：\n\n%3$@\n\n範例可能隨版本更新或下架。先把它的整個資料夾複製到 ~/apps/ 下一個新的資料夾（.data 裡存的資料也一起複製），名稱和範例區分開，當作我自己的 Mini App，在這一份上修好，範例本身不動。"
+          }
+        }
+      }
+    },
+    "把 App 自带的示例 Mini App「%@」（%@）的整个文件夹复制到 ~/apps/ 下一个新的文件夹（.data 里存的数据也一起复制），名字和示例区分开，作为我自己的 Mini App。示例可能随版本更新或下架，以后要改就改我这一份，示例本身不动。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy the whole folder of the example mini app “%1$@” that came with the app (%2$@) to a new folder under ~/apps/ (including the data saved in .data), give it a name that sets it apart from the example, and make it my own mini app. Examples may change or be removed in updates, so from now on any changes go into my copy, and the example stays as it is."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copia la carpeta entera de la miniapp de ejemplo «%1$@» que viene con la app (%2$@) a una carpeta nueva dentro de ~/apps/ (con los datos guardados en .data), ponle un nombre que la distinga del ejemplo y que sea mi propia miniapp. Los ejemplos pueden cambiar o retirarse con las actualizaciones, así que a partir de ahora los cambios van en mi copia y el ejemplo se queda como está."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリに付属するサンプルのミニアプリ「%1$@」（%2$@）をフォルダごと ~/apps/ の下の新しいフォルダにコピーし（.data に保存されたデータも一緒に）、サンプルと区別できる名前を付けて自分のミニアプリにしてください。サンプルはアップデートで変わったり、なくなったりすることがあるので、今後の修正はこのコピーに対して行い、サンプルには手を付けないでください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱에 들어 있는 예시 미니 앱 ‘%1$@’(%2$@)의 폴더 전체를 ~/apps/ 아래 새 폴더로 복사하고(.data에 저장된 데이터도 함께), 예시와 구별되는 이름을 붙여 내 미니 앱으로 만들어 주세요. 예시는 업데이트되거나 사라질 수 있으니 앞으로 고칠 때는 내 복사본을 고치고 예시는 그대로 두세요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "把 App 內建的範例 Mini App「%1$@」（%2$@）的整個資料夾複製到 ~/apps/ 下一個新的資料夾（.data 裡存的資料也一起複製），名稱和範例區分開，當作我自己的 Mini App。範例可能隨版本更新或下架，以後要改就改我這一份，範例本身不動。"
+          }
+        }
+      }
+    },
+    "这是示例 Mini App，可能随版本更新或下架，不适合长期使用，重要的内容别只存在这里。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is an example mini app. It may change or be removed in updates, so it isn't meant for long-term use. Don't keep anything important only here."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta es una miniapp de ejemplo. Puede cambiar o retirarse con las actualizaciones, así que no está pensada para usarla a largo plazo. No guardes nada importante solo aquí."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "これはサンプルのミニアプリです。アップデートで変わったり、なくなったりすることがあるため、長く使うのには向いていません。大切な内容をここだけに保存しないでください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "예시 미니 앱이에요. 업데이트되거나 사라질 수 있어서 오래 쓰기에는 맞지 않아요. 중요한 내용을 여기에만 저장하지 마세요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這是範例 Mini App，可能隨版本更新或下架，不適合長期使用，重要的內容別只存在這裡。"
+          }
+        }
+      }
+    },
+    "让 Agent 复制一份给我" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Have the agent make me a copy"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pedir al agente una copia para mí"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "エージェントに自分用のコピーを作ってもらう"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "에이전트에게 내 복사본 만들어 달라고 하기"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請 Agent 複製一份給我"
+          }
+        }
+      }
+    },
+    "这些是示例，可能随版本更新或下架。点「新建」，让 Agent 做一个你自己的。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "These are examples and may change or be removed in updates. Tap New to have the agent make one of your own."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estos son ejemplos y pueden cambiar o retirarse con las actualizaciones. Toca Nuevo para que el agente te haga una propia."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "これらはサンプルで、アップデートで変わったり、なくなったりすることがあります。「新規」をタップすると、エージェントがあなただけのものを作ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이것들은 예시라서 업데이트되거나 사라질 수 있어요. ‘새로 만들기’를 탭하면 에이전트가 나만의 앱을 만들어 줘요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這些是範例，可能隨版本更新或下架。點「新增」，請 Agent 做一個你自己的。"
+          }
+        }
+      }
+    },
     "修改 Bot" : {
       "localizations" : {
         "en" : {
