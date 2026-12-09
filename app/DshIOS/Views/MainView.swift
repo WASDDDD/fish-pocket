@@ -94,6 +94,14 @@ struct MainView: View {
     @State private var appNotice: AppNotice?
     /// What the launch screen's repair did to get the engine up (NodeEngine.takeRecoveryReport).
     @State private var recovered: [RecoveryState.Action]?
+    /// Session folders that keep every session from listing, as the engine last said (`RecoveryState.misplacedSessions`).
+    @State private var misplacedSessions: [String] = []
+    /// Those asked about in this launch: one the user let be is asked about again next launch, not now.
+    @State private var misplacedAsked: Set<String> = []
+    /// The ask before they are moved (MisplacedSessionsSheet).
+    @State private var misplacedPrompt: MisplacedPrompt?
+    /// What the user agreed to move, sent once the ask has gone.
+    @State private var misplacedAgreed: [String]?
     /// It was shown: no update toast on top of it this time.
     @State private var newsShown = false
     @State private var globalEdition = false
@@ -220,8 +228,16 @@ struct MainView: View {
     /// Announcements are made once, so never under a sheet.
     private var canAnnounce: Bool {
         scenePhase == .active && onboarding == nil && sheet == nil && whatsNew == nil && !globalEdition
-            && !app.fishPocket.phonePrompt && appNotice == nil
+            && !app.fishPocket.phonePrompt && appNotice == nil && misplacedPrompt == nil
     }
+
+    /// The report's title: moving sessions aside is done on an engine that was up.
+    private var recoveredTitle: Text {
+        recovered?.allSatisfy { $0.action == "quarantine-sessions" } == true ? Text("已移走出错的会话") : Text("引擎起来了")
+    }
+
+    /// Misplaced session folders not yet asked about in this launch.
+    private var misplacedToAsk: [String] { misplacedSessions.filter { !misplacedAsked.contains($0) } }
 
     /// The width's own layout, with the way into the plugin store.
     private var layout: some View {
@@ -395,10 +411,17 @@ struct MainView: View {
         // The App Store's country, for the 国际版 row, even on a launch that announces something else.
         .task { await GlobalEditionOffer.shared.refresh() }
         // Again once the account is read: whether it is asked for a phone number comes with it.
-        .task(id: [canAnnounce, app.fishPocket.phoneRequired]) {
+        .task(id: [canAnnounce, app.fishPocket.phoneRequired, !misplacedToAsk.isEmpty]) {
             guard canAnnounce else { return }
             if let actions = NodeEngine.shared.takeRecoveryReport() {
                 recovered = actions
+                return
+            }
+            // Nothing else opens until these are dealt with, so they come before any news.
+            let misplaced = misplacedToAsk
+            if !misplaced.isEmpty {
+                misplacedAsked.formUnion(misplaced)
+                misplacedPrompt = MisplacedPrompt(paths: misplaced)
                 return
             }
             if let release = WhatsNew.take() {
@@ -787,7 +810,24 @@ struct MainView: View {
         .sheet(isPresented: $globalEdition) {
             if let page = AppStoreApp.globalPage { GlobalEditionSheet(page: page).inkTint() }
         }
-        .alert("引擎起来了", isPresented: Binding(get: { recovered != nil }, set: { if !$0 { recovered = nil } })) {
+        .onReceive(NodeEngine.shared.$recovery) { state in
+            let found = state?.misplacedSessions ?? []
+            if found != misplacedSessions { misplacedSessions = found }
+        }
+        // A step asked for while the engine runs (moving misplaced sessions aside) is told once
+        // the engine it restarted is connected; the first connection's report the queue above takes.
+        .task(id: app.generation) {
+            guard app.generation > 1, canAnnounce, let actions = NodeEngine.shared.takeRecoveryReport() else { return }
+            recovered = actions
+        }
+        .sheet(item: $misplacedPrompt, onDismiss: {
+            guard let paths = misplacedAgreed else { return }
+            misplacedAgreed = nil
+            NodeEngine.shared.requestRecovery(.quarantineSessions(paths: paths))
+        }) { prompt in
+            MisplacedSessionsSheet(paths: prompt.paths) { misplacedAgreed = prompt.paths }.inkTint()
+        }
+        .alert(recoveredTitle, isPresented: Binding(get: { recovered != nil }, set: { if !$0 { recovered = nil } })) {
             if recovered?.contains(where: { $0.action == "safe-mode" && !($0.disabled ?? []).isEmpty }) == true {
                 Button("去插件页") { sheet = .plugins }
             }
