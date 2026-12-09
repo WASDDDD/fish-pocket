@@ -500,7 +500,14 @@ struct BotMailPage: View {
                     }
                 }
                 Button { adding = true } label: { Label("添加邮箱", systemImage: "plus") }
-            } header: { Text("邮箱") } footer: { Text("用邮箱的授权码或应用专用密码，不是登录密码。QQ、163、126、Gmail、iCloud 会自动填好服务器。") }
+            } header: { Text("邮箱") } footer: {
+                // The mainland edition names no Google service.
+                if Edition.isMainland {
+                    Text("用邮箱的授权码或应用专用密码，不是登录密码。QQ、163、126、iCloud 会自动填好服务器。")
+                } else {
+                    Text("用邮箱的授权码或应用专用密码，不是登录密码。QQ、163、126、Gmail、iCloud 会自动填好服务器。")
+                }
+            }
             .groupedRow()
             Section {
                 ForEach(mail["allowedRecipients"].array.compactMap(\.string), id: \.self) { address in

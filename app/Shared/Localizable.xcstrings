@@ -12589,6 +12589,7 @@
       }
     },
     "Base、数据表和记录" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -33585,6 +33586,7 @@
       }
     },
     "CRM 记录、列表和备注" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -33721,6 +33723,7 @@
       }
     },
     "Cloudflare 产品文档" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -35278,6 +35281,7 @@
       }
     },
     "Issue、项目和迭代" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -35312,6 +35316,7 @@
       }
     },
     "Jira 的 Issue 和 Confluence 页面" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -35488,6 +35493,7 @@
       }
     },
     "Postgres 数据库和分支" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -35630,6 +35636,7 @@
       "shouldTranslate" : false
     },
     "Workers、DNS 和账号资源" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -35699,6 +35706,7 @@
       }
     },
     "Zap 和应用操作" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -41182,6 +41190,7 @@
       }
     },
     "仓库、Issue 和拉取请求" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -41766,6 +41775,7 @@
       }
     },
     "任务、列表和文档" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -41800,6 +41810,7 @@
       }
     },
     "任务、项目和工作区" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -41834,6 +41845,7 @@
       }
     },
     "任务和项目" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -47218,6 +47230,7 @@
       }
     },
     "公开代码仓库的文档" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -52666,6 +52679,7 @@
       }
     },
     "协作办公" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -56144,6 +56158,7 @@
       }
     },
     "各种库的文档和代码示例" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -58287,6 +58302,7 @@
       }
     },
     "国内的地图、地点和路线" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -64265,6 +64281,7 @@
       }
     },
     "对话、联系人和文章" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -70638,6 +70655,7 @@
       }
     },
     "开发" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -73341,6 +73359,7 @@
       }
     },
     "微软产品文档" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -77355,6 +77374,7 @@
       }
     },
     "报错、链路和发布" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -81151,6 +81171,7 @@
       }
     },
     "支付、发票和客户" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -81185,6 +81206,7 @@
       }
     },
     "支付、订单和商品目录" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -81219,6 +81241,7 @@
       }
     },
     "支付与电商" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -82444,6 +82467,7 @@
       }
     },
     "数据" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -82478,6 +82502,7 @@
       }
     },
     "数据库、数据表和项目设置" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -82683,6 +82708,7 @@
       }
     },
     "文件、文件夹和元数据" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -82785,6 +82811,7 @@
       }
     },
     "文件和文件夹" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -83159,6 +83186,7 @@
       }
     },
     "文档与资料" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -93442,6 +93470,7 @@
       }
     },
     "模型、数据集和 Spaces" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -102191,6 +102220,40 @@
         }
       }
     },
+    "用邮箱的授权码或应用专用密码，不是登录密码。QQ、163、126、iCloud 会自动填好服务器。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use the mailbox’s authorization code or an app password, not your sign-in password. Servers are filled in automatically for QQ, 163, 126 and iCloud."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa el código de autorización del correo o una contraseña de aplicación, no la de inicio de sesión. Los servidores se rellenan solos para QQ, 163, 126 e iCloud."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サインイン用のパスワードではなく、メールボックスの認証コードまたは App 用パスワードを使ってください。QQ、163、126、iCloud はサーバが自動入力されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "로그인 비밀번호가 아니라 메일함의 인증 코드나 앱 암호를 사용하세요. QQ, 163, 126, iCloud는 서버가 자동으로 입력돼요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用信箱的授權碼或 App 專用密碼，不是登入密碼。QQ、163、126、iCloud 會自動填好伺服器。"
+          }
+        }
+      }
+    },
     "用量" : {
       "localizations" : {
         "en" : {
@@ -103009,6 +103072,7 @@
       }
     },
     "白板和白板上的内容" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -103622,6 +103686,7 @@
       }
     },
     "看板、条目和流程" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -105161,6 +105226,7 @@
       }
     },
     "站点、部署和表单" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -105195,6 +105261,7 @@
       }
     },
     "站点、页面和 CMS 内容" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -105229,6 +105296,7 @@
       }
     },
     "站点、页面和站点内容" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -108389,6 +108457,7 @@
       }
     },
     "给智能体用的网页搜索" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -110503,6 +110572,7 @@
       }
     },
     "联系人、交易和工单" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -112681,6 +112751,7 @@
       }
     },
     "订单、付款和发票" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -114036,6 +114107,7 @@
       }
     },
     "设计" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -114070,6 +114142,7 @@
       }
     },
     "设计、文件夹和导出" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -114104,6 +114177,7 @@
       }
     },
     "设计稿、组件和评论" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -128283,6 +128357,7 @@
       }
     },
     "集合、请求和工作区" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -129066,6 +129141,7 @@
       }
     },
     "页面、数据库和知识库" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -129140,6 +129216,7 @@
       }
     },
     "项目、部署和日志" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -129447,6 +129524,7 @@
       }
     },
     "频道和消息" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -129742,6 +129820,7 @@
       }
     },
     "高德地图" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {

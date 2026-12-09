@@ -131,12 +131,15 @@ struct ExploreTabView: View {
             // the user is in another app.
             .task { await phoneControl.refresh() }
             .task { await app.fishPocket.loadAppOptions() }
+            // The connector list, read ahead so 连接器 opens on the current one.
+            .task { await ConnectorCatalog.shared.refresh() }
             .onAppear { watch = WatchPairing.current; miniApps.refresh() }
             .onChange(of: scenePhase) { _, phase in
                 guard phase == .active else { return }
                 watch = WatchPairing.current
                 Task { await phoneControl.refresh() }
                 Task { await app.fishPocket.loadAppOptions() }
+                Task { await ConnectorCatalog.shared.refresh() }
             }
         }
         .environment(\.systemLists, settingsLook)

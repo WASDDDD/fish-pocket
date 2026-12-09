@@ -20,7 +20,7 @@ App Store 上有两个 App：大陆版（`com.wsw.dsh-ios`）和国际版「Fish
 - 代码要知道自己是哪个 App Store App 时（更新检查、评价和分享用的 App Store 页面、分享海报的二维码），用 `Core/AppStoreApp.swift`：它从构建设置读 Bundle ID 和 App Store ID，不读运行时的 Bundle ID，侧载的包会被重签成别的 ID。不要在代码里再写死哪个版本的 ID。分享海报的二维码按它现场生成，不是图片素材。
 - **两个版本的 Fish Pocket 账号不互通**：每个版本连自己的 Fish Pocket 服务（构建时的 `FISH_POCKET_API_URL`，Xcode Cloud 上每个版本的工作流各填自己的地址），同一个 Apple ID 在两边是两个账号，余额、订阅各算各的。两边卖的积分包和订阅是同一套，App Store 的商品 ID 只属于一个 App，国际版用自己的商品 ID，服务按 `/v1/products` 请求头 `x-client-bundle`（签名的 Bundle ID）给它国际版的 ID。商品 ID 对照表和开关写在后端的 API 说明里。以后加积分包或订阅档位，两个 App 在 App Store Connect 上都要建。
 - **发给 Fish Pocket 服务的每个请求都带 `x-client-bundle`**（签名的 Bundle ID，`FishPocketAPI.clientBundle`）：`FishPocketHTTP` 和语音中转的握手自动带上；引擎的 `fish-pocket` 线路从环境变量 `FISH_POCKET_CLIENT_BUNDLE` 读到它，对话和读模型列表时带上。后端靠它记下每个请求来自哪个 App，签发 runtime key 时也记下，引擎拿 key 发的请求（对话、生图）按 key 记的算。除了记录，后端只按它决定一件事：给这个版本哪些对话模型（见「模型选择」）。以后新加直连服务的请求，也要带上它。
-- **大陆版只列中国大陆的服务，用户自己填地址的不限制。**版本看 `DSH_EDITION`（大陆版 `cn`，国际版 `global`），写进 Info.plist 的 `DshEdition`，由 `Core/Edition.swift` 读；没写的一律按大陆版。限制的只是 App 自己在原生界面上列出来的服务商：「其他模型服务」的目录里只留中国大陆厂商自己的服务（`Edition.mainlandModelProviders`；kimi-coding、xiaomi、ant-ling 是厂商只有一个地址的），DeepSeek、Fish Pocket 照常；生图只留 Seedream、DashScope、智谱，加上只连用户给的地址的 OpenAI 兼容渠道（中转站，Fish Pocket 账号也是其中一个）和 ComfyUI（`ImageGenProvider.inMainlandEdition`），ChatGPT、Grok、Google 的订阅登录不列；「全部设置」和插件详情页不列「其他模型服务」和生图这两张通用表单（`Edition.showsForm`），它们的选项里有所有服务商。自定义 API、中转站、公司内部的服务、改接口地址都是正常需求，不限制。`engine/test/edition.test.mjs` 读这两份名单，查每一家还在 pi-ai 目录和生图插件里、默认地址还在中国大陆。Fish Pocket 服务、语音、插件市场、远程控制、连接器、聊天软件不在这条规则里。国际版完全不受影响。
+- **大陆版只列中国大陆的服务，用户自己填地址的不限制。**版本看 `DSH_EDITION`（大陆版 `cn`，国际版 `global`），写进 Info.plist 的 `DshEdition`，由 `Core/Edition.swift` 读；没写的一律按大陆版。限制的只是 App 自己在原生界面上列出来的服务商：「其他模型服务」的目录里只留中国大陆厂商自己的服务（`Edition.mainlandModelProviders`；kimi-coding、xiaomi、ant-ling 是厂商只有一个地址的），DeepSeek、Fish Pocket 照常；生图只留 Seedream、DashScope、智谱，加上只连用户给的地址的 OpenAI 兼容渠道（中转站，Fish Pocket 账号也是其中一个）和 ComfyUI（`ImageGenProvider.inMainlandEdition`），ChatGPT、Grok、Google 的订阅登录不列；「全部设置」和插件详情页不列「其他模型服务」和生图这两张通用表单（`Edition.showsForm`），它们的选项里有所有服务商。自定义 API、中转站、公司内部的服务、改接口地址都是正常需求，不限制。`engine/test/edition.test.mjs` 读这两份名单，查每一家还在 pi-ai 目录和生图插件里、默认地址还在中国大陆。连接器列哪些由服务端按版本下发（见「连接器清单：服务端下发」），邮箱页的说明大陆版不提 Gmail。Fish Pocket 服务、语音、插件市场、远程控制、聊天软件不在这条规则里。国际版完全不受影响。
 - **只管原生界面，网页版、第三方插件、Agent 配的不管，用户以前配好的也不动。**界面上不列就是全部限制：引擎不拦设置写入、网页路由和工具调用，也不在 skill、给模型的说明里写「不要用某某服务」去约束 Agent。升级上来的老用户以前配好的境外服务一律保留、照常能用（选模型的列表里照样有它们的模型，生图的默认还是原来那家），只是没了再配置的入口，所以也不用提示什么。替用户写的只有两处：一是生图插件自带的默认是 Google，默认没设过、也没存 Google 的 Key 时（新装就是这样），大陆版把默认设成 Seedream（`Edition.settleImageDefault`），设过的、在用 Google 的都不动；二是用自己的方舟 Key 生图时，图上的「AI 生成」水印大陆版一律加，设置页不给「不添加」，保存时总写「添加」，以前选了「不添加」的升级后改回一次（`Edition.settleImageWatermark`），之后网页版、Agent 再改的不管。生图设置页「默认使用」里，当前默认是境外服务时照样列着它，换走后才不列。
 - **大陆版用自己的 Key 或地址，不要求登录、不送审，只在配置时说清楚**（`Views/OwnServiceNotice.swift`）：「其他模型服务」、DeepSeek API Key、自定义 API（中转站）、改接口地址，生图里用自己的 Key 或地址的渠道（含 OpenAI 兼容渠道和 ComfyUI），语音里火山引擎自己的 Key，配好就能直接用，不用登录 Fish Pocket 账号，内容也不经过 Fish Pocket 的服务器。原因：这些请求从手机直接发给用户自己选的服务商，回复由那家的模型生成，内容安全由那家负责；同类产品（TRAE 国内版、腾讯 WorkBuddy、OpenCat、Chatbox）也都是这样。以前有过一道引擎里的检查（没登录、没绑手机号就不发，每一轮送 Fish Pocket 服务审核），已经整个拿掉，别加回来。要做的是在配置时把这件事写清楚：
   - **一次性说明页**（`OwnServiceNotice`）：第一次开始配置任意一种自带 Key 时弹出，点「我已了解，继续」才往下配，点「取消」就退回、不保存；点过一次记在 UserDefaults 的 `dsh.ownService.noticeAccepted`，以后不再弹。老用户以前配好的照常能用、不拦，下次打开这些配置页时也弹一次。配置页加 `.ownServiceGate()`（取消时关掉这一页），开始配置的按钮先 `await OwnServiceNotice.confirm()`。Debug 版用启动参数 `-dshResetOwnServiceNotice YES` 重新弹。
@@ -492,14 +492,16 @@ iOS 17、18 上，弹出页（sheet、全屏页）里的 `ShareLink` 会从窗�
 - 只对 Bot 生效的，才只放在 Bot 的页面里。
 - 判断依据是它在引擎里怎么挂载：挂在引擎上的（像连接器）对所有会话生效；只注入 Bot 会话的（像给某个 Bot 的能力）只对 Bot 生效。拿不准就实测：在普通会话和 Bot 聊天里各让 Agent 列一次可用工具。
 
-## Bot 连接器的图标和说明
+## 连接器清单：服务端下发
 
-连接器页面（`app/DshIOS/Views/BotConnectors.swift`）里每个服务的图标、品牌色和一句中文说明，都在 `ConnectorBrand.looks` 这张表里，按 ds-bot 接口返回的连接器 id 查。接口本身不带图标，说明也只有英文。
+连接器页（`app/DshIOS/Views/BotConnectors.swift`）列哪些服务、按什么顺序和分类、每个的名字、说明、品牌色和图标，全由 Fish Pocket 服务的 `GET /v1/connectors` 决定（`Core/ConnectorList.swift`，按 `x-client-bundle` 给每个 App 自己的清单）。上新、下架、改说明都在服务端改，不用发版；App 里不再写哪个连接器长什么样。
 
-- **图标取自 [Simple Icons](https://github.com/simple-icons/simple-icons)（CC0）**，不取自 ds-bot 的网页版。SVG 放在 `app/DshIOS/Assets.xcassets/Connectors/<id>.imageset`，模板渲染，由代码按品牌色上底色。Simple Icons 里没有的品牌（有些是品牌方要求下架的），表里不填图标，显示成品牌色加名字首字母。
-- **ds-bot 新增了连接器时**，在表里补一行，否则它显示成通用的拼图块、说明是英文。新的中文说明要照「文案翻译」的步骤补齐各语言。
-- **导入一个新图标**：从 Simple Icons 的 npm 包里取 `icons/<名字>.svg` 的那一条路径，写成 24×24 的单路径 SVG，配一个模板渲染的 `Contents.json`（照现有的抄）；品牌色在它的 `data/simple-icons.json` 里。只读这两处的数据，不要运行包里的脚本。换了 Simple Icons 的版本，记得改 `THIRD_PARTY_NOTICES.md` 里的版本号。
-- 近乎纯黑的品牌色（GitHub、Notion、Vercel）在深色模式下会自动反成白底黑标，不用单独处理。
+- **缓存**：`ConnectorCatalog` 在连接器页打开时、探索页出现和回到前台时（十分钟最多一次）读一次，读到的存在 Application Support 的 `connector-catalog.json`，下次启动先用它。从没读到过时（新装没网、没带服务地址的构建）用随包带的那份：`app/DshIOS/Connectors/connectors-cn.json`、`connectors-global.json`，就是服务端当时给大陆版、国际版的回答。**发版前跑一次 `scripts/update-connector-seeds.sh`** 同步这两份，不同步也只影响从没连上过服务的人。
+- **两种条目**：DS Bot 自带的连接器（按 DS Bot 的 id，连接走它原来的流程；这个 DS Bot 没有的 id 不显示），和服务端选的远程 MCP 服务（带 `mcp`：地址和登录方式 `oauth`、`key`、`none`）。后一种在用户点「连接」前是一个占位行（`listed`），点了才用 DS Bot 的 `connector-add` 加成用户的连接器（OAuth 的接着 `connector-connect`），之后按地址认回清单里那一条（DS Bot 把加的连接器的地址放在 `about` 里），照清单的样子显示；断开就是移除，回到占位行。
+- **清单外的照常显示**：用户自己加的连接器，和已经连上、后来被清单拿掉的，照样列出来、能用、能断开；没连过又不在清单里的不显示。显示不了图标和说明的（清单里没有）用 DS Bot 给的英文名字和说明、拼图块图标。
+- **只管这一页**：Agent 用的 `connectors` 命令（`ConnectorsSync`）、Agent 和 Bot 发起的连接卡片照旧按 DS Bot 的连接器走，卡片上的名字和图标用清单里的。
+- **图标**是 24×24 单一路径的 SVG 路径数据（Simple Icons，CC0），App 自己解析成路径画（`Core/SVGPath.swift`，支持 SVG 的全部路径命令），按品牌色上底色；没有图标的显示品牌色加名字首字母。近乎纯黑的品牌色在深色模式下自动反成白底黑标。`scripts/test-swift-units.sh` 的 `ConnectorListTests` 把随包清单里的每个图标都解析一遍，查它画在 24×24 里。
+- 服务端那边怎么加条目、文字要哪几种语言，写在后端的 API 说明里。
 
 ## 导出 Bot
 

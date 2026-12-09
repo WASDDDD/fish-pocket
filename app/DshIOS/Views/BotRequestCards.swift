@@ -74,10 +74,12 @@ private struct ConnectorRequestCard: View {
 
     var body: some View {
         let id = request["connectorId"].string ?? ""
+        let row = app.botTeam.connector(id) ?? .object(["id": .string(id), "name": .string(request["name"].string ?? id)])
+        let name = ConnectorBrand.name(row)
         BotCard {
             HStack(spacing: 10) {
-                ConnectorIcon(id: id, name: request["name"].string ?? id, size: 32)
-                Text("想连接 \(request["name"].string ?? id)").font(.subheadline.weight(.semibold))
+                ConnectorIcon(row: row, size: 32)
+                Text("想连接 \(name)").font(.subheadline.weight(.semibold))
             }
             if let purpose = request["purpose"].string, !purpose.isEmpty { Text(purpose).font(.footnote).foregroundStyle(Palette.secondary) }
             HStack(spacing: 8) {
