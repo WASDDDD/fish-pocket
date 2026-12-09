@@ -705,23 +705,31 @@ struct BotDiagnosticsPage: View {
     }
 }
 
-/// Folders of the engine to work in, one level at a time (`folder-list`).
+/// Folders of the engine to work in, one level at a time (`folder-list`). As ds-bot's picker
+/// does since 0.4.7: a new folder made here (`folder-mkdir`), and hidden folders on request
+/// (`includeHidden`), the choice carried down to the levels below.
 struct BotFolderBrowser: View {
     @Environment(AppModel.self) private var app
     let path: String?
     /// Close the whole browser, whichever level this is.
     let close: () -> Void
     let choose: (String) -> Void
+    var showsHidden = false
     @State private var listing: JSON = .null
     @State private var failed = false
+    @State private var hidden: Bool?
+    @State private var naming = false
+    @State private var newName = ""
+    @State private var making = false
 
     var body: some View {
         let here = listing["path"].string ?? path ?? ""
+        let withHidden = hidden ?? showsHidden
         List {
             if failed { Text("这个文件夹打不开").font(.footnote).foregroundStyle(Palette.removed).groupedRow() }
             Section {
-                ForEach(listing["entries"].array.filter { $0["hidden"].bool != true }, id: \.["path"]) { entry in
-                    NavigationLink { BotFolderBrowser(path: entry["path"].string, close: close, choose: choose) } label: {
+                ForEach(listing["entries"].array.filter { withHidden || $0["hidden"].bool != true }, id: \.["path"]) { entry in
+                    NavigationLink { BotFolderBrowser(path: entry["path"].string, close: close, choose: choose, showsHidden: withHidden) } label: {
                         Label(entry["name"].string ?? "", systemImage: "folder")
                     }
                 }
@@ -737,12 +745,49 @@ struct BotFolderBrowser: View {
             ToolbarItem(placement: .confirmationAction) {
                 Button("用这个文件夹") { choose(here); close() }.disabled(here.isEmpty)
             }
+            ToolbarItemGroup(placement: .bottomBar) {
+                Button { newName = ""; naming = true } label: { Label("新建文件夹", systemImage: "folder.badge.plus") }
+                    .disabled(here.isEmpty || making)
+                Spacer()
+                Button {
+                    hidden = !withHidden
+                    Task { await load() }
+                } label: {
+                    Label(withHidden ? "不显示隐藏文件夹" : "显示隐藏文件夹", systemImage: withHidden ? "eye.slash" : "eye")
+                }
+            }
         }
         .steadyBar()
-        .task {
-            var payload: [String: JSON] = [:]
-            if let path { payload["path"] = .string(path) }
-            if let value = try? await app.botTeam.call("folder-list", .object(payload)) { listing = value } else { failed = true }
+        .alert("新建文件夹", isPresented: $naming) {
+            TextField("名字", text: $newName).textInputAutocapitalization(.never).autocorrectionDisabled()
+            Button("取消", role: .cancel) {}
+            Button("新建") { make(in: here) }
+        } message: {
+            Text("建在 \(EnginePaths.display(here)) 里。")
+        }
+        .task { await load() }
+    }
+
+    private func load() async {
+        var payload: [String: JSON] = [:]
+        if let path = listing["path"].string ?? path { payload["path"] = .string(path) }
+        if hidden ?? showsHidden { payload["includeHidden"] = true }
+        if let value = try? await app.botTeam.call("folder-list", .object(payload)) { listing = value; failed = false } else { failed = true }
+    }
+
+    private func make(in parent: String) {
+        let name = newName.trimmingCharacters(in: .whitespaces)
+        guard !name.isEmpty else { return }
+        making = true
+        Task {
+            defer { making = false }
+            do {
+                _ = try await app.botTeam.call("folder-mkdir", ["path": .string(parent), "name": .string(name)])
+                Haptics.success()
+                await load()
+            } catch {
+                app.showToast(error.localizedDescription, tone: .warning)
+            }
         }
     }
 }

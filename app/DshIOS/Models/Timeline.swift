@@ -29,8 +29,12 @@ struct ToolCall: Identifiable, Hashable {
     /// The one-line summary without a working directory to shorten paths against.
     var summary: String { rowSummary(cwd: nil) }
 
-    /// `mcp__server__tool` shows as `tool`.
-    var displayName: String { name.components(separatedBy: "__").last ?? name }
+    /// `mcp__server__tool` shows as `tool`. DS Bot's `vault_shell` (0.4.7: a group member's
+    /// command that uses a vault variable) is a shell command like `bash`, and shows as one.
+    var displayName: String {
+        let base = name.components(separatedBy: "__").last ?? name
+        return base == "vault_shell" ? "bash" : base
+    }
 }
 
 enum AssistantBlock: Identifiable, Hashable {

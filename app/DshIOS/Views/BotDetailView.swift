@@ -40,7 +40,7 @@ struct BotDetailView: View {
                     .sheet(item: $exchange) { BotExchangeSheet(pair: $0) }
                     .permanentDeleteConfirmation(
                         isPresented: $confirmingDelete, title: Text("删除\(bot.name)？"),
-                        detail: Text("它的私聊记录会永久删除，记忆和定时任务也会移除，无法恢复。它会退出所有群聊，以前在群里说过的话还留在群里。")
+                        detail: Text(deleteDetail(bot))
                     ) { Task { await delete(bot) } }
                 } else {
                     ContentUnavailableView("这个 Bot 已不在团队里", systemImage: "person.slash")
@@ -292,6 +292,16 @@ struct BotDetailView: View {
         } header: {
             Text("连接器")
         }
+    }
+
+    /// What deleting it takes away, and the groups it runs that are left without an admin
+    /// (ds-bot clears the admin of the groups the Bot is in).
+    private func deleteDetail(_ bot: BotInfo) -> String {
+        let base = String(localized: "它的私聊记录会永久删除，记忆和定时任务也会移除，无法恢复。它会退出所有群聊，以前在群里说过的话还留在群里。")
+        let team = app.botTeam
+        let orphaned = team.rooms.filter { $0.admin == bot.id && $0.members.contains(bot.id) }.map { team.name(of: $0) }
+        guard !orphaned.isEmpty else { return base }
+        return base + String(localized: "\(orphaned.joined(separator: String(localized: "、")))将没有管理员。")
     }
 
     private func delete(_ bot: BotInfo) async {
