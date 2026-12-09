@@ -26,7 +26,7 @@ App Store 上有两个 App：大陆版（`com.wsw.dsh-ios`）和国际版「Fish
   - **一次性说明页**（`OwnServiceNotice`）：第一次开始配置任意一种自带 Key 时弹出，点「我已了解，继续」才往下配，点「取消」就退回、不保存；点过一次记在 UserDefaults 的 `dsh.ownService.noticeAccepted`，以后不再弹。老用户以前配好的照常能用、不拦，下次打开这些配置页时也弹一次。配置页加 `.ownServiceGate()`（取消时关掉这一页），开始配置的按钮先 `await OwnServiceNotice.confirm()`。Debug 版用启动参数 `-dshResetOwnServiceNotice YES` 重新弹。
   - **配置页底部一行**（`OwnServiceFooter`）：上面这些配置页底部都有一行短说明；DeepSeek API Key 的弹框、「添加一个 API Key 开始使用」和网页搜索里的旧版 DeepSeek 搜索没有页底，写在它们自己的说明下面。
   - 说明页和那一行的文字是用户审定的，一字不改。现在接上的入口：模型设置的 DeepSeek API Key、首次使用的「添加一个 API Key 开始使用」、「模型」页的添加提供商和每个提供商的编辑页（含高级里的 API 地址）、自定义 API、生图的每个 API Key 渠道和 ComfyUI、语音输入 / 朗读 / 语音通话里选火山引擎自己的 Key、「全部设置」和插件详情页里模型服务的通用表单（`llm-` 开头的，DeepSeek 账号除外）、网页搜索选旧版 DeepSeek 搜索时。以后新加用户自己填 Key 或地址的模型、生图、语音服务入口，同样接上这两样。国际版两样都没有。
-- **在中国大陆以外的 App Store 用大陆版的**（`Storefront`，不看设备地区），「探索 → 其他」有一行「国际版」（iOS 17 的 iPad 上在设置底部那组链接里），打开 Fish Pocket Global 的 App Store 页面（`DSH_GLOBAL_APP_STORE_ID`，`Core/GlobalEditionOffer.swift`）。另有一张只弹一次的推荐页（`GlobalEditionSheet`，排在「新功能」后面），现在关着（`GlobalEditionOffer.announces`），打开后没看过的人弹一次。Debug 版用 `-dshStorefront USA` 当成在美国区，`-dshOpen globaledition` 直接打开推荐页。
+- **大陆版的「探索 → 其他」一直有一行「国际版」**（iOS 17 的 iPad 上在设置底部那组链接里，`GlobalEditionOffer.listed`），不看在哪个区的 App Store，打开 Fish Pocket Global 的 App Store 页面（`DSH_GLOBAL_APP_STORE_ID`，`Core/GlobalEditionOffer.swift`）；国际版没有这一行。另有一张只弹一次的推荐页（`GlobalEditionSheet`，排在「新功能」后面），只给在中国大陆以外的 App Store 用大陆版的人（`Storefront`，不看设备地区），现在关着（`GlobalEditionOffer.announces`），打开后没看过的人弹一次。Debug 版用 `-dshStorefront USA` 当成在美国区，`-dshOpen globaledition` 直接打开推荐页。
 - **以后新加能让用户选服务商的入口**（新的模型、生图、语音服务，插件升级带来的新服务商），先判断大陆版列不列：App 自己列出来的境外服务，界面上按 `Edition.isMainland` 不列；用户自己填地址的照常。升级 DSH、pi-ai 或 dsh-image-gen 后照这条过一遍，「全部设置」里新出现的表单也看一眼选项。
 
 ## 「新功能」弹窗：每次发版怎么更新内容
@@ -318,6 +318,7 @@ Bot 功能的后台是内置的 ds-bot 插件，版本锁定在 `engine/plugins/
 
 Fish Pocket 账号除了积分包，还卖自动续期订阅（`Models/FishPocketAccount.swift`、`Views/FishPocketViews.swift`）：只有按月付的档位（Go、Plus），放在同一个订阅组里，Plus 等级高于 Go，换档由 App Store 处理（升级立即生效，降级从下次续费开始）。卖什么、多少积分、什么价都由服务端定：订阅商品来自 `/v1/products` 的 `subscriptions`（`interval` 不是 `month` 的不显示），没有这个字段时购买页和以前一样只有积分包；价格只显示 App Store 给的 `displayPrice`，档位名用 App Store 商品的显示名称，没有时按 `productCode` 的前缀（`go_monthly` → Go），代码和文案里不写死价格。
 
+- **没登录时只有登录页**（`FishPocketPage` 没登录的样子）：图标、标题、一句话说明，底部是登录方式和（大陆版的）「我已阅读并同意」勾选，国际版换成隐私政策和用户协议的链接。不列积分、积分包、订阅、价格和「积分能用来」，免得把还没登录的人吓走。各处的登录入口（模型列表的「登录 Fish Pocket ›」、设置、首次使用、积分用完的 `FishPocketPage(topUp:)`）都落到这一页，登录后原地换成账号页或购买页。
 - **购买页的顺序**：订阅在最上面，积分包在它下面；进来时默认选中最便宜的订阅（Go），没有订阅在卖时选第一个积分包。订阅和积分包都不带角标。
 - **审核要求写在购买处**：订阅的名字、周期、价格写在每个档位和底部按钮上，按钮下面注明每月自动续费、可在 App Store 取消。订阅说明（自动续费、怎么取消）和「恢复购买 · 隐私政策 · 用户协议（EULA，用 Apple 的标准协议）」放在整页最底部（积分包、规则和账号卡片之后），完整显示，不要挪走或折叠。「恢复购买」在页底和账号卡片里各有一个。
 - **购买带 `appAccountToken`**（`/v1/me` 给的，按账号生成），服务端靠它认出还没兑换过的订阅属于谁。兑换和积分包走同一个接口，`Transaction.updates` 里的续期也照此兑换；服务端回 409 表示订阅属于别的账号，直接 finish，不再每次启动重试。

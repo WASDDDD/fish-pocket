@@ -72,12 +72,12 @@ struct SignInConsent: View {
     static var missing: String { String(localized: "请先阅读并勾选同意《用户服务协议》和《隐私政策》。") }
 }
 
-/// 探索 → 模型设置 → Fish Pocket 账号, and the sheet a conversation opens. One page on both sides of
-/// signing in: before, what credits are spent on and what they cost, with signing in at the
-/// bottom; after, the balance, the subscriptions and packs with one button that buys the chosen
-/// one, what credits are spent on, and the account. One balance pays for chat, images and speech.
-/// A subscription the account holds takes the place of the subscriptions on sale, with a way to
-/// manage it through the App Store.
+/// 探索 → 模型设置 → Fish Pocket 账号, and the sheet a conversation opens. Signed out it is only
+/// the way in: what the account is in a line, and signing in at the bottom; nothing about credits,
+/// what they cost or what they buy. Signed in (and right after signing in, in place), the balance,
+/// the subscriptions and packs with one button that buys the chosen one, what credits are spent
+/// on, and the account. One balance pays for chat, images and speech. A subscription the account
+/// holds takes the place of the subscriptions on sale, with a way to manage it through the App Store.
 struct FishPocketPage: View {
     /// Opened because a conversation ran out of credits: the page is then about buying more.
     var topUp = false
@@ -155,13 +155,9 @@ struct FishPocketPage: View {
                     if !topUp { accountCard }
                     if account.canPurchase { subscriptionTerms }
                 } else {
+                    // Halfway down what the buttons leave of the page.
                     FishPocketIntro()
-                    FishPocketUses(models: account.chatRates)
-                    plans
-                    packs
-                    FishPocketRules(subscriptions: subscriptionsInPlay)
-                    FishPocketPrivacyNote().padding(.horizontal, 4)
-                    subscriptionTerms
+                        .containerRelativeFrame(.vertical)
                 }
             }
             .frame(maxWidth: 520)
@@ -275,7 +271,7 @@ struct FishPocketPage: View {
                     ForEach(account.packs) { pack in
                         FishPocketPackTile(
                             pack: pack,
-                            selected: account.signedIn ? chosenID == pack.id : nil
+                            selected: chosenID == pack.id
                         ) {
                             Haptics.tap()
                             withAnimation(.snappy) { selected = pack.id }
@@ -301,7 +297,7 @@ struct FishPocketPage: View {
                     ForEach(plansOnSale) { plan in
                         FishPocketPlanTile(
                             plan: plan,
-                            selected: account.signedIn ? chosenID == plan.id : nil
+                            selected: chosenID == plan.id
                         ) {
                             Haptics.tap()
                             withAnimation(.snappy) { selected = plan.id }
@@ -533,6 +529,8 @@ struct FishPocketPage: View {
                 .buttonStyle(.plain)
             }
             if account.offersInviteAtSignIn { SignInInviteCode() }
+            // The mainland edition links both in the box above.
+            if !Edition.isMainland { legalLinks.padding(.top, 2) }
         }
     }
 
@@ -955,7 +953,7 @@ struct PhoneBindingSheet: View {
                         if let current {
                             Text("现在绑定的是 \(current)。新号码验证通过后，原来的号码随即解除绑定。")
                         } else {
-                            Text("按照国家有关规定，用 Fish Pocket 积分对话、生图和语音之前，需要先绑定一个中国大陆手机号。")
+                            Text("按照国家有关规定，使用生成式人工智能服务需要绑定手机号。")
                         }
                     }
                     .font(.subheadline)
@@ -964,7 +962,7 @@ struct PhoneBindingSheet: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.bottom, 4)
                 } footer: {
-                    if let failure { Text(failure).foregroundStyle(Palette.removed) } else { Text("一个手机号只能绑定一个 Fish Pocket 账号。") }
+                    if let failure { Text(failure).foregroundStyle(Palette.removed) }
                 }
                 .groupedRow()
                 Section {
@@ -1066,7 +1064,7 @@ struct FishPocketPhoneNotice: View {
     var body: some View {
         HStack(spacing: 12) {
             CardIconTile(systemImage: "iphone")
-            Text("绑定手机号后，才能用 Fish Pocket 积分对话、生图和语音。")
+            Text("按照国家有关规定，使用生成式人工智能服务需要绑定手机号。")
                 .font(.subheadline)
                 .foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
@@ -1081,7 +1079,7 @@ struct FishPocketPhoneNotice: View {
     }
 }
 
-/// Before signing in: what this is, under the app's own icon.
+/// Before signing in: what this is, under the app's own icon; the whole of the page then.
 struct FishPocketIntro: View {
     var body: some View {
         VStack(spacing: 0) {
@@ -1092,7 +1090,7 @@ struct FishPocketIntro: View {
                 .foregroundStyle(Palette.ink)
                 .accessibilityAddTraits(.isHeader)
                 .padding(.top, 16)
-            Text("不用 API Key，也不用别家的账号。一份积分，对话、生图、语音都能用。")
+            Text("不用 API Key，也不用别家的账号。一个账号，对话、生图、语音都能用。")
                 .font(.subheadline)
                 .foregroundStyle(Palette.secondary)
                 .multilineTextAlignment(.center)
