@@ -46,18 +46,18 @@ struct CredentialNotice: View {
                 case (.missing, false):
                     card("需要登录 Fish Pocket", "登录 Fish Pocket 账号后，就能用账号里的额度对话。") {
                         Button("登录") { app.requestCredentials(.fishPocket) }
-                            .buttonStyle(.capsule(.primary, height: 44))
+                            .buttonStyle(.capsule(.primary, height: 36))
                     }
                 case (.invalid, true):
                     card("Fish Pocket 连接已失效", "重新连接后再发送一次。") {
                         Button("重新连接") { Task { await app.fishPocket.repairRuntimeKey() } }
-                            .buttonStyle(.capsule(.outline, height: 44))
+                            .buttonStyle(.capsule(.outline, height: 36))
                         resendButton
                     }
                 case (.invalid, false):
                     card("Fish Pocket 登录已失效", "重新登录后再发送一次。") {
                         Button("重新登录") { app.requestCredentials(.fishPocket) }
-                            .buttonStyle(.capsule(.outline, height: 44))
+                            .buttonStyle(.capsule(.outline, height: 36))
                         resendButton
                     }
                 }
@@ -66,15 +66,16 @@ struct CredentialNotice: View {
                 case (.missing, nil):
                     EmptyView()
                 case (.missing, false?):
-                    card("需要先登录或添加 API Key", app.fishPocket.available
-                        ? "登录 DeepSeek 或 Fish Pocket 账号，或者添加 API Key，就能开始对话。"
-                        : "登录 DeepSeek 账号，或添加一个 API Key，就能开始对话。") {
-                        Button("添加 API Key") { app.requestCredentials(keyStep) }
-                            .buttonStyle(.capsule(.outline, height: 44))
-                        Button("登录 DeepSeek") { app.requestCredentials(.signIn) }
-                            .buttonStyle(.capsule(.outline, height: 44))
+                    card("需要先登录或添加 API Key", missingDetail) {
+                        // The official route's key is DeepSeek's: say so, on a row of its own.
+                        Button(keyStep == .officialKey ? "添加 DeepSeek API Key" : "添加 API Key") { app.requestCredentials(keyStep) }
+                            .buttonStyle(.capsule(.outline, height: 36))
                     } below: {
-                        if app.fishPocket.available { fishPocketButton }
+                        HStack(spacing: 8) {
+                            Button("登录 DeepSeek") { app.requestCredentials(.signIn) }
+                                .buttonStyle(.capsule(.outline, height: 36))
+                            if app.fishPocket.available { fishPocketButton }
+                        }
                     }
                 case (.missing, true?):
                     card("已经配置好了", "把刚才的消息重新发送一次。") { resendButton }
@@ -83,7 +84,7 @@ struct CredentialNotice: View {
                 case (.invalid, _):
                     card("API Key 无法使用", reason.map { (said: String) -> LocalizedStringKey in "服务商返回：\(String(said.prefix(300)))" } ?? "这个 API Key 无效或已失效，换一个再试。") {
                         Button("更换 API Key") { app.requestCredentials(keyStep) }
-                            .buttonStyle(.capsule(.outline, height: 44))
+                            .buttonStyle(.capsule(.outline, height: 36))
                         resendButton
                     }
                 }
@@ -94,6 +95,15 @@ struct CredentialNotice: View {
         .task(id: "\(app.revision("llm/adapters-updated", "settings/document-updated", "credentials/record-updated", "credentials/reference-updated"))-\(app.account.signedIn)-\(app.fishPocket.signedIn)") {
             guard problem == .missing else { return }
             ready = await app.onboardingReadiness() == .ready
+        }
+    }
+
+    private var missingDetail: LocalizedStringKey {
+        switch (keyStep == .officialKey, app.fishPocket.available) {
+        case (true, true): "登录 DeepSeek 或 Fish Pocket 账号，或者添加 DeepSeek API Key，就能开始对话。"
+        case (true, false): "登录 DeepSeek 账号，或添加一个 DeepSeek API Key，就能开始对话。"
+        case (false, true): "登录 DeepSeek 或 Fish Pocket 账号，或者添加 API Key，就能开始对话。"
+        case (false, false): "登录 DeepSeek 账号，或添加一个 API Key，就能开始对话。"
         }
     }
 
@@ -110,38 +120,78 @@ struct CredentialNotice: View {
                 Haptics.tap()
                 Task { await model.send(text: resendText) }
             }
-            .buttonStyle(.capsule(.primary, height: 44))
+            .buttonStyle(.capsule(.primary, height: 36))
         }
     }
 
     /// The third way in beside the DeepSeek account and a key, when this build has the service.
     private var fishPocketButton: some View {
         Button("登录 Fish Pocket") { app.requestCredentials(.fishPocket) }
-            .buttonStyle(.capsule(.outline, height: 44))
+            .buttonStyle(.capsule(.outline, height: 36))
     }
 
     private func card<Actions: View>(_ title: LocalizedStringKey, _ detail: LocalizedStringKey, @ViewBuilder actions: () -> Actions) -> some View {
-        ConversationCard(title, detail, actions: actions)
+        ConversationCard(title, detail, icon: "key", actions: actions)
     }
 
     private func card<Actions: View, Below: View>(
         _ title: LocalizedStringKey, _ detail: LocalizedStringKey,
         @ViewBuilder actions: () -> Actions, @ViewBuilder below: () -> Below
     ) -> some View {
-        ConversationCard(title, detail, actions: actions, below: below)
+        ConversationCard(title, detail, icon: "key", actions: actions, below: below)
     }
 }
 
-/// A card in the conversation for something the user is to act on: a title, a line on it,
-/// a row of capsule buttons, and optionally a row of its own under them.
+/// The one card shape of the conversation: a rounded grouped panel. Cards that ask the user for
+/// something (a sign-in, a key, a capability to switch on) and cards that show what a command did
+/// (an event, a route) share it, in a conversation and in a Bot's chat alike.
+struct CardShell: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Palette.grouped, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+    }
+}
+
+extension View {
+    func cardShell() -> some View { modifier(CardShell()) }
+}
+
+/// The square an icon sits in at a card's head.
+struct CardIconTile: View {
+    let systemImage: String
+
+    var body: some View {
+        Image(systemName: systemImage)
+            .font(.system(size: 17, weight: .medium))
+            .foregroundStyle(Palette.ink)
+            .frame(width: 36, height: 36)
+            .background(Palette.background, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .accessibilityHidden(true)
+    }
+}
+
+/// A card in the conversation for something the user is to act on: an icon, a title, a line on
+/// it, a row of capsule buttons, and optionally a row of its own under them.
 struct ConversationCard<Actions: View, Below: View>: View {
-    let title: LocalizedStringKey
-    let detail: LocalizedStringKey
+    let icon: String?
+    /// In place of `icon`, a tile of its own: a connector's mark.
+    var tile: AnyView?
+    let title: Text
+    let detail: Text
     let actions: Actions
     let below: Below
 
-    init(_ title: LocalizedStringKey, _ detail: LocalizedStringKey,
+    init(_ title: LocalizedStringKey, _ detail: LocalizedStringKey, icon: String? = nil,
          @ViewBuilder actions: () -> Actions, @ViewBuilder below: () -> Below) {
+        self.init(title: Text(title), detail: Text(detail), icon: icon, actions: actions, below: below)
+    }
+
+    /// For a title or line put together from parts (a capability's name in it).
+    init(title: Text, detail: Text, icon: String? = nil,
+         @ViewBuilder actions: () -> Actions, @ViewBuilder below: () -> Below) {
+        self.icon = icon
         self.title = title
         self.detail = detail
         self.actions = actions()
@@ -149,27 +199,40 @@ struct ConversationCard<Actions: View, Below: View>: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
-                Text(detail).font(.footnote).foregroundStyle(Palette.secondary).fixedSize(horizontal: false, vertical: true)
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .top, spacing: 12) {
+                if let tile { tile } else if let icon { CardIconTile(systemImage: icon) }
+                VStack(alignment: .leading, spacing: 3) {
+                    title.font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
+                    detail.font(.footnote).foregroundStyle(Palette.secondary).fixedSize(horizontal: false, vertical: true)
+                }
             }
-            // A longer translation shrinks to stay on the one line of its capsule.
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 8) { actions }
-                below
+            // A card with nothing to tap (a capability the device itself restricts) ends at its line.
+            if Actions.self != EmptyView.self || Below.self != EmptyView.self {
+                // A longer translation shrinks to stay on the one line of its capsule.
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack(spacing: 8) { actions }
+                    below
+                }
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
             }
-            .lineLimit(1)
-            .minimumScaleFactor(0.8)
         }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.grouped, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .cardShell()
     }
 }
 
 extension ConversationCard where Below == EmptyView {
-    init(_ title: LocalizedStringKey, _ detail: LocalizedStringKey, @ViewBuilder actions: () -> Actions) {
-        self.init(title, detail, actions: actions) { EmptyView() }
+    init(_ title: LocalizedStringKey, _ detail: LocalizedStringKey, icon: String? = nil, @ViewBuilder actions: () -> Actions) {
+        self.init(title, detail, icon: icon, actions: actions) { EmptyView() }
+    }
+
+    init(title: Text, detail: Text, icon: String? = nil, @ViewBuilder actions: () -> Actions) {
+        self.init(title: title, detail: detail, icon: icon, actions: actions) { EmptyView() }
+    }
+
+    init(title: Text, detail: Text, tile: some View, @ViewBuilder actions: () -> Actions) {
+        self.init(title: title, detail: detail, actions: actions) { EmptyView() }
+        self.tile = AnyView(tile)
     }
 }
