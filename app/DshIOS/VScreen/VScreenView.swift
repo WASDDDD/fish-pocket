@@ -6,10 +6,11 @@ import SwiftUI
 /// The stage is live rather than a picture of one: a tap in it is the user's own, so a form the
 /// agent put up can be filled in by hand as well, and what the agent does next is worked out
 /// against the document as it stands.
+@MainActor
 struct WorkbenchVScreen: View {
     let session: String
 
-    private var store: VScreenStore { VScreenStore.shared }
+    private var store: VScreenStore { VScreenAgent.screens }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -81,9 +82,10 @@ struct WorkbenchVScreen: View {
     }
 }
 
-/// The holder the web view lives in, sized the way the document was laid out: a screen that is
-/// wider or taller than the phone can be panned rather than scaled, so a click lands where the
-/// agent measured it.
+/// The holder the web view lives in, sized the way the document was laid out: a screen wider or
+/// taller than the phone can be panned rather than scaled, so a click lands where the agent
+/// measured it.
+@MainActor
 private struct VScreenStage: UIViewRepresentable {
     let page: VScreenPage
 
