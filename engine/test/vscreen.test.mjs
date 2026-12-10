@@ -31,11 +31,12 @@ const signal = new AbortController().signal;
 test('vscreen reads a command line against the app catalog', () => {
   assert.deepEqual(parseVScreenCommand(['show', '<p>hi</p>', '--width', '393'], catalog).args,
     { action: 'show', html: '<p>hi</p>', width: 393 });
+  assert.deepEqual(parseVScreenCommand(['click', '--x', '10', '--y', '20'], catalog).args,
+    { action: 'click', x: 10, y: 20 });
   assert.deepEqual(parseVScreenCommand(['click', '--selector', '#go'], catalog).args,
     { action: 'click', selector: '#go' });
-  assert.deepEqual(parseVScreenCommand(['click', '10', '20'], catalog).args,
-    { action: 'click', x: 10, y: 20 });
-  assert.equal(parseVScreenCommand(['screenshot', '--fullPage', 'true'], catalog).args.fullPage, true);
+  assert.equal(parseVScreenCommand(['screenshot', '--fullPage'], catalog).args.fullPage, true);
+  assert.equal(parseVScreenCommand(['screenshot', '--fullPage', 'false'], catalog).args.fullPage, false);
   assert.deepEqual(parseVScreenCommand(['eval', 'return 1', '--argument', '{"a":1}'], catalog).args.argument,
     { a: 1 });
   assert.match(parseVScreenCommand(['help', 'inspect'], catalog).help, /Measure elements/);
@@ -45,6 +46,7 @@ test('vscreen reads a command line against the app catalog', () => {
 test('vscreen refuses a call the catalog does not describe', () => {
   assert.throws(() => parseVScreenCommand(['show'], catalog), /needs html/);
   assert.throws(() => parseVScreenCommand(['clear', '--html', 'x'], catalog), /Unexpected argument/);
+  assert.throws(() => parseVScreenCommand(['click', '10', '20'], catalog), /Unexpected argument/);
   assert.throws(() => parseVScreenCommand(['draw'], catalog), /Unknown vscreen command/);
   assert.throws(() => parseVScreenCommand(['click', '--x', 'nope'], catalog), /needs integer/);
   assert.throws(() => parseVScreenCommand(['screenshot', '--out', ''], catalog), /--out needs a file path/);
