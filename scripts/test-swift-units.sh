@@ -24,6 +24,7 @@ run BrowserOwnershipTests app/DshIOS/Browser/BrowserOwnership.swift
 run FishPocketBillingTests app/DshIOS/Core/JSON.swift app/DshIOS/Models/FishPocketBilling.swift
 run ConnectorListTests app/DshIOS/Core/JSON.swift app/DshIOS/Core/SVGPath.swift app/DshIOS/Core/ConnectorList.swift
 run BrowserPreviewSettingTests app/DshIOS/Browser/BrowserPreviewSetting.swift
+run VScreenCatalogTests app/DshIOS/VScreen/VScreenCatalog.swift
 run GroupMembersTests app/DshIOS/Browser/GroupMembers.swift
 run OutputCutTests app/DshIOS/Core/OutputCut.swift
 run BareLinksTests app/DshIOS/Core/BareLinks.swift
