@@ -488,7 +488,7 @@ final class ComposerModel {
             let failed = attachments.contains { if case .failed = $0.upload { true } else { false } }
             let reading = attachments.contains { if case .reading = $0.kind { true } else { false } }
             app.showToast(failed ? String(localized: "文件尚未上传成功，请重新添加后再试")
-                : reading ? String(localized: "视频还在读取，请稍候再发送")
+                : reading ? String(localized: "附件还在读取，请稍候再发送")
                 : String(localized: "文件还在上传，请等待上传完成后发送"))
             return
         }
@@ -879,25 +879,40 @@ final class ComposerModel {
 
     var remainingImageSlots: Int { max(0, imageLimits.maxImagesPerMessage - attachments.filter(\.isImage).count) }
 
-    /// Files from the Files app: images join as images, everything else uploads now.
-    func addFiles(_ urls: [URL], origin: PromptRequest.Origin) {
-        var refusal: String?
+    /// Return control to Files while its provider prepares the selected documents.
+    /// The placeholder is removable while the coordinated read runs off the main actor.
+    func addFiles(_ urls: [URL], origin: PromptRequest.Origin) async {
         for url in urls {
-            let scoped = url.startAccessingSecurityScopedResource()
-            defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-            let type = UTType(filenameExtension: url.pathExtension)
-            if type?.conforms(to: .image) == true, let data = try? Data(contentsOf: url), DraftImage.isImage(data) {
-                if let reason = addImage(data: data, name: url.lastPathComponent, origin: origin) { refusal = reason }
-                continue
-            }
-            // A private copy: the security-scoped URL may not outlive the picker, and retries reread it.
+            let placeholder = DraftAttachment(name: url.lastPathComponent, bytes: 0, kind: .reading,
+                                              upload: .reading(fraction: nil), origin: origin)
+            attachments.append(placeholder)
+            let id = placeholder.id
             do {
-                addStagedFile(try PickedMovie.stage(url), origin: origin)
+                let type = UTType(filenameExtension: url.pathExtension)
+                let prepared = try await ComposerFileImport.read(url, image: type?.conforms(to: .image) == true)
+                guard let index = attachments.firstIndex(where: { $0.id == id }) else {
+                    prepared.removeCopy()
+                    continue
+                }
+                if let data = prepared.imageData, DraftImage.isImage(data) {
+                    defer { prepared.removeCopy() }
+                    attachments.remove(at: index)
+                    if let reason = addImage(data: data, name: url.lastPathComponent, origin: origin) {
+                        app.showToast(reason)
+                    }
+                } else {
+                    attachments[index].bytes = prepared.bytes
+                    attachments[index].kind = .file(url: prepared.url)
+                    attachments[index].upload = .uploading(loaded: 0, total: Int64(prepared.bytes))
+                    enqueueUpload(id)
+                }
             } catch {
-                refusal = error.localizedDescription
+                // Removed while the provider was reading: do not resurrect its card.
+                guard attachments.contains(where: { $0.id == id }) else { continue }
+                attachments.removeAll { $0.id == id }
+                app.showToast(String(localized: "文件读取失败：\(url.lastPathComponent)：\(error.localizedDescription)"))
             }
         }
-        if let refusal { app.showToast(refusal) }
     }
 
     /// Text over `longTextLimit` (a paste, a share), as a text file that uploads like any other.

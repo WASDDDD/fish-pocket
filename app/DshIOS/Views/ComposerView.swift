@@ -177,9 +177,10 @@ struct ComposerView: View {
         }
         .task(id: pendingFiles) {
             guard let pendingFiles else { return }
+            // Consume this payload before awaiting so a later share is not cleared by this one.
             consumeFiles()
-            // Each is copied on (images read, the rest staged for upload): the shared copies go.
-            composer.addFiles(pendingFiles.urls, origin: .share)
+            // Keep its source folder until every private copy has finished.
+            await composer.addFiles(pendingFiles.urls, origin: .share)
             try? FileManager.default.removeItem(at: pendingFiles.folder)
         }
         .task(id: pendingPrompt) {
@@ -208,10 +209,17 @@ struct ComposerView: View {
             .ignoresSafeArea()
         }
         .fileImporter(isPresented: $showFiles, allowedContentTypes: [.item], allowsMultipleSelection: true) { result in
-            guard case .success(let urls) = result else { return }
-            let folders = urls.filter { (try? $0.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true }
-            if !folders.isEmpty { app.showToast(String(localized: "只有桌面端支持添加文件夹，请添加单个文件")) }
-            composer.addFiles(urls.filter { !folders.contains($0) }, origin: .file)
+            // Finish the picker callback without any file-provider I/O on the main actor.
+            showFiles = false
+            switch result {
+            case .success(let urls):
+                Task { await composer.addFiles(urls, origin: .file) }
+            case .failure(let error):
+                let failure = error as NSError
+                if failure.domain != NSCocoaErrorDomain || failure.code != CocoaError.userCancelled.rawValue {
+                    app.showToast(String(localized: "文件选择失败：\(error.localizedDescription)"))
+                }
+            }
         }
         .sheet(isPresented: $showModels) { ModelSearchSheet(model: model, context: context) }
         .sheet(isPresented: $voiceSetup) {
