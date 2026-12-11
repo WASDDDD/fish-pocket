@@ -14,7 +14,6 @@ import { endCallCommand } from './end-call.mjs';
 import { deskPetAvailable, deskPetCommand } from './desk-pet.mjs';
 import { miniAppCommand } from './mini-app.mjs';
 import { browserAvailable, browserCommand } from './browser-cli.mjs';
-import { vscreenAvailable, vscreenCommand } from './vscreen-cli.mjs';
 import { deviceAvailable, deviceCommand } from './device-cli.mjs';
 import { connectorsCommand } from './connectors-cli.mjs';
 
@@ -50,7 +49,7 @@ async function runNode(parsed, args, ctx) {
 
 /**
  * The commands that need the engine's thread: the action commands (device,
- * connectors, browser, vscreen, desk-pet, mini-app, end-call) act for the conversation that runs them, the
+ * connectors, browser, desk-pet, mini-app, end-call) act for the conversation that runs them, the
  * JavaScript CLIs start Node workers, the linked programs (git, Python,
  * ffmpeg, open) reach the app's native addons. A shell worker
  * (shell-worker.mjs) runs each of them back on the engine's thread
@@ -63,7 +62,6 @@ function engineCommands(writable) {
     ...(deviceAvailable() ? [deviceCommand(defineCommand)] : []),
     connectorsCommand(defineCommand),
     ...(browserAvailable() ? [browserCommand(defineCommand)] : []),
-    ...(vscreenAvailable() ? [vscreenCommand(defineCommand)] : []),
     ...(deskPetAvailable() ? [deskPetCommand(defineCommand)] : []),
     // Always there: `check` runs anywhere; pinning answers that it needs the app where there is none.
     miniAppCommand(defineCommand, (script, args, ctx) => runNode({ script, args }, args, ctx)),
@@ -74,7 +72,7 @@ function engineCommands(writable) {
     // Python and ffmpeg, like node, run outside the interpreter's filesystem fence.
     ...nativeShellCommands(defineCommand, decodeBytesToUtf8),
     // open / xdg-open hand URLs to the system (open-url.mjs).
-    ...(openAvailable() ? [openShellCommands(defineCommand)] : []),
+    ...(openAvailable() ? openShellCommands(defineCommand) : []),
   ];
 }
 

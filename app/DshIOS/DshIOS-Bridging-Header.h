@@ -11,8 +11,6 @@
 #import "DshMusicBridge.h"
 // The browser's native half is Swift too: it is the workbench's WKWebView.
 #import "DshBrowserBridge.h"
-// And the virtual screen's: a WKWebView the agent draws on, which the workbench shows.
-#import "DshVScreenBridge.h"
 // And the voice call, for `end-call`.
 #import "DshCallBridge.h"
 #import "DshDeskPetBridge.h"

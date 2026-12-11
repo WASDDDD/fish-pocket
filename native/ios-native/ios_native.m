@@ -17,14 +17,13 @@
 #import "DshNativeCapabilities.h"
 #import "DshNativeAudit.h"
 #import "eventkit_shared.h"
-// alarm, weather, browser, vscreen, call, deskpet and miniapp are the capabilities implemented in Swift
-// (AlarmKit and WeatherKit have no ObjC surface; the browser, the virtual screen, the voice call, the desk pets and
+// alarm, weather, browser, call, deskpet and miniapp are the capabilities implemented in Swift
+// (AlarmKit and WeatherKit have no ObjC surface; the browser, the voice call, the desk pets and
 // the Mini Apps' tab are the app's), so their declarations live with their bridges, not in the shared header the other
 // capabilities use.
 #import "DshAlarmBridge.h"
 #import "DshWeatherBridge.h"
 #import "DshBrowserBridge.h"
-#import "DshVScreenBridge.h"
 #import "DshCallBridge.h"
 #import "DshDeskPetBridge.h"
 #import "DshMiniAppBridge.h"
@@ -157,14 +156,6 @@ static const dsh_capability CAPABILITIES[] = {
   // permission and no write policy. Swift behind DshBrowserBridge.h, which also
   // lists the operations (`catalog`): a new one is added there and nowhere else.
   {"browser",  dsh_native_browser, {NULL}, NULL, {NULL}, false, DshBrowserCatalog},
-  // The agent's own display surface (the `vscreen` command): a display the app
-  // owns, which the agent fills with HTML it writes, clicks by coordinate, types
-  // into, and reads back as text or as pixels. It reaches nothing of the user's:
-  // its own store, thrown away with the screen, and no page the user signed in
-  // to — so no permission and no write policy. Swift behind DshVScreenBridge.h,
-  // which also lists the operations (`catalog`): a new one is added there and
-  // nowhere else.
-  {"vscreen",  dsh_native_vscreen, {NULL}, NULL, {NULL}, false, DshVScreenCatalog},
   // Hang up the voice call once her goodbye has been heard (the `end-call`
   // command). This app's own call, nothing of the user's. Swift behind DshCallBridge.h.
   {"call",     dsh_native_call,    {"end", NULL}, NULL, {NULL}, false},

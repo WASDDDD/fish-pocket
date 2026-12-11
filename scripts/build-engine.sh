@@ -54,16 +54,6 @@ find "$nm" -type d \( -name test -o -name tests -o -name __tests__ -o -name docs
 { find "$nm" -type f -size +1k -print0 | xargs -0 file --mime-type 2>/dev/null | grep -E 'application/x-(mach-binary|executable|sharedlib|archive)' || true; } | cut -d: -f1 | while read -r f; do rm -f "$f"; done
 # Bin links into what was pruned above: a dangling link in the bundle fails App Store validation.
 find "$nm" -type l ! -exec test -e {} \; -delete
-# Links that still resolve (.bin entries, the stand-in for Node's require-builtin addon) are fine
-# inside a Mac bundle, but an .ipa handed to a Windows installer loses them, and without that
-# stand-in the engine never boots: ship copies, so the bundle survives any unzipper.
-find "$nm" -type l | while read -r link; do
-  target=$(readlink "$link")
-  case "$target" in /*) from="$target" ;; *) from="$(dirname "$link")/$target" ;; esac
-  rm "$link"
-  if [ -d "$from" ]; then cp -R "$from" "$link"; else cp "$from" "$link"; fi
-done
-echo "engine: $(find "$nm" -type l | wc -l | tr -d ' ') links left in node_modules"
 # Apache-2.0 notices a bundled package leaves out of its npm tarball ship beside it.
 for notice in "$src"/notices/*.NOTICE; do
   [ -e "$notice" ] || continue

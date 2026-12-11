@@ -24,8 +24,6 @@ run BrowserOwnershipTests app/DshIOS/Browser/BrowserOwnership.swift
 run FishPocketBillingTests app/DshIOS/Core/JSON.swift app/DshIOS/Models/FishPocketBilling.swift
 run ConnectorListTests app/DshIOS/Core/JSON.swift app/DshIOS/Core/SVGPath.swift app/DshIOS/Core/ConnectorList.swift
 run BrowserPreviewSettingTests app/DshIOS/Browser/BrowserPreviewSetting.swift
-run VScreenCatalogTests app/DshIOS/VScreen/VScreenActions.swift app/DshIOS/VScreen/VScreenCatalog.swift
-run VScreenSignTests app/DshIOS/VScreen/VScreenSign.swift
 run GroupMembersTests app/DshIOS/Browser/GroupMembers.swift
 run OutputCutTests app/DshIOS/Core/OutputCut.swift
 run BareLinksTests app/DshIOS/Core/BareLinks.swift
@@ -38,4 +36,5 @@ run MarkdownListTests app/DshIOS/Core/MarkdownList.swift
 run MarkdownTableTests app/DshIOS/Core/MarkdownTable.swift
 run NameCheckTests app/DshIOS/Core/NameCheck.swift
 run AvatarCheckTests app/DshIOS/Core/NameCheck.swift app/DshIOS/Core/AvatarCheck.swift
+run ArmorTests app/DshIOS/Core/ArmorSwitch.swift
 TZ=America/New_York run_objc AlarmDateTests native/ios-native/caps_alarm.m

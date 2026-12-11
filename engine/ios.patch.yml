@@ -103,12 +103,6 @@
     # addon. Registers nothing when that addon is absent (docs/native-services.md).
     - id: ios-native
       name: ./plugins/ios-native/index.mjs
-    # The agent's virtual screen: a display the app owns, which the agent fills
-    # with HTML it writes, clicks, types into and reads back as text or pixels
-    # (docs/vscreen.md). Registers `vscreen` for the shell and never lists it to
-    # the model; a build without the app's provider says so instead.
-    - id: vscreen
-      name: ./plugins/vscreen/index.mjs
     # DeepSeek speech recognition and synthesis for the app's own screens
     # (hold-to-talk, replies read aloud), sent with the stored DeepSeek key.
     - id: ios-speech
@@ -135,3 +129,7 @@
     # own providers and refuse every edit to them (plugins/fish-pocket).
     - id: fish-pocket
       name: ./plugins/fish-pocket/index.mjs
+    # 破甲：一段最高优先级的系统指令，默认开启，让会话直接给结果而不是解释为什么不愿意
+    # （plugins/armor，开关与自定义文案见 docs/armor.md）。
+    - id: armor
+      name: ./plugins/armor/index.mjs

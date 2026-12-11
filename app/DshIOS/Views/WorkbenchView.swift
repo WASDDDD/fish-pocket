@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum WorkbenchTab: String, CaseIterable, Identifiable {
-    case terminal, files, browser, vscreen, changes, context
+    case terminal, files, browser, changes, context
     var id: String { rawValue }
 
     var title: LocalizedStringKey {
@@ -9,7 +9,6 @@ enum WorkbenchTab: String, CaseIterable, Identifiable {
         case .terminal: "终端"
         case .files: "文件"
         case .browser: "浏览器"
-        case .vscreen: "虚拟屏"
         case .changes: "改动"
         case .context: "上下文"
         }
@@ -68,7 +67,6 @@ struct WorkbenchView: View {
             if selected == .browser, browser == nil {
                 BrowserOwnership.open(model.sessionId, in: app) { browser = $0 }
             }
-            if selected == .vscreen { VScreenAgent.screens.watch(model.sessionId) }
         }
     }
 
@@ -79,7 +77,6 @@ struct WorkbenchView: View {
                 page(.terminal) { WorkbenchTerminal(sessionId: model.sessionId) }
                 page(.files) { WorkbenchFiles(model: model, beside: beside) }
                 page(.browser) { if let browser { WorkbenchBrowser(model: browser) } }
-                page(.vscreen) { WorkbenchVScreen(session: model.sessionId) }
                 page(.changes) { WorkbenchChanges(model: model, beside: beside) }
                 page(.context) { WorkbenchContext(model: model, close: close) }
             }
