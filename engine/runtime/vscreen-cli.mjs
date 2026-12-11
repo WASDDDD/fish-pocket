@@ -1,7 +1,8 @@
-// `vscreen` in the shell: the conversation's virtual screen, an Android phone
-// running Agent-VScreen that this app is a client of (plugins/vscreen). Like
-// `browser`, the actions and their arguments come from the app's catalog, so this
-// file only parses a command line and hands it over.
+// `vscreen` in the shell: the conversation's virtual screen, a phone-sized screen
+// the app owns — pages and web apps on this phone, or the screen of another phone
+// running Agent-VScreen (plugins/vscreen). Like `browser`, the actions and their
+// arguments come from the app's catalog, so this file only parses a command line
+// and hands it over.
 import path from 'node:path';
 import { describe } from '../plugins/ios-native/binding.mjs';
 import { invokeDeviceTool } from '../plugins/ios-native/cli.mjs';

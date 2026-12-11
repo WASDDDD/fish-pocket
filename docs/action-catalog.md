@@ -11,7 +11,8 @@
 | `device reminders create --title '交水费'` | 在「提醒事项」App 里加一条 |
 | `browser --help`、`browser help upload` | 从已安装的浏览器目录读取动作和参数 |
 | `browser screenshot`、`browser pdf --path page.pdf` | 返回图片、保存工作区 PDF |
-| `vscreen --help`、`vscreen help act` | 从 App 读取虚拟屏的动作和参数 |
-| `vscreen launch 设置`、`vscreen look --out screen.jpg` | 在虚拟屏里打开一个应用、把画面存成图片 |
+| `vscreen --help`、`vscreen help tap` | 从 App 读取虚拟屏的动作和参数 |
+| `vscreen open --app 小红书`、`vscreen screenshot --out screen.jpg` | 在本机虚拟屏里打开一个网页版应用、把画面存成图片 |
+| `vscreen launch 设置` | 有安卓宿主时，在它的屏幕里打开一个原生应用 |
 
 引擎为每次命令临时解析当前调用者的原生定义，经 DSH 的 `tools.resolve` 和 `tools.execute` 执行，结束后释放。原生处理器负责系统授权、写入确认、取消反馈及活动记录。新增的设备定义由同一注册入口提供给 CLI，浏览器和虚拟屏的动作分别以 Swift 的 `BrowserCatalog`、`VScreenCatalog` 为准。

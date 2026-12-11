@@ -10,9 +10,8 @@ struct VScreenError: Error {
 ///
 /// The engine builds its `vscreen` command, and the tool behind it, from this (`describe`); the
 /// dispatcher refuses any operation this does not name; and the arguments are checked here too
-/// (`check`), against the same entries. The screen itself belongs to an Android host running
-/// Agent-VScreen, so the actions are that host's commands (`VScreenActions`), and this file is
-/// only the shape the rest of the app agrees on.
+/// (`check`), against the same entries. The actions themselves live in `VScreenActions`, in two
+/// halves: what the screen on this phone does, and what the optional Android host does.
 enum VScreenCatalog {
     struct Action {
         let name: String
@@ -30,15 +29,26 @@ enum VScreenCatalog {
         var values: [String]? = nil
     }
 
-    static var description: String { VScreenActions.description }
-    static var actions: [Action] { VScreenActions.actions }
-    static var params: [Param] { VScreenActions.params }
+    static var description: String { VScreenActions.webDescription + "\n\n" + VScreenActions.hostDescription }
+    static var actions: [Action] { VScreenActions.web + VScreenActions.host }
+    static var params: [Param] { merged(VScreenActions.webParams + VScreenActions.hostParams) }
+
+    /// One entry per name: a parameter both halves use is described once.
+    private static func merged(_ params: [Param]) -> [Param] {
+        var seen = Set<String>()
+        var out: [Param] = []
+        for param in params where !seen.contains(param.name) {
+            seen.insert(param.name)
+            out.append(param)
+        }
+        return out
+    }
 
     /// What the engine reads to build its command and tool, and what the dispatcher reads to
     /// decide that an operation exists.
     static let dictionary: [String: Any] = [
-        "description": VScreenActions.description,
-        "actions": VScreenActions.actions.map { action -> [String: Any] in
+        "description": VScreenActions.webDescription + "\n\n" + VScreenActions.hostDescription,
+        "actions": (VScreenActions.web + VScreenActions.host).map { action -> [String: Any] in
             [
                 "name": action.name,
                 "does": action.does,
@@ -47,7 +57,7 @@ enum VScreenCatalog {
                 "image": action.image,
             ]
         },
-        "params": VScreenActions.params.map { param -> [String: Any] in
+        "params": merged(VScreenActions.webParams + VScreenActions.hostParams).map { param -> [String: Any] in
             ["name": param.name, "schema": schema(param)]
         },
     ]
@@ -55,7 +65,7 @@ enum VScreenCatalog {
     /// Refuse a call before it reaches the host: the operation has to be one of ours, the
     /// arguments have to be ones it takes, and each has to be the right kind of thing.
     static func check(_ op: String, _ args: [String: Any]) throws {
-        let actions = VScreenActions.actions
+        let actions = VScreenActions.web + VScreenActions.host
         guard let action = actions.first(where: { $0.name == op }) else {
             throw VScreenError("vscreen has no action '\(op)'. Actions: \(actions.map(\.name).joined(separator: ", "))")
         }
@@ -75,15 +85,35 @@ enum VScreenCatalog {
                 throw VScreenError("vscreen \(op) needs `\(need)`")
             }
         }
+        // Two actions have a choice of arguments rather than one required one, so the choice is
+        // checked here: `launch` needs an app, but `open` will take an address or a name.
+        if op == "open" {
+            let url = (args["url"] as? String)?.trimmingCharacters(in: .whitespaces) ?? ""
+            let app = (args["app"] as? String)?.trimmingCharacters(in: .whitespaces) ?? ""
+            if url.isEmpty, app.isEmpty { throw VScreenError("vscreen open needs `url` or `app`") }
+        }
+        if op == "tap" {
+            let number = supplied(args, "index")
+            if !number, !(supplied(args, "x") && supplied(args, "y")) {
+                throw VScreenError("vscreen tap needs `index`, or both `x` and `y`")
+            }
+        }
         if op == "collect", let pages = (args["pages"] as? NSNumber)?.intValue, pages > 50 {
             throw VScreenError("vscreen collect turns at most 50 pages at a time")
         }
+        let params = merged(VScreenActions.webParams + VScreenActions.hostParams)
         for (key, value) in args where key != "session" && key != "action" {
-            guard let param = VScreenActions.params.first(where: { $0.name == key }) else { continue }
+            guard let param = params.first(where: { $0.name == key }) else { continue }
             if let problem = mismatch(value, param) {
                 throw VScreenError("vscreen \(op): `\(key)` \(problem)")
             }
         }
+    }
+
+    private static func supplied(_ args: [String: Any], _ key: String) -> Bool {
+        guard let value = args[key] else { return false }
+        if value is NSNull { return false }
+        return (value as? NSNumber) != nil || (value as? String) != nil
     }
 
     private static func schema(_ param: Param) -> [String: Any] {

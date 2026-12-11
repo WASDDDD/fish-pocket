@@ -1,12 +1,15 @@
 // The agent's own display surface, as the `vscreen` command (run through `bash`)
 // and the tool behind it.
 //
-// A virtual screen is a WKWebView the app owns and the agent fills: it writes
-// the HTML, clicks by coordinate, types, and reads the screen back as text and
-// as pixels. It is deliberately not the browser — no page the user signed in to
-// is reachable from it, and its storage goes away with the screen — so it is
-// the place to build a form, a chart or a small interface of your own and then
-// look at what you built.
+// A virtual screen is a phone-sized web view the app owns: the agent opens a
+// page or a web app on it, reads every element with a number, taps, types,
+// scrolls, and takes a picture of what it sees — and the user can watch and
+// touch the same screen in the workbench. It is not the workbench's browser,
+// and it never moves what the user is looking at.
+//
+// Its actions are listed by the app (`VScreenCatalog.swift` on the far side of
+// the addon), and that list also carries the optional Android-host actions for
+// a screen on another phone.
 //
 // Like `browser`, the operations are listed by the app (`VScreenCatalog.swift`
 // on the other side of the addon), so this tool only shapes that list into a
@@ -29,9 +32,9 @@ function cut(value, limit, what) {
 }
 
 const NO_CATALOG = {
-  description: 'Use a virtual screen of this conversation: a display the app renders, which you fill with '
-    + 'HTML you write, click, type into and read back as text or as a picture. '
-    + 'Its actions are listed by the app, and this build of the app lists none.',
+  description: 'Use the virtual screen of this conversation: a phone-sized screen inside the app, where you '
+    + 'open pages and web apps, read what is on them, tap, type and take a picture — the user can watch and '
+    + 'take over the same screen. Its actions are listed by the app, and this build of the app lists none.',
   actions: [],
   params: [],
 };
@@ -83,28 +86,43 @@ async function assertSeesImages(ctx, exec) {
   const info = await llm.resolveModelInfo(provider, model, exec.signal);
   if (!info.inputModalities?.includes('image')) {
     throw new Error(`vscreen: model "${model}" cannot look at images, so no picture was taken. `
-      + 'Use `inspect` for the text, or `eval` to measure layout and styles.');
+      + 'Use `read` for the text and the element numbers instead.');
   }
 }
 
 function renderScreen(value) {
   if (value?.image?.attachmentId !== undefined) {
-    const where = typeof value.app === 'string' && value.app ? ` of ${value.app}` : '';
-    const said = typeof value.text === 'string' && value.text ? value.text : 'what the screen shows now';
+    const where = typeof value.title === 'string' && value.title
+      ? value.title
+      : typeof value.app === 'string' && value.app ? value.app : typeof value.url === 'string' ? value.url : '';
+    const said = typeof value.text === 'string' && value.text ? ` — ${value.text}` : '';
     return [
       {
         type: 'text',
-        text: `The virtual screen${where}, ${value.image.width}x${value.image.height} px: ${said}`,
+        text: `The virtual screen${where ? ` (${where})` : ''}, ${value.image.width}x${value.image.height} px${said}`,
       },
       { type: 'image', attachment: value.image },
     ];
   }
-  // A run answers with the host's own sentence, where it stopped (`code`/`next`), and the
-  // elements it saw. Nothing here is drawn by this app, so there is no page title or viewport.
-  const head = typeof value?.app === 'string' && value.app ? value.app : 'the virtual screen';
+
+  // The screen on this phone answers like a page: a title and address, the text
+  // and the elements with their numbers. The other phone answers like a run:
+  // its own sentence, where it stopped (`code`/`next`), and what it saw.
+  const lines = [];
+  const title = typeof value?.title === 'string' ? value.title : '';
+  const address = typeof value?.url === 'string' ? value.url : '';
+  const app = typeof value?.app === 'string' ? value.app : '';
   const size = value?.size ? `${value.size.width}x${value.size.height} px` : '';
-  const lines = [[head, size].filter(Boolean).join(' · ')];
-  if (typeof value?.text === 'string' && value.text) lines.push(value.text);
+  const head = [title || app || 'the virtual screen', address].filter(Boolean).join(' · ');
+  lines.push([head, size].filter(Boolean).join(' · '));
+  if (value?.loading === true) lines.push('(still loading)');
+  if (typeof value?.action === 'string' && value.action) lines.push(`did: ${value.action}`);
+  if (typeof value?.text === 'string' && value.text) lines.push(cut(value.text, RESULT_LIMIT, 'the text'));
+  for (const part of ['header', 'content', 'footer']) {
+    if (typeof value?.[part] === 'string' && value[part].trim()) {
+      lines.push('', `[${part}]`, cut(value[part], RESULT_LIMIT, part));
+    }
+  }
   if (value?.ok === false) lines.push(`stopped: ${value.code ?? 'unknown'}; next: ${value.next ?? 'look'}`);
   if (Array.isArray(value?.notes) && value.notes.length) lines.push(...value.notes.map((note) => '- ' + note));
   if (Array.isArray(value?.elements) && value.elements.length) {
