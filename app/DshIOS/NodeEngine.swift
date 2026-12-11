@@ -111,6 +111,8 @@ final class NodeEngine: ObservableObject {
         MusicCatalogProvider.install()
         // 浏览器能力驱动的是工作台里那个 WKWebView，也在 Swift 侧。
         BrowserAgent.install()
+        // `vscreen`：智能体的虚拟屏（工作台 → 虚拟屏 看的那一块），也是 Swift 侧的 WKWebView。
+        VScreenAgent.install()
         // 通话里的 `end-call`：挂断的是 Swift 侧的 VoiceCall。
         CallHangUpProvider.install()
         // `desk-pet`：桌宠在 Swift 侧（DeskPetLibrary），检查皮肤也要用画它的那个渲染页。

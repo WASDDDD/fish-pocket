@@ -1,4 +1,5 @@
-# Compile the app for the iOS simulator on every PR into main or release, without signing or running it.
+# Compile the app for the iOS device on every PR into main or release without signing it, and keep
+# the unsigned .ipa that build makes as an artifact, since a Mac without Xcode cannot make one.
 # Pushes to release are not built here: they only carry commits already checked on main or in a PR.
 # The same steps as scripts/run-sim.sh up to `xcodebuild build`: fetch nodejs-mobile,
 # Python and FFmpeg, build libgit2, assemble the engine tree, generate the project, compile.
@@ -111,12 +112,34 @@ jobs:
           command -v xcodegen >/dev/null || brew install xcodegen
           cd app && xcodegen generate --quiet
 
-      # The vendored xcframeworks are arm64 only; a generic destination would add x86_64.
-      - name: Compile (iOS simulator)
+      # A device build, unsigned: the .ipa this leaves is for re-signing on a Mac or with
+      # Sideloadly / AltStore, not for running as-is.
+      - name: Compile (iOS device)
         working-directory: app
         run: |
           xcodebuild -project DshIOS.xcodeproj -scheme DshIOS \
-            -destination 'generic/platform=iOS Simulator' \
+            -destination 'generic/platform=iOS' \
             -derivedDataPath build/DerivedData -skipPackagePluginValidation \
-            ARCHS=arm64 CODE_SIGNING_ALLOWED=NO \
+            ARCHS=arm64 CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             build -quiet
+
+      # The .app is what the build makes; an .ipa is what a phone can be given. Unsigned on
+      # purpose: signing here would need a certificate this repository does not have.
+      - name: Package the .ipa
+        working-directory: app
+        run: |
+          set -euo pipefail
+          APP="build/DerivedData/Build/Products/Debug-iphoneos/DshIOS.app"
+          test -x "$APP/DshIOS" || { echo "no app at $APP"; ls build/DerivedData/Build/Products; exit 1; }
+          rm -rf "$RUNNER_TEMP/Payload" && mkdir -p "$RUNNER_TEMP/Payload"
+          cp -R "$APP" "$RUNNER_TEMP/Payload/"
+          cd "$RUNNER_TEMP" && zip -qry DshIOS-unsigned.ipa Payload
+          ls -l DshIOS-unsigned.ipa
+
+      - name: Upload the .ipa
+        uses: actions/upload-artifact@v4
+        with:
+          name: DshIOS-unsigned-${{ github.sha }}
+          path: ${{ runner.temp }}/DshIOS-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 14
