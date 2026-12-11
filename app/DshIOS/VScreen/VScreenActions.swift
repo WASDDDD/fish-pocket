@@ -85,15 +85,17 @@ enum VScreenActions {
         VScreenCatalog.Param(name: "stop", type: "string",
                              description: "Keep watching after the steps until this appears: `text:到货`, `app:com.x`, "
                                + "`idle:5s`. The answer comes back when it happens or the wait times out."),
-        VScreenCatalog.Param(name: "watch", type: "string", values: ["notify", "wake"],
-                             description: "What the host does when `stop` sees it: `notify` the user, or `wake` you."),
+        VScreenCatalog.Param(name: "watch", type: "string",
+                             description: "What the host does when `stop` sees it: `notify` the user, or `wake` you.",
+                             values: ["notify", "wake"]),
         VScreenCatalog.Param(name: "region", type: "string",
                              description: "Zoom the picture into one area: `x,y,width,height` in screen pixels."),
         VScreenCatalog.Param(name: "pages", type: "integer",
                              description: "How many pages `collect` should turn, 1 to 50."),
-        VScreenCatalog.Param(name: "direction", type: "string", values: ["in", "out", "park", "unpark"],
+        VScreenCatalog.Param(name: "direction", type: "string",
                              description: "Which way to move the app: onto the user's screen (`out`), onto the virtual "
-                               + "screen (`in`), or set aside and back (`park`, `unpark`)."),
+                               + "screen (`in`), or set aside and back (`park`, `unpark`).",
+                             values: ["in", "out", "park", "unpark"]),
         VScreenCatalog.Param(name: "text", type: "string",
                              description: "What to ask the user to point at."),
     ]
