@@ -166,7 +166,8 @@ async function foreground() {
 
 let streams = 0;
 
-const BOUNDARY = 'vscreenframe';
+// ffmpeg's mpjpeg muxer writes parts delimited by `--ffmpeg`; the header has to say the same.
+const BOUNDARY = 'ffmpeg';
 
 function stream(request, response, { fps, width }) {
   const headers = {
