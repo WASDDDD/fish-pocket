@@ -113,11 +113,13 @@ enum VScreenActions {
             return args["reuse"] as? Bool == true ? "launch \(app) --keep" : "launch \(app)"
         case "act":
             var line = "act \(quoted(text(args["steps"])))"
-            if let stop = text(args["stop"]), !stop.isEmpty { line += " --stop \(quoted(stop))" }
+            let stop = text(args["stop"])
+            if !stop.isEmpty { line += " --stop \(quoted(stop))" }
             if let watch = args["watch"] as? String, !watch.isEmpty { line += " --keep \(watch)" }
             return line
         case "look":
-            guard let region = text(args["region"]), !region.isEmpty else { return "look" }
+            let region = text(args["region"])
+            guard !region.isEmpty else { return "look" }
             return "look --region \(quoted(region))"
         case "collect":
             guard let pages = (args["pages"] as? NSNumber)?.intValue, pages > 0 else { return "collect" }

@@ -72,7 +72,7 @@ struct VScreenHostEditor: View {
                     if let report {
                         Label(report, systemImage: reachable ? "checkmark.circle" : "exclamationmark.triangle")
                             .font(.footnote)
-                            .foregroundStyle(reachable ? .secondary : .red)
+                            .foregroundStyle(reachable ? Color.secondary : Color.red)
                     }
                 }
             }
