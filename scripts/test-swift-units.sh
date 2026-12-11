@@ -36,4 +36,5 @@ run MarkdownListTests app/DshIOS/Core/MarkdownList.swift
 run MarkdownTableTests app/DshIOS/Core/MarkdownTable.swift
 run NameCheckTests app/DshIOS/Core/NameCheck.swift
 run AvatarCheckTests app/DshIOS/Core/NameCheck.swift app/DshIOS/Core/AvatarCheck.swift
+run ArmorTests app/DshIOS/Core/ArmorSwitch.swift
 TZ=America/New_York run_objc AlarmDateTests native/ios-native/caps_alarm.m
