@@ -1,7 +1,7 @@
 import Foundation
 
 /// What a run said about the screen it left behind.
-struct VScreenScreen {
+struct VScreenHostScreen {
     var app: String?
     var activity: String?
     var width: Int?
@@ -19,7 +19,7 @@ struct VScreenAnswer {
     var next: String?
     var text: String
     var notes: [String]
-    var screen: VScreenScreen?
+    var screen: VScreenHostScreen?
 }
 
 /// The host's HTTP API, version 2: `POST /v2/run`, `GET /v2/shot/<name>`, `GET /v2/ping`,
@@ -130,9 +130,9 @@ enum VScreenLink {
         (value["notes"] as? [[String: Any]] ?? []).compactMap { $0["text"] as? String }
     }
 
-    private static func screen(of value: Any?) -> VScreenScreen? {
+    private static func screen(of value: Any?) -> VScreenHostScreen? {
         guard let value = value as? [String: Any] else { return nil }
-        return VScreenScreen(
+        return VScreenHostScreen(
             app: value["app"] as? String,
             activity: value["activity"] as? String,
             width: (value["width"] as? NSNumber)?.intValue,
