@@ -216,7 +216,7 @@ final class VScreenPage: NSObject {
         // holding the conversation.
         let once = VScreenOnce()
         return try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Any?, Error>) in
-            webView.callAsyncJavaScript(body, arguments: arguments, in: nil, contentWorld: Self.world) { result in
+            webView.callAsyncJavaScript(body, arguments: arguments, in: nil, in: Self.world) { result in
                 Task { @MainActor in
                     guard once.claim() else { return }
                     switch result {
