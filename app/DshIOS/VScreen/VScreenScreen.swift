@@ -78,7 +78,7 @@ final class VScreenScreen: NSObject {
 
     func open(_ address: String, app: String?) async throws -> [String: Any] {
         let target = try Self.address(address, app: app)
-        try await serialized {
+        return try await serialized {
             self.attach()
             self.failure = nil
             self.webView.load(URLRequest(url: target))
@@ -88,7 +88,7 @@ final class VScreenScreen: NSObject {
     }
 
     func read() async throws -> [String: Any] {
-        try await serialized { try await self.readOnce() }
+        return try await serialized { try await self.readOnce() }
     }
 
     private func readOnce() async throws -> [String: Any] {
@@ -114,7 +114,7 @@ final class VScreenScreen: NSObject {
     }
 
     func tap(index: Int?, x: Int?, y: Int?) async throws -> [String: Any] {
-        try await serialized {
+        return try await serialized {
             self.attach()
             let body: String
             var arguments: [String: Any] = [:]
@@ -137,7 +137,7 @@ final class VScreenScreen: NSObject {
     }
 
     func type(text: String, index: Int?) async throws -> [String: Any] {
-        try await serialized {
+        return try await serialized {
             self.attach()
             let body: String
             var arguments: [String: Any] = ["text": text]
@@ -157,7 +157,7 @@ final class VScreenScreen: NSObject {
     }
 
     func scroll(way: String, pages: Double) async throws -> [String: Any] {
-        try await serialized {
+        return try await serialized {
             self.attach()
             let down = way != "up"
             let message = try await self.act(
@@ -171,7 +171,7 @@ final class VScreenScreen: NSObject {
     }
 
     func key(_ name: String) async throws -> [String: Any] {
-        try await serialized {
+        return try await serialized {
             self.attach()
             if name == "back" {
                 if self.webView.canGoBack { self.webView.goBack() }
@@ -187,7 +187,7 @@ final class VScreenScreen: NSObject {
     }
 
     func back() async throws -> [String: Any] {
-        try await serialized {
+        return try await serialized {
             self.attach()
             guard self.webView.canGoBack else { throw VScreenError("There is no earlier page on the virtual screen.") }
             self.webView.goBack()
@@ -197,7 +197,7 @@ final class VScreenScreen: NSObject {
     }
 
     func home() async throws -> [String: Any] {
-        try await serialized {
+        return try await serialized {
             self.attach()
             self.webView.load(URLRequest(url: URL(string: Self.home)!))
             await self.settle()
@@ -206,7 +206,7 @@ final class VScreenScreen: NSObject {
     }
 
     func screenshot() async throws -> [String: Any] {
-        try await serialized {
+        return try await serialized {
             self.attach()
             let image = try await self.snapshot()
             guard let data = image.jpegData(compressionQuality: 0.8) else {
