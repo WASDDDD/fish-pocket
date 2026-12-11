@@ -31,7 +31,8 @@ final class VScreenPage: NSObject {
     /// The world the helper and the agent's scripts share, apart from the page's own: a document
     /// cannot see `__vscreen`, and cannot shadow it either.
     static let world = WKContentWorld.world(name: "dsh-vscreen")
-    static let defaultSize = CGSize(width: 393, height: 852)
+    // `nonisolated` so it can be a default argument: a default is evaluated outside the actor.
+    nonisolated static let defaultSize = CGSize(width: 393, height: 852)
 
     init(size: CGSize = defaultSize) {
         let target = size.width > 0 && size.height > 0 ? size : Self.defaultSize
