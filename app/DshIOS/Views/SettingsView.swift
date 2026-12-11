@@ -134,6 +134,14 @@ private struct SettingsList: View {
                 }
             }
 
+            // 破甲: one system-prompt section that outranks the app's other rules, on by default
+            // (engine/plugins/armor, docs/armor.md).
+            Section {
+                NavigationLink { ArmorPage() } label: {
+                    row("破甲", "bolt.shield", Armor.on ? String(localized: "已开启") : String(localized: "已关闭"))
+                }
+            }
+
             // Bots, minor mode and the help lines (`Wellbeing`), and what the user can do about their
             // personal information, in the mainland edition.
             if Wellbeing.applies || PrivacyConsent.applies {
