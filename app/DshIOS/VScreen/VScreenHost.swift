@@ -1,153 +1,106 @@
 import Foundation
-import SwiftUI
+import Observation
+import Security
 
-/// Where the virtual screen's device lives, and how to reach it.
+/// Where the screen actually is: an Android phone running Agent-VScreen, which owns the hidden
+/// display, the apps on it, and the taps into it.
 ///
-/// The screen is not rendered here — it is rendered on the host (`host/vscreen/`), which is an
-/// Android with no phone in front of it: redroid on a Linux box, or a spare phone on a charger.
-/// This app sends it taps and shows its picture; nothing about it occupies the iPhone's own
-/// display, which is the whole point of calling it virtual.
+/// This app is only the client. Everything the screen can do travels over that host's HTTP API —
+/// `POST /v2/run` for commands, `GET /v2/shot/<name>` for pictures — so the address and the token
+/// are the whole configuration.
 struct VScreenHost: Codable, Equatable {
-    /// `http://192.168.1.20:8787`, or an https address behind a proxy.
-    var url: String
-    /// The shared secret the host was started with (`VS_HOST_TOKEN`); empty means "no auth".
-    var token: String
+    var url: String = ""
+    var token: String = ""
 
-    static let none = VScreenHost(url: "", token: "")
+    static let none = VScreenHost()
 
-    var address: URL? {
-        let trimmed = url.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty, let parsed = URL(string: trimmed), parsed.host != nil else { return nil }
-        guard let scheme = parsed.scheme?.lowercased(), scheme == "http" || scheme == "https" else { return nil }
+    /// The address with a scheme and no trailing slash, or nil when it is not one.
+    var base: URL? {
+        var text = url.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return nil }
+        if !text.contains("://") { text = "http://" + text }
+        while text.hasSuffix("/") { text.removeLast() }
+        guard let parsed = URL(string: text), let scheme = parsed.scheme?.lowercased(),
+              scheme == "http" || scheme == "https", let host = parsed.host, !host.isEmpty
+        else { return nil }
         return parsed
     }
 
-    var configured: Bool { address != nil }
+    var configured: Bool { base != nil }
 
-    /// The address as the bar shows it: without a trailing slash, so paths append cleanly.
-    var base: String {
-        var text = url.trimmingCharacters(in: .whitespacesAndNewlines)
-        while text.hasSuffix("/") { text.removeLast() }
-        return text
+    /// What the settings page shows back: `192.168.1.20:18765`, without the scheme.
+    var shown: String {
+        guard let base, let host = base.host else { return url }
+        let port = base.port.map { ":\($0)" } ?? ""
+        return host + port
+    }
+
+    /// Requests to the loopback and to Tailscale's own range are already encrypted and
+    /// authenticated by the transport, so those use the token alone; anything else has to sign.
+    var needsSignature: Bool {
+        guard let host = base?.host else { return true }
+        if host == "localhost" || host == "127.0.0.1" || host == "::1" { return false }
+        return !host.hasPrefix("100.")
     }
 }
 
-/// The one host this app talks to, remembered across launches.
-///
-/// Kept in the app's defaults rather than the keychain: the token protects a throwaway Android,
-/// not anything of the user's, and `BrowserPreviewSetting` sets the same precedent.
+/// The settings of this app: one host, one token, kept where a token belongs.
 @MainActor
 @Observable
 final class VScreenSettings {
     static let shared = VScreenSettings()
-    private static let key = "dsh.vscreen.host"
+
+    private static let address = "dsh.vscreen.host"
 
     var host: VScreenHost {
         didSet { save() }
     }
 
     private init() {
-        host = Self.load()
-    }
-
-    private static func load() -> VScreenHost {
-        guard let data = UserDefaults.standard.data(forKey: key),
-              let host = try? JSONDecoder().decode(VScreenHost.self, from: data) else { return .none }
-        return host
+        host = VScreenHost(url: UserDefaults.standard.string(forKey: Self.address) ?? "",
+                           token: VScreenKeychain.token ?? "")
     }
 
     private func save() {
-        guard let data = try? JSONEncoder().encode(host) else { return }
-        UserDefaults.standard.set(data, forKey: Self.key)
+        UserDefaults.standard.set(host.url, forKey: Self.address)
+        VScreenKeychain.token = host.token
     }
 }
 
-/// The HTTP side of the virtual screen: three endpoints, JSON in and out.
-///
-/// Deliberately dumb — the host does the work (`adb`), this only carries the request. Errors come
-/// back as the host's own sentence, because "the device is not attached" is more useful to the
-/// model than a status code.
-enum VScreenLink {
-    static let timeout: TimeInterval = 20
+/// The token in the keychain, under this app's own service: not in UserDefaults, not in a log,
+/// not in a backup of the preferences file.
+enum VScreenKeychain {
+    private static let service = "dsh.vscreen"
+    private static let account = "token"
 
-    static func health(_ host: VScreenHost) async throws -> [String: Any] {
-        guard let address = host.address else {
-            throw VScreenError("the virtual screen has no host yet. Ask the user to set one under 虚拟屏 → 齿轮.")
+    static var token: String? {
+        get {
+            let query: [String: Any] = [
+                kSecClass as String: kSecClassGenericPassword,
+                kSecAttrService as String: service,
+                kSecAttrAccount as String: account,
+                kSecReturnData as String: true,
+                kSecMatchLimit as String: kSecMatchLimitOne,
+            ]
+            var item: CFTypeRef?
+            guard SecItemCopyMatching(query as CFDictionary, &item) == errSecSuccess,
+                  let data = item as? Data, let text = String(data: data, encoding: .utf8)
+            else { return nil }
+            return text
         }
-        // /health is the one endpoint that does not need the token, so "测试连接" can say whether
-        // the address is right before the token is.
-        return try await get(address, "/health", token: "")
-    }
-
-    static func op(_ host: VScreenHost, _ name: String, _ args: [String: Any]) async throws -> [String: Any] {
-        guard let address = host.address else {
-            throw VScreenError("the virtual screen has no host yet. Ask the user to set one under 虚拟屏 → 齿轮.")
+        set {
+            let query: [String: Any] = [
+                kSecClass as String: kSecClassGenericPassword,
+                kSecAttrService as String: service,
+                kSecAttrAccount as String: account,
+            ]
+            SecItemDelete(query as CFDictionary)
+            let text = newValue?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            guard !text.isEmpty, let data = text.data(using: .utf8) else { return }
+            var item = query
+            item[kSecValueData as String] = data
+            item[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
+            SecItemAdd(item as CFDictionary, nil)
         }
-        var body = args
-        body["op"] = name
-        var request = URLRequest(url: url(address, "/op"))
-        request.httpMethod = "POST"
-        request.timeoutInterval = timeout
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        if !host.token.isEmpty { request.setValue(host.token, forHTTPHeaderField: "X-VScreen-Token") }
-        request.httpBody = try JSONSerialization.data(withJSONObject: body)
-        return try await send(request)
-    }
-
-    /// One picture of the device, in the shape the engine's attachment store wants.
-    static func capture(_ host: VScreenHost) async throws -> [String: Any] {
-        guard let address = host.address else {
-            throw VScreenError("the virtual screen has no host yet. Ask the user to set one under 虚拟屏 → 齿轮.")
-        }
-        var request = URLRequest(url: url(address, "/screenshot"))
-        request.timeoutInterval = timeout
-        if !host.token.isEmpty { request.setValue(host.token, forHTTPHeaderField: "X-VScreen-Token") }
-        let answer = try await send(request)
-        guard let image = answer["image"] as? [String: Any], image["data"] is String else {
-            throw VScreenError("the host answered without a picture")
-        }
-        return ["image": image]
-    }
-
-    /// The MJPEG the device is streaming, for the view to put in an `<img>`.
-    static func stream(_ host: VScreenHost, fps: Int = 8, width: Int = 540) -> URL? {
-        guard let address = host.address else { return nil }
-        var parts = URLComponents(url: url(address, "/stream"), resolvingAgainstBaseURL: false)
-        parts?.queryItems = [
-            URLQueryItem(name: "fps", value: String(fps)),
-            URLQueryItem(name: "width", value: String(width)),
-            URLQueryItem(name: "token", value: host.token),
-        ]
-        return parts?.url
-    }
-
-    private static func url(_ address: URL, _ path: String) -> URL {
-        var base = address.absoluteString
-        while base.hasSuffix("/") { base.removeLast() }
-        return URL(string: base + path) ?? address
-    }
-
-    private static func get(_ address: URL, _ path: String, token: String) async throws -> [String: Any] {
-        var request = URLRequest(url: url(address, path))
-        request.timeoutInterval = timeout
-        if !token.isEmpty { request.setValue(token, forHTTPHeaderField: "X-VScreen-Token") }
-        return try await send(request)
-    }
-
-    private static func send(_ request: URLRequest) async throws -> [String: Any] {
-        let data: Data
-        let response: URLResponse
-        do {
-            (data, response) = try await URLSession.shared.data(for: request)
-        } catch {
-            throw VScreenError("could not reach the virtual screen's host: \(error.localizedDescription)")
-        }
-        let value = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] ?? [:]
-        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
-        if status >= 400 || value["ok"] as? Bool == false {
-            let message = value["error"] as? String ?? "the host answered \(status)"
-            throw VScreenError(message)
-        }
-        return value
     }
 }

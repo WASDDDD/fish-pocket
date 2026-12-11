@@ -89,29 +89,34 @@ async function assertSeesImages(ctx, exec) {
 
 function renderScreen(value) {
   if (value?.image?.attachmentId !== undefined) {
-    const what = value.fullPage ? 'the whole page, top to bottom' : 'the visible part of the screen';
-    const screen = typeof value.screen === 'string' && value.screen ? ` of virtual screen ${value.screen}` : ' of the virtual screen';
+    const where = typeof value.app === 'string' && value.app ? ` of ${value.app}` : '';
+    const said = typeof value.text === 'string' && value.text ? value.text : 'what the screen shows now';
     return [
       {
         type: 'text',
-        text: `Screenshot${screen}: ${what}, ${value.image.width}x${value.image.height} px.`,
+        text: `The virtual screen${where}, ${value.image.width}x${value.image.height} px: ${said}`,
       },
       { type: 'image', attachment: value.image },
     ];
   }
-  // `read` answers with `text`; the screen's own title and size are added by the
-  // app, and a screen nobody has drawn on yet says so instead of printing
-  // nothing at all.
-  const body = typeof value?.text === 'string' ? value.text : value?.content;
-  if (typeof body === 'string') {
-    const head = typeof value?.screen === 'string' && value.screen
-      ? `Virtual screen${value.title ? ' — ' + value.title : ''}`
-      : '';
-    const size = value.size ? `${value.size.width}x${value.size.height} CSS px at ${value.size.dpr}x` : '';
-    const empty = value.empty ? 'The screen is empty: use `show` to put HTML on it.' : '';
-    return [{ type: 'text', text: [head, size, cut(body, RESULT_LIMIT, 'screen'), empty].filter(Boolean).join('\n') }];
+  // A run answers with the host's own sentence, where it stopped (`code`/`next`), and the
+  // elements it saw. Nothing here is drawn by this app, so there is no page title or viewport.
+  const head = typeof value?.app === 'string' && value.app ? value.app : 'the virtual screen';
+  const size = value?.size ? `${value.size.width}x${value.size.height} px` : '';
+  const lines = [[head, size].filter(Boolean).join(' · ')];
+  if (typeof value?.text === 'string' && value.text) lines.push(value.text);
+  if (value?.ok === false) lines.push(`stopped: ${value.code ?? 'unknown'}; next: ${value.next ?? 'look'}`);
+  if (Array.isArray(value?.notes) && value.notes.length) lines.push(...value.notes.map((note) => '- ' + note));
+  if (Array.isArray(value?.elements) && value.elements.length) {
+    lines.push(`${value.elements.length} element(s):`);
+    for (const node of value.elements) {
+      const where = node.x === undefined ? '' : ` @ ${node.x},${node.y}`;
+      const label = node.text || node.desc || '';
+      lines.push(`- #${node.n}${label ? ' ' + label : ''}${where}${node.clickable ? ' (tappable)' : ''}`);
+    }
   }
-  return [{ type: 'text', text: cut(JSON.stringify(value ?? null, null, 2), RESULT_LIMIT, 'result') }];
+  const text = lines.filter(Boolean).join('\n');
+  return [{ type: 'text', text: text || JSON.stringify(value ?? null) }];
 }
 
 /**

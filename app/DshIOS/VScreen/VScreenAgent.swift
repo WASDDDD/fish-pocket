@@ -3,9 +3,10 @@ import SwiftUI
 /// The virtual screen's provider: what `vscreen` in the shell reaches, by way of
 /// `DshVScreenBridge.h`.
 ///
-/// The screens belong here rather than to a view, for the same reason the browser's pages belong
-/// to its model: the agent has to be able to draw on a screen the user has not opened yet, and a
-/// screen has to keep its content while the user is somewhere else in the app.
+/// Nothing on this phone is drawn here. The screen belongs to an Android host running
+/// Agent-VScreen, so this type is one translation: an action and its arguments become that host's
+/// command line (`VScreenActions.command`), the run comes back with a picture and the elements it
+/// saw, and the picture is handed to the attachment store on the way out.
 @objc(DshVScreenAgent)
 final class VScreenAgent: NSObject {
     @objc static let shared = VScreenAgent()
@@ -15,128 +16,74 @@ final class VScreenAgent: NSObject {
     /// engine starts looking for capabilities.
     @objc static func install() { DshVScreenSetProvider(shared) }
 
-    /// The screens of this app, by conversation; the workbench shows the one its conversation
-    /// owns.
+    /// Which conversation's screen the workbench is watching.
     @MainActor static let screens = VScreenStore()
 
     @MainActor
-    private static func perform(_ op: String, _ args: [String: Any]) async throws -> [String: Any] {
+    static func perform(_ op: String, _ args: [String: Any]) async throws -> [String: Any] {
         let session = args["session"] as? String ?? ""
         guard !session.isEmpty else {
-            throw VScreenError("vscreen needs 'session': which conversation's screen to draw on")
+            throw VScreenError("vscreen needs 'session': which conversation's screen to use")
         }
         try VScreenCatalog.check(op, args)
-        // A device's screen is drawn somewhere else, so no page here: routing first also keeps the
-        // canvas store from growing an empty WKWebView for a conversation that only ever tapped.
-        if VScreenDeviceCatalog.has(op) {
-            return try await performDevice(op, args)
+        let host = VScreenSettings.shared.host
+        guard host.configured else {
+            throw VScreenError("the virtual screen has no host yet: an Android phone running Agent-VScreen. "
+                               + "Open Workbench → 虚拟屏 → the gear, and give it the host's address.")
         }
-        let page = screens.page(for: session)
-        switch op {
-        case "show":
-            var size: CGSize?
-            if let width = whole(args["width"]), let height = whole(args["height"]), width > 0, height > 0 {
-                size = CGSize(width: Double(width), height: Double(height))
-            }
-            return try await page.show(html: args["html"] as? String ?? "",
-                                       size: size,
-                                       background: args["background"] as? String ?? "#FFFFFF")
-        case "read":
-            return try await page.read(selector: args["selector"] as? String)
-        case "inspect":
-            return try await page.inspect(selector: args["selector"] as? String ?? "",
-                                          styles: args["styles"] as? [String] ?? [])
-        case "click":
-            return try await page.click(x: whole(args["x"]),
-                                        y: whole(args["y"]),
-                                        selector: args["selector"] as? String)
-        case "type":
-            return try await page.type(text: args["text"] as? String ?? "",
-                                       selector: args["selector"] as? String,
-                                       enter: args["enter"] as? Bool ?? false,
-                                       replace: args["replace"] as? Bool ?? false)
-        case "eval":
-            return try await page.eval(script: args["script"] as? String ?? "",
-                                       argument: args["argument"])
-        case "screenshot":
-            return try await page.screenshot(fullPage: args["fullPage"] as? Bool ?? false)
-        case "clear":
-            return try await page.clear()
-        default:
-            // The catalog is what the dispatcher reads, so this is only reached by a build that
-            // grew an action here and forgot the page.
-            throw VScreenError("vscreen has no implementation for '\(op)' in this build")
-        }
+        let command = VScreenActions.command(op, args)
+        let answer = try await VScreenLink.run(host, command, session)
+        return await reported(answer, host: host)
     }
 
-    /// The half of the screen that is a real Android elsewhere: an HTTP call to the host, which
-    /// turns it into `adb`. Everything the device answers is passed back as it came, so the model
-    /// sees the host's own words when something is wrong.
+    /// The workbench page's own refresh: the same call the model makes, minus the session check.
     @MainActor
-    private static func performDevice(_ op: String, _ args: [String: Any]) async throws -> [String: Any] {
-        let stored = VScreenSettings.shared.host
-
-        if op == "connect" {
-            let candidate = VScreenHost(url: args["url"] as? String ?? stored.url,
-                                        token: args["token"] as? String ?? stored.token)
-            guard candidate.configured else {
-                throw VScreenError("vscreen connect needs a host: vscreen connect --url http://192.168.1.20:8787 --token <token>")
-            }
-            let answer = try await VScreenLink.health(candidate)
-            VScreenSettings.shared.host = candidate
-            return answer
+    static func look(_ session: String) async throws -> (answer: VScreenAnswer, picture: Data?, type: String?) {
+        let host = VScreenSettings.shared.host
+        guard host.configured else {
+            throw VScreenError("还没有设置宿主：点齿轮填上那台跑着 Agent-VScreen 的安卓手机的地址。")
         }
-
-        guard stored.configured else {
-            throw VScreenError("the virtual screen has no host yet. Ask the user to fill it in under 虚拟屏 → 齿轮, "
-                             + "or call vscreen connect with a `url`.")
-        }
-
-        switch op {
-        case "state":
-            return try await VScreenLink.op(stored, "state", [:])
-        case "tap":
-            guard let x = whole(args["x"]), let y = whole(args["y"]) else {
-                throw VScreenError("vscreen tap needs `x` and `y`, in the device's pixels")
-            }
-            return try await VScreenLink.op(stored, "tap", ["x": x, "y": y])
-        case "swipe":
-            guard let x = whole(args["x"]), let y = whole(args["y"]),
-                  let x2 = whole(args["x2"]), let y2 = whole(args["y2"]) else {
-                throw VScreenError("vscreen swipe needs `x`, `y`, `x2` and `y2`, in the device's pixels")
-            }
-            var body: [String: Any] = ["x": x, "y": y, "x2": x2, "y2": y2]
-            if let duration = whole(args["duration"]) { body["duration"] = duration }
-            return try await VScreenLink.op(stored, "swipe", body)
-        case "text":
-            return try await VScreenLink.op(stored, "text", ["text": args["text"] as? String ?? ""])
-        case "key":
-            return try await VScreenLink.op(stored, "key", ["key": args["key"] as? String ?? ""])
-        case "launch":
-            var body: [String: Any] = ["package": args["package"] as? String ?? ""]
-            if let activity = args["activity"] as? String, !activity.isEmpty { body["activity"] = activity }
-            return try await VScreenLink.op(stored, "launch", body)
-        case "apps":
-            var body: [String: Any] = [:]
-            if let query = args["query"] as? String, !query.isEmpty { body["query"] = query }
-            return try await VScreenLink.op(stored, "apps", body)
-        case "capture":
-            return try await VScreenLink.capture(stored)
-        case "home", "back", "recents":
-            return try await VScreenLink.op(stored, op, [:])
-        default:
-            throw VScreenError("vscreen has no device implementation for '\(op)' in this build")
-        }
+        let answer = try await VScreenLink.run(host, "look", session)
+        guard let image = answer.screen?.image else { return (answer, nil, nil) }
+        let (data, type) = try await VScreenLink.shot(host, image)
+        return (answer, data, type)
     }
 
-    /// A number that came through JSON: whole, and never the truth value that also arrives as an
-    /// NSNumber.
-    private static func whole(_ value: Any?) -> Int? {
-        if value is Bool { return nil }
-        guard let number = value as? NSNumber else { return nil }
-        let double = number.doubleValue
-        guard double == double.rounded(), double >= 0 else { return nil }
-        return Int(double)
+    /// What the model reads: the host's words, the elements on the screen, and the picture.
+    @MainActor
+    private static func reported(_ answer: VScreenAnswer, host: VScreenHost) async -> [String: Any] {
+        var out: [String: Any] = [
+            "ok": answer.ok,
+            "text": answer.text,
+        ]
+        if let code = answer.code { out["code"] = code }
+        if let next = answer.next { out["next"] = next }
+        if !answer.notes.isEmpty { out["notes"] = answer.notes }
+        guard let screen = answer.screen else { return out }
+        if let app = screen.app { out["app"] = app }
+        if let width = screen.width, let height = screen.height {
+            out["size"] = ["width": width, "height": height]
+        }
+        if !screen.elements.isEmpty { out["elements"] = elements(screen.elements) }
+        if let image = screen.image, let (data, type) = try? await VScreenLink.shot(host, image) {
+            out["image"] = ["data": data.base64EncodedString(), "mediaType": type]
+        }
+        return out
+    }
+
+    /// A screen can hold hundreds of nodes; the model needs the ones it can act on, not the tree.
+    @MainActor
+    private static func elements(_ nodes: [[String: Any]]) -> [[String: Any]] {
+        nodes.prefix(40).compactMap { node -> [String: Any]? in
+            guard let n = (node["n"] as? NSNumber)?.intValue else { return nil }
+            var out: [String: Any] = ["n": n]
+            if let text = node["text"] as? String, !text.isEmpty { out["text"] = text }
+            if let desc = node["desc"] as? String, !desc.isEmpty { out["desc"] = desc }
+            if let x = (node["x"] as? NSNumber)?.intValue { out["x"] = x }
+            if let y = (node["y"] as? NSNumber)?.intValue { out["y"] = y }
+            if let clickable = node["clickable"] as? Bool { out["clickable"] = clickable }
+            return out
+        }
     }
 }
 
@@ -147,7 +94,7 @@ extension VScreenAgent: DshVScreenProviding {
                           completion done: @escaping ([String: Any]?, String?) -> Void) {
         Task { @MainActor in
             do {
-                done(try await Self.perform(op, args), nil)
+                done(try await VScreenAgent.perform(op, args), nil)
             } catch let error as VScreenError {
                 done(nil, error.message)
             } catch {
@@ -157,44 +104,15 @@ extension VScreenAgent: DshVScreenProviding {
     }
 }
 
-/// The screens, by conversation.
-///
-/// A screen outlives the tab that shows it — closed only when the app is done with the
-/// conversation, or when too many have piled up — because a WKWebView each is not free.
+/// Which conversation's screen the workbench is looking at. The screen itself is remote, so there
+/// is nothing to keep alive here — only the note of who is watching, so the page and the tool agree
+/// on the session.
 @MainActor
 @Observable
 final class VScreenStore {
-    private(set) var pages: [String: VScreenPage] = [:]
-    /// The conversation the workbench is looking at, so its screen is the last one to go.
     private(set) var watched: String?
 
-    func page(for session: String) -> VScreenPage {
-        if let page = pages[session] { return page }
-        let page = VScreenPage()
-        pages[session] = page
-        // Off screen until the workbench shows it, but in a window all the same: a page that is
-        // not laid out cannot be read or photographed.
-        page.attach()
-        evict(keeping: session)
-        return page
-    }
-
-    func existing(_ session: String?) -> VScreenPage? {
-        guard let session else { return nil }
-        return pages[session]
-    }
-
-    func watch(_ session: String?) { watched = session }
-
-    func remove(_ session: String) {
-        guard let page = pages.removeValue(forKey: session) else { return }
-        page.close()
-    }
-
-    private func evict(keeping session: String) {
-        guard pages.count > 4 else { return }
-        let keep = Set([session, watched].compactMap { $0 })
-        guard let victim = pages.keys.first(where: { !keep.contains($0) }) else { return }
-        remove(victim)
+    func watch(_ session: String?) {
+        watched = session
     }
 }

@@ -1,17 +1,19 @@
 import SwiftUI
 
-/// 虚拟屏 → 齿轮: where the screen actually is.
+/// Where the host's address and token are set.
 ///
-/// One address and one token, because the host is one thing: `host/vscreen/` on a Linux box, or a
-/// spare phone on a charger with adb over Wi-Fi. "测试连接" says which of the two is wrong — the
-/// address, the token, or the device behind them.
+/// Two ways in: paste a token, or paste the short-lived pairing code the host shows
+/// (`POST /v2/pair/exchange` turns it into a token). The token is kept in the keychain, not in
+/// `UserDefaults`, and never leaves the phone except in a signed request.
 @MainActor
 struct VScreenHostEditor: View {
     var onSave: () -> Void = {}
 
     @Environment(\.dismiss) private var dismiss
-    @State private var url: String = VScreenSettings.shared.host.url
-    @State private var token: String = VScreenSettings.shared.host.token
+
+    @State private var url = ""
+    @State private var token = ""
+    @State private var code = ""
     @State private var testing = false
     @State private var report: String?
     @State private var reachable = false
@@ -20,17 +22,40 @@ struct VScreenHostEditor: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField("http://192.168.1.20:8787", text: $url)
+                    TextField("http://192.168.1.20:18765", text: $url)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                         .keyboardType(.URL)
-                    SecureField("token（宿主没设就留空）", text: $token)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
                 } header: {
                     Text("宿主地址")
                 } footer: {
-                    Text("跑 Android 的那台机器，见仓库 host/vscreen/。同一 Wi-Fi 下用 http，公网用 https。")
+                    Text("那台跑着 Agent-VScreen 的安卓手机。同一局域网就写它的 IP；用内置 Tailscale 就写 100.x.x.x 的地址。")
+                }
+
+                Section {
+                    SecureField("avs_…", text: $token)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                } header: {
+                    Text("令牌")
+                } footer: {
+                    Text("存在钥匙串里。宿主开着「本机 / Tailscale」时会用 Bearer，走公网时改成签名请求。")
+                }
+
+                Section {
+                    TextField("avc_…", text: $code)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                    Button {
+                        Task { await pair() }
+                    } label: {
+                        Label("用配对码换令牌", systemImage: "qrcode.viewfinder")
+                    }
+                    .disabled(code.isEmpty || url.isEmpty || testing)
+                } header: {
+                    Text("配对码")
+                } footer: {
+                    Text("宿主界面里点「配对」会显示一串 10 分钟内有效的配对码。它只能在本机或同一 Tailscale 网络里兑换。")
                 }
 
                 Section {
@@ -38,21 +63,20 @@ struct VScreenHostEditor: View {
                         Task { await check() }
                     } label: {
                         HStack {
-                            Text(reachable ? "连接正常" : "测试连接")
+                            Label("测试连接", systemImage: "antenna.radiowaves.left.and.right")
                             Spacer()
-                            if testing { ProgressView() }
+                            if testing { ProgressView().controlSize(.small) }
                         }
                     }
-                    .disabled(testing || url.trimmingCharacters(in: .whitespaces).isEmpty)
-                } footer: {
+                    .disabled(url.isEmpty || testing)
                     if let report {
-                        Text(report)
-                    } else {
-                        Text("虚拟屏不占用这台手机：画面来自宿主，你的手机照常用。")
+                        Label(report, systemImage: reachable ? "checkmark.circle" : "exclamationmark.triangle")
+                            .font(.footnote)
+                            .foregroundStyle(reachable ? .secondary : .red)
                     }
                 }
             }
-            .navigationTitle("虚拟屏")
+            .navigationTitle("虚拟屏宿主")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -60,37 +84,77 @@ struct VScreenHostEditor: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("保存") { save() }
-                        .disabled(url.trimmingCharacters(in: .whitespaces).isEmpty)
+                        .disabled(VScreenHost(url: url, token: token).base == nil)
                 }
             }
+            .onAppear(perform: load)
+            .interactiveDismissDisabled(testing)
         }
     }
 
-    private var candidate: VScreenHost {
-        VScreenHost(url: url, token: token)
-    }
-
-    private func check() async {
-        testing = true
-        reachable = false
-        defer { testing = false }
-        do {
-            let answer = try await VScreenLink.health(candidate)
-            let model = answer["model"] as? String ?? "android"
-            let android = answer["android"] as? String ?? ""
-            let width = DeviceScreen.number(answer["width"]).map { Int($0) } ?? 0
-            let height = DeviceScreen.number(answer["height"]).map { Int($0) } ?? 0
-            let version = android.isEmpty ? "" : " · Android \(android)"
-            report = "\(model)\(version) · \(width) × \(height)"
-            reachable = true
-        } catch {
-            report = DeviceScreen.message(error)
-        }
+    private func load() {
+        let host = VScreenSettings.shared.host
+        url = host.url
+        token = host.token
     }
 
     private func save() {
-        VScreenSettings.shared.host = candidate
+        var host = VScreenHost(url: url, token: token)
+        host.url = url.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard host.base != nil else {
+            report = String(localized: "地址不对：要 http:// 或 https:// 开头，带端口。")
+            reachable = false
+            return
+        }
+        VScreenSettings.shared.host = host
         onSave()
         dismiss()
+    }
+
+    private func check() async {
+        guard let host = VScreenHost(url: url, token: token).base else {
+            report = String(localized: "地址不对：要 http:// 或 https:// 开头，带端口。")
+            reachable = false
+            return
+        }
+        testing = true
+        defer { testing = false }
+        do {
+            let pong = try await VScreenLink.ping(VScreenHost(url: url, token: token))
+            var pieces: [String] = []
+            if let model = pong["model"] as? String { pieces.append(model) }
+            if let android = pong["android"] as? String { pieces.append("Android \(android)") }
+            if let width = (pong["width"] as? NSNumber)?.intValue,
+               let height = (pong["height"] as? NSNumber)?.intValue, width > 0 {
+                pieces.append("\(width) × \(height)")
+            }
+            report = pieces.isEmpty ? String(localized: "连通了：\(host.absoluteString)") : pieces.joined(separator: " · ")
+            reachable = true
+        } catch let error as VScreenError {
+            report = error.message
+            reachable = false
+        } catch {
+            report = error.localizedDescription
+            reachable = false
+        }
+    }
+
+    private func pair() async {
+        testing = true
+        defer { testing = false }
+        do {
+            let host = VScreenHost(url: url, token: token)
+            let fresh = try await VScreenLink.exchange(host, code.trimmingCharacters(in: .whitespacesAndNewlines))
+            token = fresh
+            code = ""
+            report = String(localized: "换到了令牌，已经填在上面。")
+            reachable = true
+        } catch let error as VScreenError {
+            report = error.message
+            reachable = false
+        } catch {
+            report = error.localizedDescription
+            reachable = false
+        }
     }
 }

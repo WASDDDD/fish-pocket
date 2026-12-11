@@ -1,6 +1,7 @@
-// `vscreen` in the shell: the virtual screen the agent draws on
-// (plugins/vscreen). Like `browser`, the actions and their arguments come from
-// the app's catalog, so this file only parses a command line and hands it over.
+// `vscreen` in the shell: the conversation's virtual screen, an Android phone
+// running Agent-VScreen that this app is a client of (plugins/vscreen). Like
+// `browser`, the actions and their arguments come from the app's catalog, so this
+// file only parses a command line and hands it over.
 import path from 'node:path';
 import { describe } from '../plugins/ios-native/binding.mjs';
 import { invokeDeviceTool } from '../plugins/ios-native/cli.mjs';
@@ -23,7 +24,7 @@ export function parseVScreenCommand(argv, catalog) {
   if (!action) throw new Error('Unknown vscreen command. Run vscreen --help.');
   const takes = action.takes ?? [], needs = action.needs ?? [];
   const properties = Object.fromEntries(catalog.params.filter(p => takes.includes(p.name)).map(p => [p.name, p.schema]));
-  if (action.image) properties.out = { type: 'string', description: 'Save the screenshot to a file.' };
+  if (action.image) properties.out = { type: 'string', description: 'Save the picture to a file.' };
   if (op === 'help' || rest[0] === '--help') {
     return { help: [action.does, 'vscreen ' + [name, ...needs.map(key => '<' + key + '>')].join(' '), ...optionHelp(properties)].join('\n') };
   }
@@ -54,7 +55,7 @@ export function vscreenCommand(defineCommand, { catalog = () => describe('vscree
       } else if (owner.images) {
         owner.images.push(block);
       } else if (!file) {
-        throw new Error('Use vscreen screenshot --out <file> to save the picture.');
+        throw new Error(`Use vscreen ${args.action} --out <file> to save the picture.`);
       }
       if (file) lines.push('Image file: ' + file);
     }

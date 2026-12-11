@@ -1,103 +1,75 @@
-# The virtual screen
+# 虚拟屏
 
-A phone screen that is **not the phone in your hand**: a real Android running somewhere else,
-pictured live in the app, tapped by the user and by the agent, with real apps on it. Under
-工作台 → 虚拟屏 the user watches that screen; the agent drives the same one through the `vscreen`
-command.
+工作台 → 虚拟屏 里那块屏，不是这个 App 画的，也不是这台 iPhone 的屏幕。
+
+它是**另一台安卓手机的屏幕**：那台手机上跑着 [Agent-VScreen](https://github.com/kilolonion/agent-vscreen)，由它建一块隐藏的副屏，应用开在副屏里、点按打在副屏上，这台 iPhone 只是客户端——把一条命令行发过去，把画面和元素取回来。所以智能体在虚拟屏里开应用，用户手里这台手机不受影响，可以继续干别的。
+
+iOS 没有 Android 的 `VirtualDisplay`，第三方 App 也无法在自己的进程里渲染别人的应用界面，所以"不占用本机屏幕又能开各种应用"只有这一条路：屏幕在别处，画面流进来。
+
+## 用起来
+
+1. 在备用的那台安卓手机上装 Agent-VScreen（Android 11 以上；免 root 走无线调试或 Shizuku，也可以 root），打开它的服务，让它建好那块副屏。
+2. 宿主界面上拿一个**令牌**，或者点「配对」拿一串 `avc_…` 开头的**配对码**（10 分钟内有效）。
+3. 这个 App：工作台 → 虚拟屏 → 右上角的齿轮 → 填宿主地址（同一局域网填 IP，例如 `192.168.1.20:18765`；用宿主内置的 Tailscale 就填 `100.x.x.x:18765`），粘令牌或配对码 →「测试连接」→ 保存。
+4. 之后对模型说「在这台手机的虚拟屏里打开设置，把蓝牙关掉」——它会 `vscreen launch 设置`、看画面、`act "tap …"`，需要本人操作时 `handoff out` 把这台应用连同当前页面搬回用户的主屏。
+
+宿主没配好时，每个动作都会直接这么回答，不会假装做了什么。
+
+## 为什么是客户端
+
+| 做法 | 结果 |
+| --- | --- |
+| 自己起模拟器 / 云手机（redroid + adb + MJPEG） | 能跑，但要一台带 KVM 的 Linux 服务器，且画面与控制都是自己拼的；App 里还得再写一遍推流、点击、键值映射 |
+| 本机 `WKWebView` 画一块布（HTML 画布） | 不是手机、跑不了应用，也就不是用户说的虚拟屏 |
+| **Agent-VScreen 的客户端（现在这条路）** | 副屏、应用、无障碍树、OCR、主屏↔副屏搬运、鉴权与 Tailscale 都是宿主的事；这边只发命令、显示画面、转发手指 |
+
+## 形状
 
 ```
-iPhone (this app)                          host (`host/vscreen/`)
-┌────────────────────────┐   MJPEG/HTTP   ┌───────────────────────────────┐
-│ 虚拟屏 · 设备            │ ◄──────────────│ server.mjs                    │
-│  DeviceScreenView       │                │  GET /stream   GET /screenshot│
-│  taps → device pixels   │ ──────────────►│  POST /op {tap, text, launch…}│
-│ VScreenAgent            │                │        │ adb                  │
-│  └ DshVScreenBridge     │◄── `vscreen` ──│        ▼                      │
-└────────────────────────┘   the command   │  redroid, or a spare phone    │
-                                            └───────────────────────────────┘
+iPhone（这个 App）                         安卓手机（宿主）
+  WorkbenchVScreen   画面 + 手指   ──▶   Agent-VScreen
+  AgentScreen        轮询 look            ├─ 隐藏副屏 / VirtualDisplay
+  VScreenAgent       vscreen 工具         ├─ 应用、无障碍树、OCR
+  VScreenLink        HTTP v2 + 签名       ├─ /v2/run /v2/shot /v2/ping /v2/pair/exchange
+  VScreenActions     动作 → 命令行         └─ 悬浮窗：用户随时接管
 ```
 
-iOS cannot host another app's interface inside this app — there is no `VirtualDisplay` and no
-accessibility injection, and the store would not allow it — so "a screen that is not your screen"
-has to mean "a screen somewhere else". `host/vscreen/` in this repository is that somewhere else;
-`docs/native-services.md` §5 is the seam both halves of the screen use.
+文件（`app/DshIOS/VScreen/`）：
 
-## Two things answer to the name
+| 文件 | 做什么 |
+| --- | --- |
+| `VScreenHost.swift` | 宿主地址与令牌（令牌在钥匙串），`needsSignature` 决定走 Bearer 还是签名 |
+| `VScreenSign.swift` | 签名请求：`K = sha256(密钥部分)`，签名覆盖时间、nonce、方法、路径、body |
+| `VScreenLink.swift` | `POST /v2/run`、`GET /v2/shot/<名字>`、`GET /v2/ping`、`POST /v2/pair/exchange` |
+| `VScreenActions.swift` | 九个动作和它们变成的那一行命令（`launch "设置"`、`act "tap #3"`、`handoff out`） |
+| `VScreenCatalog.swift` | 唯一一份目录：引擎据此建 `vscreen` 命令，分发器据此放行动作，参数在这里检查 |
+| `VScreenAgent.swift` | `DshVScreenProviding` 的实现；把宿主的回包整理成模型读到的东西（含图片附件） |
+| `AgentScreen.swift` | 一块屏的状态：最新画面、尺寸、当前应用，1.2 秒轮询；点按/滑动/按键/打字 |
+| `VScreenView.swift` | 工作台那一页：画面按比例铺开，手指位置换算成宿主的像素 |
+| `VScreenHostEditor.swift` | 地址、令牌、配对码、测试连接 |
 
-| | 设备 (device) | 画布 (canvas) |
-| --- | --- | --- |
-| what is on it | a real Android's screen | HTML the agent handed it |
-| apps | yes, real ones | none — it is not a browser |
-| where it lives | the host, over HTTP | a `WKWebView` in this app |
-| coordinates | the device's pixels, from `state` | CSS pixels, 393 x 852 by default |
-| the user's screen | untouched | untouched |
-| owner | `DeviceScreen`, one per conversation, in `VScreenDeviceStore` | `VScreenPage`, one per conversation, in `VScreenStore` |
+原生缝在 `native/ios-native/DshVScreenBridge.h` + `caps_vscreen.m`，能力表里是
+`{"vscreen", dsh_native_vscreen, {NULL}, NULL, {NULL}, false, DshVScreenCatalog}`（无系统权限、
+无写策略、动作名来自 catalog）。引擎侧是 `engine/plugins/vscreen/index.mjs` 与
+`engine/runtime/vscreen-cli.mjs`。
 
-The picker remembers which one is showing (`dsh.vscreen.mode`); the default is the device, because
-that is what the user means by 虚拟屏.
+## 协议（客户端只用到这些）
 
-## The device half
+- `POST /v2/run`，`{"cmd": "act \"tap 搜索; type 蓝牙\"", "session": "…", "request_id": "…"}`。
+  **HTTP 总是 200，结果看 `ok`**；`code`/`next` 说明停在哪、下一步该干什么。
+- 回包里用得上的：`ok`、`text`、`code`、`next`、`notes[]`、
+  `screen{app,width,height,image,elements[]}`。`image` 是宿主上的一个名字，用 `GET /v2/shot/<名字>` 取。
+- `GET /v2/ping` 不需要令牌（设置页的「测试连接」用它）；`POST /v2/pair/exchange` 把 `avc_…` 换成 `avs_…`。
+- 鉴权：本机与内置 Tailscale（`100.` 开头）只收 `Authorization: Bearer <令牌>`；公网地址改成签名——
+  `X-VScreen-Key`/`X-VScreen-Time`/`X-VScreen-Nonce`/`X-VScreen-Sign`，令牌本身不上网。
 
-- `app/DshIOS/VScreen/VScreenDeviceCatalog.swift` — the device's actions and their arguments:
-  `connect`, `state`, `tap`, `swipe`, `text`, `key`, `launch`, `apps`, `capture`, `home`, `back`,
-  `recents`. Names never collide with the canvas's (`tap` vs `click`), so both halves are offered
-  by one capability.
-- `app/DshIOS/VScreen/VScreenHost.swift` — the address and token, remembered in the app's defaults
-  (`dsh.vscreen.host`), and the three HTTP calls (`/health`, `/op`, `/screenshot`). Errors come back
-  as the host's own sentence.
-- `app/DshIOS/VScreen/DeviceScreenView.swift` — the stage. The picture is the host's MJPEG stream
-  in a plain `<img>`; the stage is sized to the device's aspect so a finger position maps to the
-  same point in the device's pixels, and a drag becomes `swipe` rather than a tap.
-- `app/DshIOS/VScreen/VScreenHostEditor.swift` — 齿轮: address, token, 测试连接. `/health` is the
-  one endpoint that needs no token, so the test can say whether the address or the token is wrong.
-- `VScreenAgent.perform` routes by name **before** it creates a canvas page, so a conversation that
-  only ever tapped a device never grows an empty `WKWebView`.
+## 边角
 
-The host is deliberately thin: `adb` does the work (`input tap`, `screencap`, `am start`), and
-`screenrecord` → `ffmpeg` makes the stream. There is no agent running on the Android, so nothing
-there needs to be installed or trusted beyond adb.
+- 画面是轮询来的（约 1.2 秒一帧），不是 30fps 的推流；要连续看，宿主那边有自己的界面。手指操作不必等画面，发出去就行。
+- 宿主一次 `look` 的图片按 `region` 或缩放看细节；模型收到的元素列表最多 40 条（`n/text/desc/x/y/clickable`）。
+- 用户接管后，下一次调用会得到 `CONTROL_CHANGED`；按了宿主上的「停止 AI」则是 `USER_STOPPED`——这时该停下来，问清楚再继续。
+- 一台宿主、一个会话一块屏；工作台最多同时保留两块（`AgentScreenStore`），切走就停轮询。
 
-## The canvas half
+## 旧的那块画布
 
-`VScreenPage` is a `WKWebView` in a holder `UIView`. The holder is what the workbench shows; when
-no tab is showing it, the holder sits behind the window's content (`attach()`), because a web view
-that is not in a window does not lay out and cannot be read. Operations are serialised through a
-tail task — two at once would read, or click, a screen the other is changing — and each JavaScript
-call has a deadline, so a script that never settles cannot hold the conversation.
-
-The helper (`window.__vscreen`) is injected into its own content world (`dsh-vscreen`), so a
-document cannot see it or shadow it. Clicks are dispatched as the full pointer/mouse sequence
-after `elementFromPoint`; typing goes through the native value setter so a framework's own
-listeners see it, then `input`/`change`, and Return submits the field's form.
-
-Screenshots use `WKSnapshotConfiguration`; `fullPage` measures the document, lays the screen out at
-its whole height for the picture and puts it back afterwards.
-
-Either half's picture comes back as base64 and the engine's tool puts it in the attachment store,
-which is how it reaches the model — the same path the browser's screenshots take.
-
-## The command and the tool
-
-- `engine/plugins/vscreen/index.mjs` — the `vscreen` tool, shaped from the app's catalog
-  (`describe('vscreen')`, which is `VScreenCatalog.dictionary`: both halves), registered through
-  `registerDeviceTools` so it is reachable from the command and never listed to the model. A
-  picture is refused up front when the conversation's model cannot see images.
-- `engine/runtime/vscreen-cli.mjs` — the `vscreen` shell command: a command line parsed against
-  the same catalog, handed to the tool, and `--out` writing the picture through the shell's
-  filesystem.
-- `engine/runtime/shell.mjs` adds it next to `browser`; `engine/ios.patch.yml` inserts
-  `./plugins/vscreen/index.mjs` next to the `ios-native` plugin.
-- `engine/skills/vscreen/SKILL.md` — what the model reads before using it.
-
-## Limits
-
-- One device screen and one canvas per conversation; at most two device screens and four canvases
-  are kept at once, and the one the workbench is showing is the last to go.
-- The device half needs a host the user set up. Without one, every action answers with that.
-- The stream is MJPEG at 8 fps and 540 px wide (~0.3 MB/s) — sharp enough to see, not to read a
-  paragraph of small text; `capture` is the full-resolution picture, and the agent should use it
-  when it needs to read.
-- `screenrecord` stops after three minutes; the app reconnects, the host does not pretend.
-- A public host over plain HTTP is blocked by App Transport Security unless it is https; LAN
-  addresses and `NSAllowsLocalNetworking` are fine.
-- No PDF, no downloads, no tabs, no cookies on the canvas; the device has whatever its own apps do.
+`VScreenPage.swift`（HTML 画布）已经删掉：用户说的虚拟屏不是一块布。想快速画个表格式的东西，用 Mini App 或者工作台的浏览器页。

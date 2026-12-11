@@ -3,25 +3,26 @@ import assert from 'node:assert/strict';
 import { parseVScreenCommand, vscreenCommand } from '../runtime/vscreen-cli.mjs';
 import { withActionCaller } from '../runtime/action-command.mjs';
 
-// The app's catalog, as `VScreenCatalog.swift` builds it: `vscreen` parses against this list and
-// nothing else, so a test of the command is a test of whatever the app happens to offer.
+// The app's catalog, as `VScreenActions.swift` builds it: `vscreen` parses against this list and
+// nothing else, so a test of the command is a test of whatever the app happens to offer. The
+// screen itself belongs to an Android host, so the actions are that host's commands.
 const catalog = {
   actions: [
-    { name: 'show', does: 'Put HTML on the screen', takes: ['html', 'width', 'height'], needs: ['html'] },
-    { name: 'read', does: 'Read the screen', takes: ['selector'] },
-    { name: 'inspect', does: 'Measure elements', takes: ['selector', 'styles'], needs: ['selector'] },
-    { name: 'click', does: 'Click', takes: ['x', 'y', 'selector'] },
-    { name: 'type', does: 'Type', takes: ['text', 'selector', 'enter'], needs: ['text'] },
-    { name: 'eval', does: 'Run a script', takes: ['script', 'argument'], needs: ['script'] },
-    { name: 'screenshot', does: 'Photograph the screen', takes: ['fullPage'], image: true },
-    { name: 'clear', does: 'Empty it' },
+    { name: 'launch', does: 'Open an app on the screen', takes: ['app', 'reuse'], needs: ['app'] },
+    { name: 'act', does: 'Run a sequence of steps', takes: ['steps', 'stop', 'watch'], needs: ['steps'] },
+    { name: 'look', does: 'A picture of the screen', takes: ['region'], image: true },
+    { name: 'collect', does: 'Page through a list', takes: ['pages'] },
+    { name: 'tasks', does: 'The open tasks' },
+    { name: 'handoff', does: 'Move an app to or from the user', takes: ['direction'], needs: ['direction'] },
+    { name: 'ask', does: 'Ask the user to point', takes: ['text'], needs: ['text'] },
+    { name: 'status', does: 'Whether the host is ready' },
+    { name: 'codes', does: "The host's error codes" },
   ],
   params: [
-    ['html', 'string'], ['width', 'integer'], ['height', 'integer'], ['selector', 'string'],
-    ['styles', { type: 'array', items: { type: 'string' } }], ['x', 'integer'], ['y', 'integer'],
-    ['text', 'string'], ['enter', 'boolean'], ['script', 'string'],
-    ['argument', { type: 'object', additionalProperties: true }], ['fullPage', 'boolean'],
-  ].map(([name, type]) => ({ name, schema: typeof type === 'string' ? { type } : type })),
+    ['app', 'string'], ['reuse', 'boolean'], ['steps', 'string'], ['stop', 'string'],
+    ['watch', 'string'], ['region', 'string'], ['pages', 'integer'], ['direction', 'string'],
+    ['text', 'string'],
+  ].map(([name, type]) => ({ name, schema: { type } })),
 };
 
 const command = vscreenCommand((_name, run) => run, { catalog: () => catalog,
@@ -29,27 +30,31 @@ const command = vscreenCommand((_name, run) => run, { catalog: () => catalog,
 const signal = new AbortController().signal;
 
 test('vscreen reads a command line against the app catalog', () => {
-  assert.deepEqual(parseVScreenCommand(['show', '<p>hi</p>', '--width', '393'], catalog).args,
-    { action: 'show', html: '<p>hi</p>', width: 393 });
-  assert.deepEqual(parseVScreenCommand(['click', '--x', '10', '--y', '20'], catalog).args,
-    { action: 'click', x: 10, y: 20 });
-  assert.deepEqual(parseVScreenCommand(['click', '--selector', '#go'], catalog).args,
-    { action: 'click', selector: '#go' });
-  assert.equal(parseVScreenCommand(['screenshot', '--fullPage'], catalog).args.fullPage, true);
-  assert.equal(parseVScreenCommand(['screenshot', '--fullPage', 'false'], catalog).args.fullPage, false);
-  assert.deepEqual(parseVScreenCommand(['eval', 'return 1', '--argument', '{"a":1}'], catalog).args.argument,
-    { a: 1 });
-  assert.match(parseVScreenCommand(['help', 'inspect'], catalog).help, /Measure elements/);
-  assert.match(parseVScreenCommand(['--help'], catalog).help, /screenshot/);
+  assert.deepEqual(parseVScreenCommand(['launch', '设置'], catalog).args,
+    { action: 'launch', app: '设置' });
+  assert.deepEqual(parseVScreenCommand(['launch', 'com.android.settings', '--reuse'], catalog).args,
+    { action: 'launch', app: 'com.android.settings', reuse: true });
+  assert.deepEqual(parseVScreenCommand(['act', 'tap #3; key enter', '--stop', 'text:到货'], catalog).args,
+    { action: 'act', steps: 'tap #3; key enter', stop: 'text:到货' });
+  assert.deepEqual(parseVScreenCommand(['look'], catalog).args, { action: 'look' });
+  assert.deepEqual(parseVScreenCommand(['look', '--region', '0,0,540,1200'], catalog).args,
+    { action: 'look', region: '0,0,540,1200' });
+  assert.deepEqual(parseVScreenCommand(['collect', '--pages', '3'], catalog).args,
+    { action: 'collect', pages: 3 });
+  assert.deepEqual(parseVScreenCommand(['handoff', 'out'], catalog).args,
+    { action: 'handoff', direction: 'out' });
+  assert.match(parseVScreenCommand(['help', 'act'], catalog).help, /sequence of steps/);
+  assert.match(parseVScreenCommand(['--help'], catalog).help, /look/);
 });
 
 test('vscreen refuses a call the catalog does not describe', () => {
-  assert.throws(() => parseVScreenCommand(['show'], catalog), /needs html/);
-  assert.throws(() => parseVScreenCommand(['clear', '--html', 'x'], catalog), /Unexpected argument/);
-  assert.throws(() => parseVScreenCommand(['click', '10', '20'], catalog), /Unexpected argument/);
-  assert.throws(() => parseVScreenCommand(['draw'], catalog), /Unknown vscreen command/);
-  assert.throws(() => parseVScreenCommand(['click', '--x', 'nope'], catalog), /needs integer/);
-  assert.throws(() => parseVScreenCommand(['screenshot', '--out', ''], catalog), /--out needs a file path/);
+  assert.throws(() => parseVScreenCommand(['launch'], catalog), /needs app/);
+  assert.throws(() => parseVScreenCommand(['act'], catalog), /needs steps/);
+  assert.throws(() => parseVScreenCommand(['tasks', '--app', 'x'], catalog), /Unexpected argument/);
+  assert.throws(() => parseVScreenCommand(['launch', '设置', '--steps', 'x'], catalog), /Unexpected argument/);
+  assert.throws(() => parseVScreenCommand(['collect', '--pages', '2.5'], catalog), /needs integer/);
+  assert.throws(() => parseVScreenCommand(['screenshot'], catalog), /Unknown vscreen command/);
+  assert.throws(() => parseVScreenCommand(['look', '--out', ''], catalog), /--out needs a file path/);
 });
 
 test('the screen answers the conversation that asked, and saves pictures where it was told', async () => {
@@ -63,13 +68,13 @@ test('the screen answers the conversation that asked, and saves pictures where i
   };
   const a = owner('a'), b = owner('b');
   const shell = { signal, cwd: '/work', env: new Map([['DSH_SESSION_ID', 'unrelated']]) };
-  const run = who => withActionCaller(who, () => command(['read'], shell));
+  const run = who => withActionCaller(who, () => command(['look'], shell));
   const results = await Promise.all([run(a), run(b)]);
-  assert.deepEqual(results.map(result => result.stdout), ['a read\n', 'b read\n']);
-  // A conversation that is gone has no screen to draw on.
+  assert.deepEqual(results.map(result => result.stdout), ['a look\n', 'b look\n']);
+  // A conversation that is gone has no screen to drive.
   a.agents.delete('a');
   assert.equal((await run(a)).exitCode, 1);
-  assert.equal((await command(['read'], shell)).exitCode, 1);
+  assert.equal((await command(['look'], shell)).exitCode, 1);
 
   const ref = { attachmentId: 'shot' };
   const attachments = { imageHostPath: () => undefined,
@@ -79,12 +84,13 @@ test('the screen answers the conversation that asked, and saves pictures where i
   shot.tools = { runScreen: async () => ({ content: [{ type: 'image', attachment: ref }] }) };
   let saved;
   const files = { cwd: '/work', signal, fs: { writeFile: async (file, data) => { saved = [file, data.toString()]; } } };
-  const out = await withActionCaller(shot, () => command(['screenshot', '--out', 'screen.jpg'], files));
+  const out = await withActionCaller(shot, () => command(['look', '--out', 'screen.jpg'], files));
   assert.match(out.stdout, /\/work\/screen.jpg/);
   assert.deepEqual(saved, ['/work/screen.jpg', 'pixels']);
-  // Without --out and without the shell's image slot, a picture has nowhere to go and says so.
-  assert.match((await withActionCaller(shot, () => command(['screenshot'], files))).stderr,
-    /screenshot --out/);
-  shot.tools.runScreen = async () => ({ isError: true, error: { message: 'the screen is empty' } });
-  assert.match((await withActionCaller(shot, () => command(['screenshot'], files))).stderr, /the screen is empty/);
+  // Without --out and without the shell's image slot, a picture has nowhere to go and says so,
+  // naming the action that takes one.
+  assert.match((await withActionCaller(shot, () => command(['look'], files))).stderr,
+    /look --out/);
+  shot.tools.runScreen = async () => ({ isError: true, error: { message: 'the host is not ready' } });
+  assert.match((await withActionCaller(shot, () => command(['look'], files))).stderr, /the host is not ready/);
 });
