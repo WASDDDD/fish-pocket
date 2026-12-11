@@ -1,22 +1,30 @@
 import SwiftUI
 
-/// Workbench → 虚拟屏: the screen the agent draws on, at its own size, and the place the user
-/// watches it.
+/// Workbench → 虚拟屏: a phone screen that is not this phone.
 ///
-/// The stage is live rather than a picture of one: a tap in it is the user's own, so a form the
-/// agent put up can be filled in by hand as well, and what the agent does next is worked out
-/// against the document as it stands.
+/// Two things answer to the name, and the picker says which is on:
+///
+/// - **设备**: a real Android running somewhere else (`host/vscreen/`) — real apps, real taps, and
+///   none of it on the iPhone's own display. This is the virtual screen proper.
+/// - **画布**: an HTML stage this app renders itself. Cheap, instant, good for a form or a chart
+///   the agent wants to show, but it is not a phone and cannot run one.
 @MainActor
 struct WorkbenchVScreen: View {
     let session: String
 
+    @AppStorage("dsh.vscreen.mode") private var mode = VScreenMode.device.rawValue
     private var store: VScreenStore { VScreenAgent.screens }
 
     var body: some View {
         VStack(spacing: 0) {
-            bar
+            picker
             Divider()
-            stage
+            switch VScreenMode(rawValue: mode) ?? .device {
+            case .device:
+                DeviceScreenView(session: session)
+            case .canvas:
+                canvas
+            }
         }
         .background(Color(.systemBackground))
         .onAppear { store.watch(session) }
@@ -27,11 +35,32 @@ struct WorkbenchVScreen: View {
         }
     }
 
+    private var picker: some View {
+        Picker("虚拟屏", selection: $mode) {
+            ForEach(VScreenMode.allCases) { item in
+                Text(item.title).tag(item.rawValue)
+            }
+        }
+        .pickerStyle(.segmented)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 6)
+    }
+
+    // MARK: - Canvas
+
     private var page: VScreenPage? { store.existing(session) }
 
     private var title: String {
-        guard let title = page?.title, !title.isEmpty else { return "虚拟屏" }
+        guard let title = page?.title, !title.isEmpty else { return "画布" }
         return title
+    }
+
+    private var canvas: some View {
+        VStack(spacing: 0) {
+            bar
+            Divider()
+            stage
+        }
     }
 
     private var bar: some View {
@@ -73,11 +102,25 @@ struct WorkbenchVScreen: View {
             .background(Color(.secondarySystemBackground))
         } else {
             ContentUnavailableView {
-                Label("虚拟屏", systemImage: "rectangle.on.rectangle")
+                Label("画布", systemImage: "rectangle.on.rectangle")
             } description: {
-                Text("还没有画面。让智能体往这块屏上写点什么，这里就会显示。")
+                Text("还没有画面。让智能体往这块画布上写点什么，这里就会显示。")
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
+}
+
+enum VScreenMode: String, CaseIterable, Identifiable {
+    case device
+    case canvas
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .device: "设备"
+        case .canvas: "画布"
         }
     }
 }

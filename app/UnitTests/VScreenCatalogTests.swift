@@ -76,6 +76,33 @@ enum VScreenCatalogTests {
         refuses("inspect", ["selector": "p", "styles": "color"], mentioning: "list of strings", "a bare string for a list")
         refuses("eval", ["script": "1", "argument": [1, 2]], mentioning: "object", "an array for an object")
 
+
+        // The device half (`VScreenDeviceCatalog.swift`): the same list, one screen further away.
+        expect(VScreenDeviceCatalog.actions.count, 12, "twelve device actions")
+        expect(VScreenDeviceCatalog.actions.filter { $0.image }.map(\.name), ["capture"], "a capture is the device's picture")
+        expect(VScreenCatalog.everything.count, VScreenCatalog.actions.count + VScreenDeviceCatalog.actions.count,
+               "the engine sees both halves")
+        expect(VScreenCatalog.fullDescription.contains("second phone"), true, "the device half is described first")
+
+        let canvasNames = Set(VScreenCatalog.actions.map(\.name))
+        let deviceNames = Set(VScreenDeviceCatalog.actions.map(\.name))
+        expect(canvasNames.isDisjoint(with: deviceNames), true, "no action name is in both halves")
+
+        let everyParam = Set(VScreenCatalog.allParams.map(\.name))
+        let deviceStray = VScreenDeviceCatalog.actions.flatMap { $0.takes + $0.needs }.filter { !everyParam.contains($0) }
+        expect(deviceStray, [], "every device argument is a declared parameter")
+
+        accepts("tap", ["x": 540, "y": 1200], "a tap at a point")
+        accepts("swipe", ["x": 540, "y": 1800, "x2": 540, "y2": 600, "duration": 300], "a scroll")
+        accepts("capture", ["session": "s1"], "a picture of the device")
+        accepts("launch", ["package": "com.xingin.xhs"], "opening an app")
+        accepts("connect", ["url": "http://192.168.1.20:8787", "token": "abc"], "pointing at a host")
+        refuses("tap", ["x": 540], mentioning: "needs `y`", "a tap needs both numbers")
+        refuses("swipe", ["x": 1, "y": 2, "x2": 3], mentioning: "needs `y2`", "a swipe needs both ends")
+        refuses("launch", [:], mentioning: "needs `package`", "launching needs a package")
+        refuses("text", [:], mentioning: "needs `text`", "typing needs something to type")
+        refuses("tap", ["x": 1, "y": 2, "html": "<p>"], mentioning: "goes with", "a canvas argument on a device action")
+
         if failures > 0 { print("\(failures) failed"); exit(1) }
         print("all passed")
     }

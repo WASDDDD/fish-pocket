@@ -107,11 +107,20 @@ enum VScreenCatalog {
               description: "Photograph the whole document, not just the part that fits the screen."),
     ]
 
+    /// The screen has two halves now — a device somewhere else (`VScreenDeviceCatalog`) and this
+    /// canvas — and both are offered by the same `vscreen` capability, so the engine builds one
+    /// tool and one command out of the union. Names never collide: the device's words are
+    /// `tap`/`swipe`/`launch`, the canvas keeps `click`/`type`/`show`.
+    static var everything: [Action] { VScreenDeviceCatalog.actions + actions }
+    static var allParams: [Param] { params + VScreenDeviceCatalog.params }
+
+    static var fullDescription: String { VScreenDeviceCatalog.description + "\n\n" + description }
+
     /// What the engine reads to build its command and tool, and what the dispatcher reads to
     /// decide that an operation exists.
     static let dictionary: [String: Any] = [
-        "description": description,
-        "actions": actions.map { action -> [String: Any] in
+        "description": fullDescription,
+        "actions": everything.map { action -> [String: Any] in
             [
                 "name": action.name,
                 "does": action.does,
@@ -120,7 +129,7 @@ enum VScreenCatalog {
                 "image": action.image,
             ]
         },
-        "params": params.map { param -> [String: Any] in
+        "params": allParams.map { param -> [String: Any] in
             ["name": param.name, "schema": schema(param)]
         },
     ]
@@ -128,18 +137,25 @@ enum VScreenCatalog {
     /// Refuse a call before it reaches the screen: the operation has to be one of ours, the
     /// arguments have to be ones it takes, and each has to be the right kind of thing.
     static func check(_ op: String, _ args: [String: Any]) throws {
-        guard let action = actions.first(where: { $0.name == op }) else {
-            throw VScreenError("vscreen has no action '\(op)'. Actions: \(actions.map(\.name).joined(separator: ", "))")
+        let all = everything
+        guard let action = all.first(where: { $0.name == op }) else {
+            throw VScreenError("vscreen has no action '\(op)'. Actions: \(all.map(\.name).joined(separator: ", "))")
         }
         for key in args.keys where key != "session" && key != "action" {
             guard action.takes.contains(key) else {
-                let home = actions.filter { $0.takes.contains(key) }.map(\.name)
+                let home = all.filter { $0.takes.contains(key) }.map(\.name)
                 let hint = home.isEmpty ? "" : " `\(key)` goes with \(home.joined(separator: ", ")), not \(op)."
                 throw VScreenError("vscreen \(op) does not take '\(key)'.\(hint)")
             }
         }
         for need in action.needs {
-            guard let value = args[need] as? String, !value.isEmpty else {
+            // A device's `x`/`y` are numbers, so "needed" means present and not empty, not
+            // "a non-empty string".
+            let value = args[need]
+            if value == nil || value is NSNull {
+                throw VScreenError("vscreen \(op) needs `\(need)`")
+            }
+            if let text = value as? String, text.isEmpty {
                 throw VScreenError("vscreen \(op) needs `\(need)`")
             }
         }
@@ -149,7 +165,7 @@ enum VScreenCatalog {
             }
         }
         for (key, value) in args where key != "session" && key != "action" {
-            guard let param = params.first(where: { $0.name == key }) else { continue }
+            guard let param = allParams.first(where: { $0.name == key }) else { continue }
             if let problem = mismatch(value, param) {
                 throw VScreenError("vscreen \(op): `\(key)` \(problem)")
             }
