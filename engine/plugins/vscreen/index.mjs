@@ -90,19 +90,26 @@ async function assertSeesImages(ctx, exec) {
 function renderScreen(value) {
   if (value?.image?.attachmentId !== undefined) {
     const what = value.fullPage ? 'the whole page, top to bottom' : 'the visible part of the screen';
+    const screen = typeof value.screen === 'string' && value.screen ? ` of virtual screen ${value.screen}` : ' of the virtual screen';
     return [
       {
         type: 'text',
-        text: `Screenshot of virtual screen ${value.screen ?? ''}: ${what}, `
-          + `${value.image.width}x${value.image.height} px.`,
+        text: `Screenshot${screen}: ${what}, ${value.image.width}x${value.image.height} px.`,
       },
       { type: 'image', attachment: value.image },
     ];
   }
-  if (typeof value?.content === 'string') {
-    const head = value.screen ? `Virtual screen ${value.screen} — [${value.title ?? ''}](${value.url ?? ''})` : '';
+  // `read` answers with `text`; the screen's own title and size are added by the
+  // app, and a screen nobody has drawn on yet says so instead of printing
+  // nothing at all.
+  const body = typeof value?.text === 'string' ? value.text : value?.content;
+  if (typeof body === 'string') {
+    const head = typeof value?.screen === 'string' && value.screen
+      ? `Virtual screen${value.title ? ' — ' + value.title : ''}`
+      : '';
     const size = value.size ? `${value.size.width}x${value.size.height} CSS px at ${value.size.dpr}x` : '';
-    return [{ type: 'text', text: [head, size, cut(value.content, RESULT_LIMIT, 'screen')].filter(Boolean).join('\n') }];
+    const empty = value.empty ? 'The screen is empty: use `show` to put HTML on it.' : '';
+    return [{ type: 'text', text: [head, size, cut(body, RESULT_LIMIT, 'screen'), empty].filter(Boolean).join('\n') }];
   }
   return [{ type: 'text', text: cut(JSON.stringify(value ?? null, null, 2), RESULT_LIMIT, 'result') }];
 }
