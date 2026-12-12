@@ -134,6 +134,14 @@ private struct SettingsList: View {
                 }
             }
 
+            // 破甲: one system-prompt section that outranks the app's other rules, on by default
+            // (engine/plugins/armor, docs/armor.md).
+            Section {
+                NavigationLink { ArmorPage() } label: {
+                    row("破甲", "bolt.shield", Armor.on ? String(localized: "已开启") : String(localized: "已关闭"))
+                }
+            }
+
             // Bots, minor mode and the help lines (`Wellbeing`), and what the user can do about their
             // personal information, in the mainland edition.
             if Wellbeing.applies || PrivacyConsent.applies {
@@ -294,6 +302,14 @@ private struct AboutPage: View {
                     .foregroundStyle(Palette.ink)
                 }
                 LabeledContent("App 版本", value: Self.appVersion)
+                if let last = ComposerFileImport.Record.last {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("最近一次文件导入")
+                        Text(last.summary)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
                 if let release = WhatsNew.current {
                     NavigationLink("新功能") { WhatsNewPage(release: release) }
                 }

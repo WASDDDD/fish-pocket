@@ -449,7 +449,7 @@ struct AttachmentRail: View {
     private func meta(_ attachment: DraftAttachment) -> String {
         switch attachment.upload {
         case .reading(let fraction?): return String(localized: "正在读取 \(Int(fraction * 100))%")
-        case .reading: return String(localized: "正在从相册读取…")
+        case .reading: return String(localized: "正在读取文件…")
         case .uploading: return String(localized: "上传中…")
         case .failed: return String(localized: "上传失败，轻点重试")
         default: return FileFormat.caption(attachment.name, bytes: attachment.bytes)
