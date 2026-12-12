@@ -48,6 +48,41 @@ enum ComposerFileImportTests {
         } catch {
             expect(true, "missing source returns a read error")
         }
+        // A file bigger than one copy step: the whole thing lands, and the card can say how far.
+        let heavy = root.appendingPathComponent("heavy.bin")
+        let chunk = Data(repeating: 0x41, count: 8 * 1024 * 1024)
+        try chunk.write(to: heavy)
+        let progress = Progress(totalUnitCount: 0)
+        let big = try await ComposerFileImport.read(heavy, image: false, progress: progress)
+        defer { big.removeCopy() }
+        expect(big.bytes == chunk.count, "copies a file larger than one step")
+        expect((try? Data(contentsOf: big.url)) == chunk, "the copy is byte for byte")
+        expect(progress.totalUnitCount == Int64(chunk.count), "the copy reports the total it will move")
+        expect(progress.completedUnitCount == progress.totalUnitCount, "the copy reports every byte it moved")
+
+        // Removing the card cancels the `Progress`: nothing is left in tmp/uploads afterwards.
+        let uploads = fm.temporaryDirectory.appendingPathComponent("uploads", isDirectory: true)
+        let before = (try? fm.contentsOfDirectory(atPath: uploads.path).count) ?? 0
+        let stopped = Progress(totalUnitCount: 0)
+        stopped.cancel()
+        do {
+            let unexpected = try await ComposerFileImport.read(heavy, image: false, progress: stopped)
+            unexpected.removeCopy()
+            expect(false, "a cancelled draft stops before copying anything")
+        } catch is CancellationError {
+            expect(true, "a cancelled draft stops before copying anything")
+        } catch {
+            expect(false, "cancel surfaces as CancellationError: \(error)")
+        }
+        let after = (try? fm.contentsOfDirectory(atPath: uploads.path).count) ?? 0
+        expect(after == before, "a cancelled read leaves no copy behind")
+
+        // 设置 → 关于 reads this back, so a failed import is not just a spinner that stopped.
+        ComposerFileImport.Record.note(ComposerFileImport.Record(date: Date(timeIntervalSince1970: 0), name: "报告.pdf",
+                                                               bytes: 12_000_000, seconds: 1.25, outcome: "已读取，开始上传"))
+        let kept = ComposerFileImport.Record.last
+        expect(kept?.name == "报告.pdf" && kept?.bytes == 12_000_000, "the last import survives in defaults")
+        expect(kept?.summary.contains("报告.pdf") == true, "the summary names the file")
         if failures > 0 { exit(1) }
         print("all passed")
     }

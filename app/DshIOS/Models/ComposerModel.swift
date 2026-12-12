@@ -879,40 +879,77 @@ final class ComposerModel {
 
     var remainingImageSlots: Int { max(0, imageLimits.maxImagesPerMessage - attachments.filter(\.isImage).count) }
 
-    /// Return control to Files while its provider prepares the selected documents.
-    /// The placeholder is removable while the coordinated read runs off the main actor.
+    /// Files from the picker or from another app. Each one gets its card at once, saying how
+    /// far the copy got — a 100 MB archive takes a moment even when it is already on the
+    /// phone, and a document that still has to come down takes longer — then joins as a plain
+    /// file and uploads. `ComposerFileImport` does the reading off the main actor.
     func addFiles(_ urls: [URL], origin: PromptRequest.Origin) async {
         for url in urls {
-            let placeholder = DraftAttachment(name: url.lastPathComponent, bytes: 0, kind: .reading,
+            let name = url.lastPathComponent
+            let placeholder = DraftAttachment(name: name, bytes: 0, kind: .reading,
                                               upload: .reading(fraction: nil), origin: origin)
             attachments.append(placeholder)
             let id = placeholder.id
+            let progress = Progress(totalUnitCount: 0)
+            reads[id] = progress
+            let watch = Task { [weak self] in
+                while !Task.isCancelled {
+                    try? await Task.sleep(for: .milliseconds(250))
+                    guard let self, let progress = self.reads[id], progress.totalUnitCount > 0,
+                          let index = self.attachments.firstIndex(where: { $0.id == id }) else { continue }
+                    let upload = DraftAttachment.Upload.reading(fraction: progress.fractionCompleted)
+                    if self.attachments[index].upload != upload { self.attachments[index].upload = upload }
+                }
+            }
+            let started = Date()
             do {
                 let type = UTType(filenameExtension: url.pathExtension)
-                let prepared = try await ComposerFileImport.read(url, image: type?.conforms(to: .image) == true)
+                let prepared = try await ComposerFileImport.read(url, image: type?.conforms(to: .image) == true, progress: progress)
+                watch.cancel()
+                reads[id] = nil
+                let seconds = Date().timeIntervalSince(started)
                 guard let index = attachments.firstIndex(where: { $0.id == id }) else {
+                    // Removed while it was read: do not resurrect its card.
                     prepared.removeCopy()
+                    remember(name: name, bytes: prepared.bytes, seconds: seconds, outcome: String(localized: "已取消"))
                     continue
                 }
                 if let data = prepared.imageData, DraftImage.isImage(data) {
                     defer { prepared.removeCopy() }
                     attachments.remove(at: index)
-                    if let reason = addImage(data: data, name: url.lastPathComponent, origin: origin) {
+                    if let reason = addImage(data: data, name: name, origin: origin) {
                         app.showToast(reason)
                     }
+                    remember(name: name, bytes: prepared.bytes, seconds: seconds, outcome: String(localized: "已加入图片"))
                 } else {
                     attachments[index].bytes = prepared.bytes
                     attachments[index].kind = .file(url: prepared.url)
                     attachments[index].upload = .uploading(loaded: 0, total: Int64(prepared.bytes))
                     enqueueUpload(id)
+                    remember(name: name, bytes: prepared.bytes, seconds: seconds, outcome: String(localized: "已读取，开始上传"))
                 }
             } catch {
-                // Removed while the provider was reading: do not resurrect its card.
-                guard attachments.contains(where: { $0.id == id }) else { continue }
+                watch.cancel()
+                reads[id] = nil
+                let seconds = Date().timeIntervalSince(started)
+                // Removed while the file provider was reading: the error is its cancel.
+                guard attachments.contains(where: { $0.id == id }) else {
+                    remember(name: name, bytes: 0, seconds: seconds, outcome: String(localized: "已取消"))
+                    continue
+                }
                 attachments.removeAll { $0.id == id }
-                app.showToast(String(localized: "文件读取失败：\(url.lastPathComponent)：\(error.localizedDescription)"))
+                let reason = error.localizedDescription
+                remember(name: name, bytes: 0, seconds: seconds, outcome: reason)
+                app.showToast(String(localized: "文件读取失败：\(name)：\(reason)"))
             }
         }
+    }
+
+    /// The last import, kept for 设置 → 关于: one that never finishes has to leave a trace the
+    /// user can read back, not just a spinner that stops.
+    private func remember(name: String, bytes: Int, seconds: Double, outcome: String) {
+        ComposerFileImport.Record.note(ComposerFileImport.Record(date: Date(), name: name, bytes: bytes,
+                                                                seconds: seconds, outcome: outcome))
     }
 
     /// Text over `longTextLimit` (a paste, a share), as a text file that uploads like any other.

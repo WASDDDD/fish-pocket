@@ -302,6 +302,14 @@ private struct AboutPage: View {
                     .foregroundStyle(Palette.ink)
                 }
                 LabeledContent("App 版本", value: Self.appVersion)
+                if let last = ComposerFileImport.Record.last {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("最近一次文件导入")
+                        Text(last.summary)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
                 if let release = WhatsNew.current {
                     NavigationLink("新功能") { WhatsNewPage(release: release) }
                 }

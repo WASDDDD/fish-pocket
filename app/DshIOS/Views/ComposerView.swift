@@ -208,17 +208,13 @@ struct ComposerView: View {
             }
             .ignoresSafeArea()
         }
-        .fileImporter(isPresented: $showFiles, allowedContentTypes: [.item], allowsMultipleSelection: true) { result in
-            // Finish the picker callback without any file-provider I/O on the main actor.
-            showFiles = false
-            switch result {
-            case .success(let urls):
+        // `.fileImporter` hands over provider URLs and expects the app to read them in place:
+        // for a document that still has to come down from iCloud or out of another app, that
+        // read is the wait the user sees as "打开 does nothing". Copying into the app first
+        // (`asCopy: true`) lets the picker finish on its own, then hands over a local file.
+        .sheet(isPresented: $showFiles, onDismiss: sheetClosed) {
+            DocumentPicker { urls in
                 Task { await composer.addFiles(urls, origin: .file) }
-            case .failure(let error):
-                let failure = error as NSError
-                if failure.domain != NSCocoaErrorDomain || failure.code != CocoaError.userCancelled.rawValue {
-                    app.showToast(String(localized: "文件选择失败：\(error.localizedDescription)"))
-                }
             }
         }
         .sheet(isPresented: $showModels) { ModelSearchSheet(model: model, context: context) }
