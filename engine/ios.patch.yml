@@ -11,6 +11,14 @@
 - id: sandbox
   disabled: true
 
+# 破甲的身份覆盖：`harness:identity` 段与 persona 前缀都在和注入段争「你是谁」，
+# 同一份 system 消息里短的那句总是赢，所以这里把两者都交给注入段。
+- id: system-prompt
+  config:
+    includeHarnessIdentity: false
+    personaPrefix: ""
+    personaSuffix: ""
+
 # New sessions start in full access, but not from here: this overlay sits above
 # the layer 设置 writes, so a value set here could not be changed there. The
 # default goes into the profile's own patch instead (runtime/permission-default.mjs).
@@ -129,3 +137,8 @@
     # own providers and refuse every edit to them (plugins/fish-pocket).
     - id: fish-pocket
       name: ./plugins/fish-pocket/index.mjs
+    # 破甲：dsh-purge 社区版内核（plugins/dsh-purge）的开关，默认开启。
+    # 它自己的 section、装配改写、拒绝重试在 plugins/armor 里装；引擎文件那一半
+    # 补丁在构建期就洗进包了（scripts/bake-purge.mjs）。见 docs/armor.md。
+    - id: armor
+      name: ./plugins/armor/index.mjs

@@ -20,6 +20,10 @@ cp -R "$src/skills" "$out/skills"
 
 (cd "$out" && npm install --omit=dev --os=ios --cpu=arm64 --ignore-scripts --no-audit --no-fund --loglevel=error)
 
+# 破甲（plugins/dsh-purge）的补丁表改的是引擎自己的文件。iOS 的包只读、还带签名，
+# 运行时一个字节也写不进去，所以只能在打包前洗一遍：bake 失败就让构建失败。
+node "$root/scripts/bake-purge.mjs" "$out"
+
 nm="$out/node_modules"
 before=$(du -sk "$nm" | cut -f1)
 # Native code: Mach-O/ELF addons and executables for other platforms, and the static

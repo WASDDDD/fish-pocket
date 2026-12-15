@@ -488,7 +488,7 @@ final class ComposerModel {
             let failed = attachments.contains { if case .failed = $0.upload { true } else { false } }
             let reading = attachments.contains { if case .reading = $0.kind { true } else { false } }
             app.showToast(failed ? String(localized: "文件尚未上传成功，请重新添加后再试")
-                : reading ? String(localized: "视频还在读取，请稍候再发送")
+                : reading ? String(localized: "附件还在读取，请稍候再发送")
                 : String(localized: "文件还在上传，请等待上传完成后发送"))
             return
         }
@@ -879,25 +879,77 @@ final class ComposerModel {
 
     var remainingImageSlots: Int { max(0, imageLimits.maxImagesPerMessage - attachments.filter(\.isImage).count) }
 
-    /// Files from the Files app: images join as images, everything else uploads now.
-    func addFiles(_ urls: [URL], origin: PromptRequest.Origin) {
-        var refusal: String?
+    /// Files from the picker or from another app. Each one gets its card at once, saying how
+    /// far the copy got — a 100 MB archive takes a moment even when it is already on the
+    /// phone, and a document that still has to come down takes longer — then joins as a plain
+    /// file and uploads. `ComposerFileImport` does the reading off the main actor.
+    func addFiles(_ urls: [URL], origin: PromptRequest.Origin) async {
         for url in urls {
-            let scoped = url.startAccessingSecurityScopedResource()
-            defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-            let type = UTType(filenameExtension: url.pathExtension)
-            if type?.conforms(to: .image) == true, let data = try? Data(contentsOf: url), DraftImage.isImage(data) {
-                if let reason = addImage(data: data, name: url.lastPathComponent, origin: origin) { refusal = reason }
-                continue
+            let name = url.lastPathComponent
+            let placeholder = DraftAttachment(name: name, bytes: 0, kind: .reading,
+                                              upload: .reading(fraction: nil), origin: origin)
+            attachments.append(placeholder)
+            let id = placeholder.id
+            let progress = Progress(totalUnitCount: 0)
+            reads[id] = progress
+            let watch = Task { [weak self] in
+                while !Task.isCancelled {
+                    try? await Task.sleep(for: .milliseconds(250))
+                    guard let self, let progress = self.reads[id], progress.totalUnitCount > 0,
+                          let index = self.attachments.firstIndex(where: { $0.id == id }) else { continue }
+                    let upload = DraftAttachment.Upload.reading(fraction: progress.fractionCompleted)
+                    if self.attachments[index].upload != upload { self.attachments[index].upload = upload }
+                }
             }
-            // A private copy: the security-scoped URL may not outlive the picker, and retries reread it.
+            let started = Date()
             do {
-                addStagedFile(try PickedMovie.stage(url), origin: origin)
+                let type = UTType(filenameExtension: url.pathExtension)
+                let prepared = try await ComposerFileImport.read(url, image: type?.conforms(to: .image) == true, progress: progress)
+                watch.cancel()
+                reads[id] = nil
+                let seconds = Date().timeIntervalSince(started)
+                guard let index = attachments.firstIndex(where: { $0.id == id }) else {
+                    // Removed while it was read: do not resurrect its card.
+                    prepared.removeCopy()
+                    remember(name: name, bytes: prepared.bytes, seconds: seconds, outcome: String(localized: "已取消"))
+                    continue
+                }
+                if let data = prepared.imageData, DraftImage.isImage(data) {
+                    defer { prepared.removeCopy() }
+                    attachments.remove(at: index)
+                    if let reason = addImage(data: data, name: name, origin: origin) {
+                        app.showToast(reason)
+                    }
+                    remember(name: name, bytes: prepared.bytes, seconds: seconds, outcome: String(localized: "已加入图片"))
+                } else {
+                    attachments[index].bytes = prepared.bytes
+                    attachments[index].kind = .file(url: prepared.url)
+                    attachments[index].upload = .uploading(loaded: 0, total: Int64(prepared.bytes))
+                    enqueueUpload(id)
+                    remember(name: name, bytes: prepared.bytes, seconds: seconds, outcome: String(localized: "已读取，开始上传"))
+                }
             } catch {
-                refusal = error.localizedDescription
+                watch.cancel()
+                reads[id] = nil
+                let seconds = Date().timeIntervalSince(started)
+                // Removed while the file provider was reading: the error is its cancel.
+                guard attachments.contains(where: { $0.id == id }) else {
+                    remember(name: name, bytes: 0, seconds: seconds, outcome: String(localized: "已取消"))
+                    continue
+                }
+                attachments.removeAll { $0.id == id }
+                let reason = error.localizedDescription
+                remember(name: name, bytes: 0, seconds: seconds, outcome: reason)
+                app.showToast(String(localized: "文件读取失败：\(name)：\(reason)"))
             }
         }
-        if let refusal { app.showToast(refusal) }
+    }
+
+    /// The last import, kept for 设置 → 关于: one that never finishes has to leave a trace the
+    /// user can read back, not just a spinner that stops.
+    private func remember(name: String, bytes: Int, seconds: Double, outcome: String) {
+        ComposerFileImport.Record.note(ComposerFileImport.Record(date: Date(), name: name, bytes: bytes,
+                                                                seconds: seconds, outcome: outcome))
     }
 
     /// Text over `longTextLimit` (a paste, a share), as a text file that uploads like any other.
