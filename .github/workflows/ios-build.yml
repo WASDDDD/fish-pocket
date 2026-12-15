@@ -25,10 +25,12 @@ concurrency:
 
 jobs:
   build:
-    # The Xcode the app is built with everywhere else: local builds and Xcode Cloud are on
-    # Xcode 27, and an older compiler here fails code they accept (it gave up type-checking a
-    # long SwiftUI body). `xcode-27` is GitHub's macOS 27 image, a preview for now.
-    runs-on: xcode-27
+    # The Xcode the app is built with everywhere else is 27 (local builds, Xcode Cloud), but
+    # GitHub's macOS 27 image (`xcode-27`) is a preview: it can sit queued past the fifteen
+    # minute acquire window and cancel with no steps run. Build on the general-purpose image and
+    # take the newest Xcode it carries; if that is older than 27 and the compiler gives up on a
+    # long SwiftUI body, the error names the file and the fix is a Mac, not this file.
+    runs-on: macos-26
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
@@ -40,9 +42,12 @@ jobs:
           cache-dependency-path: engine/package-lock.json
 
       - name: Xcode
-        # The image's default is 27.1; local builds are on 27.2.
+        # Newest Xcode the image has: 27.2 where it is installed, any 27.x beside it, else the
+        # image default (which keeps the build honest about what it compiled with).
         run: |
-          sudo xcode-select -s /Applications/Xcode_27.2.app
+          for app in /Applications/Xcode_27.2.app /Applications/Xcode_27*.app /Applications/Xcode.app; do
+            if [ -d "$app" ]; then sudo xcode-select -s "$app"; break; fi
+          done
           xcodebuild -version
 
       - name: Cache nodejs-mobile
