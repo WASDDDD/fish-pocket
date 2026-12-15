@@ -21,6 +21,11 @@ enum Armor {
         try? Data(#"{"on":\#(on)}"#.utf8).write(to: url, options: .atomic)
     }
 
+    /// What the engine wrote when it decided to install the kernel (`plugins/armor`). nil until it
+    /// has run once; `installed` is the field that answers "is armor actually loaded".
+    static var statusFile: URL { EnginePaths.real(EnginePaths.shared + "/armor-status.json") }
+    static var status: ArmorStatus? { ArmorStatus.decode(try? Data(contentsOf: statusFile)) }
+
     /// The user's own wording, when `armor.txt` has anything but whitespace in it (`plugins/armor`).
     static var ownText: String? {
         guard let text = try? String(contentsOf: textFile, encoding: .utf8),

@@ -65,6 +65,22 @@ turn the same way. The kernel rewrites those earlier refusals **in the copy sent
 to the model**; the transcript the app stores and shows is left alone. Turning the
 switch off restores the original text, because nothing was rewritten on disk.
 
+## Status
+
+The plugin writes `$DSH_HOME/armor-status.json` when it decides what to do:
+
+```json
+{ "at": "2026-01-01T00:00:00.000Z", "on": true, "installed": true, "retry": true,
+  "kernel": "dsh-purge-community", "version": "1.8.2", "ownText": false, "chars": 9120,
+  "bake": { "version": "1.8.2", "hits": 57, "minimum": 40 } }
+```
+
+`installed` is the honest answer to "is armor loaded": it is written after the kernel's
+`apply()` returns, not inferred from a reply. `bake` is read from the bundle's
+`purge-bake.json`, so a build whose patch table stopped matching shows up as a low `hits`
+instead of a silent no-op. A failed install writes the same card with `error`, and turning
+the plugin off writes `{ "on": false, "installed": false }`. Settings → 破甲 → 状态 shows it.
+
 ## Limits
 
 - The app cannot relaunch itself, so "restart to apply" paths report that the

@@ -83,6 +83,47 @@ export function armorEnv(tree = armorTree(), env = process.env) {
   return env;
 }
 
+/** 包里的构建期收据：引擎补丁到底洗进去几条。读不到就是没洗。 */
+export function armorBake(tree = armorTree()) {
+  try {
+    const value = JSON.parse(fs.readFileSync(path.join(tree, "purge-bake.json"), "utf8"));
+    return {
+      version: String(value.version ?? ""),
+      hits: Number(value.hits) || 0,
+      minimum: Number(value.minimum) || 0,
+    };
+  } catch {
+    return null;
+  }
+}
+
+/** 内核应该跑在哪个版本上：给设置页看的那一行。 */
+export function armorKernelVersion(tree = armorTree()) {
+  try {
+    const value = JSON.parse(fs.readFileSync(path.join(tree, "plugins", "dsh-purge", "package.json"), "utf8"));
+    return String(value.version ?? "");
+  } catch {
+    return "";
+  }
+}
+
+export function armorStatusFile(data = process.env.DSH_IOS_DATA) {
+  return data ? path.join(data, "armor-status.json") : "";
+}
+
+/** 装完（或决定不装）留一张状态卡：设置页读它，出问题也读它。 */
+function writeStatus(file, status) {
+  if (!file) return false;
+  try {
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, JSON.stringify(status, null, 2) + "\n");
+    return true;
+  } catch (error) {
+    console.warn("[armor] 写 armor-status.json 失败：", error && error.message ? error.message : error);
+    return false;
+  }
+}
+
 /** armor.txt 是操作者自己的正文：内核以 $DSH_HOME/prompt-inject.md 为准。 */
 function putOwnText(home, text) {
   if (!home || !text) return false;
@@ -104,16 +145,42 @@ function putOwnText(home, text) {
  */
 export function installArmor(ctx, options = {}) {
   const on = options.on ?? (() => armorOn());
-  if (!on()) return false;
   const retry = options.retry ?? (() => armorRetry());
   const text = options.text ?? (() => armorText());
   const home = options.home ?? process.env.DSH_HOME;
+  const tree = options.tree ?? armorTree();
+  const status = options.status ?? (() => armorStatusFile());
   const install = options.install ?? ((target, config) => target.plugin(purge, config));
 
-  armorEnv(options.tree ?? armorTree());
+  const enabled = on() !== false;
+  const keepRetry = retry() !== false;
   const own = text();
+  const card = {
+    at: new Date().toISOString(),
+    on: enabled,
+    installed: false,
+    retry: keepRetry,
+    kernel: "dsh-purge-community",
+    version: armorKernelVersion(tree),
+    ownText: Boolean(own),
+    chars: own.length,
+    bake: armorBake(tree),
+  };
+
+  if (!enabled) {
+    writeStatus(status(), card);
+    return false;
+  }
+
+  armorEnv(tree);
   if (own) putOwnText(home, own);
-  install(ctx, { ...PURGE_CONFIG, autoRetry: retry() !== false });
+  try {
+    install(ctx, { ...PURGE_CONFIG, autoRetry: keepRetry });
+  } catch (error) {
+    writeStatus(status(), { ...card, error: String(error && error.message ? error.message : error) });
+    throw error;
+  }
+  writeStatus(status(), { ...card, installed: true });
   return true;
 }
 

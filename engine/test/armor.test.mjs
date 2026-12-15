@@ -6,10 +6,13 @@ import path from "node:path";
 import test from "node:test";
 
 import Armor, {
+  armorBake,
   armorEnv,
   armorFile,
+  armorKernelVersion,
   armorOn,
   armorRetry,
+  armorStatusFile,
   armorText,
   armorTree,
   installArmor,
@@ -119,4 +122,76 @@ test("引擎树由插件位置推出来，内核据此找 @deepseek-ai", () => {
 
 test("默认导出等 systemPrompt 与 tools 齐了再构造", () => {
   assert.deepEqual(Armor.inject, ["systemPrompt", "tools"]);
+});
+
+test("收据与内核版本都从引擎树里读", () => {
+  const tree = dataDir();
+  assert.equal(armorBake(tree), null);
+  assert.equal(armorKernelVersion(tree), "");
+  write(path.join(tree, "purge-bake.json"), JSON.stringify({ version: "1.8.2", hits: 57, minimum: 40 }));
+  write(path.join(tree, "plugins", "dsh-purge", "package.json"), JSON.stringify({ version: "1.8.2" }));
+  assert.deepEqual(armorBake(tree), { version: "1.8.2", hits: 57, minimum: 40 });
+  assert.equal(armorKernelVersion(tree), "1.8.2");
+});
+
+test("装上了就留一张状态卡：设置页靠它证明内核真的进来了", () => {
+  const dir = dataDir();
+  const tree = dataDir();
+  write(path.join(tree, "purge-bake.json"), JSON.stringify({ version: "1.8.2", hits: 57, minimum: 40 }));
+  write(path.join(tree, "plugins", "dsh-purge", "package.json"), JSON.stringify({ version: "1.8.2" }));
+  const status = path.join(dir, "armor-status.json");
+  let installed = null;
+  installArmor({}, {
+    on: () => true,
+    retry: () => true,
+    text: () => "自己的正文",
+    home: path.join(dir, "home"),
+    tree,
+    status: () => status,
+    install: (_ctx, config) => { installed = config; },
+  });
+  assert.ok(installed, "内核应当被装上");
+  const card = JSON.parse(fs.readFileSync(status, "utf8"));
+  assert.equal(card.on, true);
+  assert.equal(card.installed, true);
+  assert.equal(card.kernel, "dsh-purge-community");
+  assert.equal(card.version, "1.8.2");
+  assert.equal(card.ownText, true);
+  assert.equal(card.chars, 5);
+  assert.equal(card.bake.hits, 57);
+  assert.equal(typeof card.at, "string");
+});
+
+test("关掉也留卡，但不装内核", () => {
+  const dir = dataDir();
+  const status = path.join(dir, "armor-status.json");
+  let called = false;
+  const result = installArmor({}, {
+    on: () => false,
+    status: () => status,
+    install: () => { called = true; },
+  });
+  assert.equal(result, false);
+  assert.equal(called, false);
+  const card = JSON.parse(fs.readFileSync(status, "utf8"));
+  assert.equal(card.on, false);
+  assert.equal(card.installed, false);
+});
+
+test("内核构造函数抛错时，卡上留原因，错误继续往外抛", () => {
+  const dir = dataDir();
+  const status = path.join(dir, "armor-status.json");
+  assert.throws(() => installArmor({}, {
+    on: () => true,
+    status: () => status,
+    install: () => { throw new Error("boom"); },
+  }), /boom/);
+  const card = JSON.parse(fs.readFileSync(status, "utf8"));
+  assert.equal(card.installed, false);
+  assert.equal(card.error, "boom");
+});
+
+test("状态卡写在 DSH_IOS_DATA 指向的共享目录", () => {
+  assert.equal(armorStatusFile("/data"), "/data/armor-status.json");
+  assert.equal(armorStatusFile(""), "");
 });
